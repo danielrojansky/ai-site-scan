@@ -76,7 +76,10 @@ t("every check has a step, label, why and fix", () => {
     assert.equal(st(bad.j, "popups"), "fail"); assert.equal(st(bad.j, "motion"), "warn"); assert.equal(st(bad.j, "find_search"), "fail"); assert.equal(st(bad.j, "find_urls"), "fail");
     const good = await call("http://127.0.0.1:8765/tests/fixtures/agent-good.html");
     assert.equal(good.j.grade, "A"); assert.equal(st(good.j, "shop_price"), "pass"); assert.equal(st(good.j, "find_search"), "pass");
-    n += 2;
+    /* a sticky table of contents that links to "Cookies" is not a cookie banner; a link to "Search Engine Journal" is not a search box */
+    const toc = await call("http://127.0.0.1:8765/tests/fixtures/agent-toc.html");
+    assert.equal(st(toc.j, "popups"), "pass"); assert.equal(st(toc.j, "find_search"), "na");
+    n += 3;
   }
   console.log(n + " agent usability tests passed");
 })().catch((e) => { console.error(e); process.exit(1); });

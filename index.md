@@ -2,7 +2,7 @@
 
 > Free check of how ChatGPT, Claude, Perplexity and Google AI reach, read and understand a website, and whether AI agents can use it. URL: https://getaisitescan.com/
 
-Most AI tools read your raw HTML and skip what scripts draw. AI Site Scan tests a page the way they do and shows what they miss: your name, your address, your prices.
+Most AI tools read your raw HTML and skip what scripts draw. AI Site Scan tests a page the way they do and shows what they miss: your products, your prices, your name.
 
 ## What a free scan shows
 

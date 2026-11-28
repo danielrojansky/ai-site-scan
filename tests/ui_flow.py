@@ -1,5 +1,5 @@
 """Browser test of the paid flow with fake Supabase and Polar: scan, log in with a code, pay, unlock,
-report saved, workspace, one-click rescan, log out.
+report saved, workspace, one-click rescan, the other pages' header, log out.
 Run: add "127.0.0.1 local.aisitescan.test" to /etc/hosts, start `python3 tests/devserver.py . 8765`,
 then `python3 tests/ui_flow.py`. Needs Playwright with Chromium."""
 import json, os, sys, tempfile
@@ -11,7 +11,7 @@ SITE = BASE + "/"
 STATE = {"paid": False, "unlocks": 0, "saved": [], "sessions": 0}
 
 FAKE_SB = r"""
-const KEY = "sb-fake-auth";
+const KEY = "sb-fake-auth-token";  /* same pattern as the real key: sb-<project>-auth-token */
 let listeners = [];
 function load(){ try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } }
 function emit(ev, s){ listeners.forEach(f => f(ev, s)); }
@@ -147,9 +147,36 @@ with sync_playwright() as p:
     assert page.locator("#payDlg[open]").count() == 0 and page.locator(".locked").count() == 0
     ok("rescan: 'Scan again' in My reports uses the included rescan in one click")
 
-    page.click("#tabAcct"); page.wait_for_selector("#logoutBtn:not(.hide)")
+    # 4.1: every other page shows the same account button, from the summary the home page saved
+    me = page.evaluate("() => JSON.parse(localStorage.getItem('aiSiteScan.me.v1'))")
+    assert me and me["email"] and me["plan"], me
+    for path in ["/pricing", "/terms", "/sample"]:
+        page.goto(BASE + path); page.wait_for_selector("#acctWrap:not(.hide)")
+        assert page.locator("#tabAcct").inner_text() == "My sites", path
+        assert page.locator("#acctName").inner_text() == me["email"].split("@")[0], path
+    page.click("#acctChip"); assert page.locator("#acctMenu:not(.hide)").count() == 1
+    page.keyboard.press("Escape"); assert page.locator("#acctMenu.hide").count() == 1
+    f = page.eval_on_selector(".scanband form", "f => [f.getAttribute('action'), f.method, f.querySelector('input').name]")
+    assert f == ["/", "get", "url"], f
+    page.screenshot(path=SHOTS + "/sample-logged-in.png")
+    ok("other pages: same header with the account button, scan box at the end")
+    page.goto(BASE + "/?view=history"); page.wait_for_selector("#viewHistory:not(.hide)")
+    assert "view=" not in page.url
+    ok("History link from the other pages opens History")
+
+    page.goto(BASE + "/"); page.click("#tabAcct"); page.wait_for_selector("#logoutBtn:not(.hide)")
     page.click("#logoutBtn"); page.wait_for_function("() => document.querySelector('#tabAcct').textContent === 'Log in'")
-    ok("log out")
+    assert page.evaluate("() => localStorage.getItem('aiSiteScan.me.v1')") is None
+    page.goto(BASE + "/about"); assert page.locator("#acctWrap.hide").count() == 1 and page.locator("#tabAcct").inner_text() == "Log in"
+    ok("log out (the other pages show Log in again)")
+
+    page.evaluate("""() => { localStorage.setItem('sb-fake-auth-token', JSON.stringify({access_token: 'tok-a@b.co', user: {email: 'a@b.co'}}));
+                             localStorage.setItem('aiSiteScan.me.v1', JSON.stringify({email: 'a@b.co', plan: 'Free plan', pro: false, sites: 0})); }""")
+    page.goto(BASE + "/about"); page.wait_for_selector("#acctWrap:not(.hide)")
+    page.click("#acctChip"); page.click("#acctMenu a.amout")
+    page.wait_for_function("() => !localStorage.getItem('aiSiteScan.me.v1') && !localStorage.getItem('sb-fake-auth-token')")
+    page.wait_for_function("() => !location.search.includes('logout')")
+    ok("log out from the account menu of another page")
     b.close()
 
 print("errors:", errors or "none")
