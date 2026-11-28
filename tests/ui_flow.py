@@ -165,10 +165,15 @@ with sync_playwright() as p:
     ok("History link from the other pages opens History")
 
     page.goto(BASE + "/"); page.click("#tabAcct"); page.wait_for_selector("#logoutBtn:not(.hide)")
+    assert page.evaluate("() => JSON.parse(localStorage.getItem('aiSiteScan.history.v1') || '[]').length") > 0
     page.click("#logoutBtn"); page.wait_for_function("() => document.querySelector('#tabAcct').textContent === 'Log in'")
-    assert page.evaluate("() => localStorage.getItem('aiSiteScan.me.v1')") is None
+    gone = page.evaluate("() => ['aiSiteScan.me.v1', 'aiSiteScan.history.v1', 'aiSiteScan.done.v1', 'aiSiteScan.buyhost.v1'].map(k => localStorage.getItem(k))")
+    assert gone == [None, None, None, None], gone
+    assert page.locator("#hcount.hide").count() == 1 and page.locator("#viewScan:not(.hide)").count() == 1 and page.locator("#out.hide").count() == 1
+    page.click("#tabHistory"); assert "No scans yet" in page.locator("#hlist").inner_text()
     page.goto(BASE + "/about"); assert page.locator("#acctWrap.hide").count() == 1 and page.locator("#tabAcct").inner_text() == "Log in"
-    ok("log out (the other pages show Log in again)")
+    assert page.locator("#hcount.hide").count() == 1
+    ok("log out removes the scan history from this browser (home and other pages)")
 
     page.evaluate("""() => { localStorage.setItem('sb-fake-auth-token', JSON.stringify({access_token: 'tok-a@b.co', user: {email: 'a@b.co'}}));
                              localStorage.setItem('aiSiteScan.me.v1', JSON.stringify({email: 'a@b.co', plan: 'Free plan', pro: false, sites: 0})); }""")
