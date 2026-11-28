@@ -22,7 +22,7 @@ module.exports = (req, res) => {
     email: !!(env("RESEND_API_KEY") && env("EMAIL_FROM")),
     posthog: env("PUBLIC_POSTHOG_KEY") ? { key: env("PUBLIC_POSTHOG_KEY"), host: env("PUBLIC_POSTHOG_HOST", "https://us.i.posthog.com") } : null,
     ads: env("GADS_ID")
-      ? { id: env("GADS_ID"), purchase: env("GADS_PURCHASE_LABEL"), checkout: env("GADS_CHECKOUT_LABEL"), lead: env("GADS_LEAD_LABEL") }
+      ? { id: env("GADS_ID"), purchase: env("GADS_PURCHASE_LABEL"), checkout: env("GADS_CHECKOUT_LABEL"), lead: env("GADS_LEAD_LABEL"), scan: env("GADS_SCAN_LABEL") }
       : null,
   };
   send(res, 200, cfg, { "Cache-Control": "public, max-age=60, s-maxage=300" });
