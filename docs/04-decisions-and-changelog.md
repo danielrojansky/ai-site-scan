@@ -165,6 +165,19 @@ All times Asia/Jerusalem.
 | The checkout sends the visitor's PostHog ID (as `reference_id`) and first-visit campaign tags (`utm_*`) to Polar. The webhook's purchase event then joins the visitor's funnel, and the sale email names the source. Campaign tags are kept across pages only after the visitor accepts cookies |
 | Tests: 19 account tests |
 
+### 28 Nov 2026, version 4.1.0
+
+| Change |
+|---|
+| One look for every page. The 9 internal pages (pricing, compare, how we test, sample, about, contact, terms, privacy, refunds) now have the home page's dark header, a dark title band, the same cards, tables and buttons, the home page scan box at the end and the same footer. Long pages (terms, privacy, refunds, how we test) get an "On this page" list that marks the section on screen |
+| `tools/pages.py` builds the shared parts of the internal pages. Each page keeps its own head and content. Run it after you change a page or the shell |
+| The account button (initial, name, plan, menu) shows on every page. The home page saves a small summary (`aiSiteScan.me.v1`: email, plan, Pro, number of sites) when you log in and removes it when you log out. `assets/site.js` reads it with the Supabase session key and loads nothing else |
+| New home page links for the other pages: `?view=history`, `?view=receipts` (opens the Polar customer portal) and `?logout=1` |
+| The hero example is now an online store product page ("Trail Runner 2, Red" on trailhead-shoes.example), still drawn with CSS so crawlers do not read it. ChatGPT's side reads `Loading...` and finds no product, price, stock or cart button |
+| Agent check: a sticky menu or table of contents (header or nav) is never a cookie banner, even when it links to "Cookies". A link to another site, or a long link name such as "Search Engine Journal: ...", no longer counts as a search box. Both made our own pages lose points |
+| Privacy policy: names the login summary in browser storage |
+| Tests: 14 agent usability tests (new fixture with a sticky table of contents), browser test covers the header of the other pages, History link and log out from another page |
+
 ### 28 Nov 2026, version 4.0.2
 
 | Change |

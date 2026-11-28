@@ -98,11 +98,13 @@ function snapshot() {
     const frame = e.querySelector("iframe");
     const marks = [frame ? frame.src || "" : "", e.id, typeof e.className === "string" ? e.className : ""].join(" ");
     const topBar = r.top <= 1 && y1 - y0 < 160 && x1 - x0 > W * 0.7;
-    const kind = /cookie|consent|gdpr|ccpa|עוגיות/i.test(text + " " + marks) ? "cookie"
+    const landmark = e.matches('header,nav,[role="banner"],[role="navigation"]');  /* a sticky menu or table of contents, even one that links to "Cookies" */
+    const kind = landmark ? "header"
+      : /cookie|consent|gdpr|ccpa|עוגיות/i.test(text + " " + marks) ? "cookie"
       : /newsletter|subscribe|sign up for|% off|discount|coupon|הרשמ|הנחה/i.test(text) ? "newsletter"
       : /intercom|drift|zendesk|crisp|tawk|livechat|hubspot-messages|chat/i.test(marks) ? "chat"
       : coversCenter && /\b(18|age|country|region|location|language)\b/i.test(text) ? "gate"
-      : e.matches('header,nav,[role="banner"],[role="navigation"]') || topBar ? "header" : "other";
+      : topBar ? "header" : "other";
     if (kind === "header" && !coversCenter) continue;          // a sticky menu bar is fine
     if (area < 0.02 && kind !== "chat") continue;
     els.push(e);
@@ -124,7 +126,9 @@ function snapshot() {
     if ((f.getAttribute("method") || "get").toLowerCase() !== "get") continue;
     try { const a = new URL(f.getAttribute("action") || location.pathname, location.href); searchUrl = a.origin + a.pathname + "?" + encodeURIComponent(inp.name) + "="; break; } catch (err) {}
   }
-  const searchButtons = [...buttons, ...links].filter((e) => /^search\b|\bsearch$|^חיפוש|חפש/i.test(name(e))).length;
+  /* a search control has a short name ("Search", "Search shoes"); a link to another site, such as "Search Engine Journal: ...", is not one */
+  const offsite = (e) => { try { return e.tagName === "A" && new URL(e.href, location.href).origin !== location.origin; } catch (err) { return false; } };
+  const searchButtons = [...buttons, ...links].filter((e) => { const n = name(e); return n.length <= 30 && /^search\b|\bsearch$|^חיפוש|חפש/i.test(n) && !offsite(e); }).length;
 
   // Shop signals
   const products = [];

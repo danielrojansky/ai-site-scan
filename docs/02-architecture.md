@@ -48,7 +48,9 @@ Hosting is on Vercel. Accounts, credits and saved reports are in Supabase (Postg
 | `api/webmcp.js` | WebMCP API (Node): opens the page in headless Chrome and lists the tools it registers |
 | `api/shot.js` | Screenshot API (Node 24), CommonJS handler with dynamic `import()` |
 | `api/scan.py` `_benchmark()` | Writes the site address, date and score to Supabase `scan_scores` and reads `score_benchmark(s)`: how many sites (latest score each, 90 days) score lower. Needs `SUPABASE_SECRET_KEY`; fails quietly in about 2 s at most |
-| `assets/site.css` | Shared v4 style for the static pages (pricing, compare, sample, how-we-test, about, contact, legal) |
+| `assets/site.css` | Shared style for the internal pages (pricing, compare, sample, how-we-test, about, contact, legal): the home page's header, title band, cards, tables, scan box and footer |
+| `assets/site.js` | Header of the internal pages: account button from `aiSiteScan.me.v1`, History count, menu, table of contents |
+| `tools/pages.py` | Builds the shared shell of the internal pages (header, title band, scan box, footer). Run after changing a page |
 | `index.md`, `middleware.js` | The home page in Markdown. `middleware.js` (Vercel Routing Middleware, before static files) serves it on / for `Accept: text/markdown` |
 | `sample.html` | Public sample report for react.dev |
 | `api/agentux.js` | Agent usability API (Node): opens the page in headless Chrome at 1280 x 800 like a browser agent, returns the accessibility tree, the layers that cover the screen, a screenshot and the checks |

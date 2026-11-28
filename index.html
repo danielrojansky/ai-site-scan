@@ -580,10 +580,20 @@ body.home .nav button[aria-current]{color:var(--ink)}
 .xgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .xl{font-size:13px;color:var(--onink2);margin:0 0 8px;display:flex;align-items:center;gap:6px}
 .xbot{width:22px;height:22px;display:inline-block}
-.xsite{position:relative;overflow:hidden;background:#fff;border-radius:12px;height:290px;color:#2a2118;font-size:14px}
-.xsite b{display:block;padding:11px 14px;border-bottom:1px solid #eee6dc}
-.xsite i{display:block;height:112px;background:linear-gradient(135deg,#e9c89a,#c98a4b)}
-.xsite p{padding:11px 14px;line-height:1.55;color:#5b4a3a}.xsite strong{color:#2a2118;font-size:15px}
+.xsite{position:relative;overflow:hidden;background:#fff;border-radius:12px;height:290px;color:#1b2230;font-size:14px}
+.xsite>b{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid #eceff3;font-weight:800;letter-spacing:-.01em}
+.xsite>b::after{order:-1}
+.xsite .cart{position:relative;width:22px;height:18px;border:2px solid #1b2230;border-top:0;border-radius:0 0 6px 6px;text-decoration:none}
+.xsite .cart::after{position:absolute;top:-9px;right:-10px;min-width:16px;height:16px;border-radius:99px;background:#d93a2b;color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
+.xprod{display:flex;flex-direction:column;gap:10px;padding:12px 14px}
+.xprod i{display:grid;place-items:center;height:120px;border-radius:10px;background:#f1f3f6}
+.xprod .shoe{width:auto;height:98px}
+.xprod p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;line-height:1.25;min-width:0}
+.xprod strong{grid-column:1/-1;font-size:15px;color:#1b2230}
+.xprod .xp{font-size:20px;font-weight:800;color:#1b2230}
+.xprod .xst{justify-self:end;color:#15803d;font-size:13px;font-weight:600}.xprod .xst::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#15803d;margin-right:6px;vertical-align:1px}
+.xprod .xsz{display:flex;gap:4px}.xprod .xsz em{font-style:normal;font-size:12px;border:1px solid #d6dbe3;border-radius:6px;min-width:24px;padding:3px 0;text-align:center}.xprod .xsz em:nth-child(2){border-color:#1b2230;font-weight:700}
+.xprod .xatc{background:#1b2230;color:#fff;border-radius:8px;padding:8px 12px;text-align:center;font-weight:700;font-size:13px;white-space:nowrap}
 .scanline{position:absolute;left:0;right:0;height:2px;background:var(--cyan);box-shadow:0 0 18px 4px rgba(103,232,249,.55);top:4%;animation:xscan 3.2s ease-in-out infinite}
 @keyframes xscan{0%{top:4%}50%{top:94%}100%{top:4%}}
 .xread{background:var(--term);border:1px solid rgba(103,232,249,.35);border-radius:12px;height:290px;box-sizing:border-box;padding:14px;font-size:13px;color:#9fe8f2;display:flex;flex-direction:column}
@@ -679,7 +689,7 @@ body.home .toplinks a{color:var(--onink2)}body.home .toplinks a:hover{color:#fff
 @media(max-width:640px){.ubar .ulink{display:none}.ubar .col{flex-wrap:nowrap;gap:10px;padding-top:10px;padding-bottom:10px}.ubar .ut{font-size:14px;line-height:1.3;flex:1 1 0;margin:0}.ubar .primary{min-height:44px;padding:8px 12px;font-size:15px;white-space:nowrap}body.ubar-on{padding-bottom:70px}body.ubar-on .totop{bottom:80px}}
 /* the example site is drawn by CSS on purpose: visitors see it, crawlers do not (the point of the demo) */
 .xsite [data-t]::after{content:attr(data-t)}
-.xsite p span{display:block}
+.xsite p span{display:block}.xsite .xsz{display:flex}
 .consent{max-width:520px;padding:8px 10px 8px 14px;gap:10px;flex-wrap:nowrap;font-size:14px;left:16px;right:auto}
 .consent p{margin:0;line-height:1.35}.consent>div{display:flex;gap:6px;flex:0 0 auto}
 @media(max-width:560px){.consent{right:16px;flex-wrap:wrap}}
@@ -714,7 +724,7 @@ body.home .toplinks a{color:var(--onink2)}body.home .toplinks a:hover{color:#fff
     <section class="hero" id="hero">
       <div class="hl">
       <h1 id="heroH">See your website the way AI sees it.</h1>
-      <p class="lede">Most AI tools read your raw HTML and skip what scripts draw. Scan free in 3 seconds and see what they miss: your name, your address, your prices.</p>
+      <p class="lede">Most AI tools read your raw HTML and skip what scripts draw. Scan free in 3 seconds and see what they miss: your products, your prices, your name.</p>
       <form class="scan" id="f" autocomplete="off" toolname="check_ai_readiness" tooldescription="Check how well AI tools such as ChatGPT can reach, read and understand a website. Returns a score from 0 to 100 and a ranked list of fixes.">
         <div class="inputwrap">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
@@ -736,16 +746,16 @@ body.home .toplinks a{color:var(--onink2)}body.home .toplinks a:hover{color:#fff
         <div><dt>3 s</dt><dd>to your first result</dd></div>
       </dl>
       </div>
-      <figure class="xray" aria-label="Example: a bakery website as a visitor and as ChatGPT see it">
-        <figcaption class="xcap"><span>Example scan</span><span class="mono">rosas-bakery.example</span></figcaption>
+      <figure class="xray" aria-label="Example: an online shoe store product page as a visitor and as ChatGPT see it">
+        <figcaption class="xcap"><span>Example scan</span><span class="mono">trailhead-shoes.example</span></figcaption>
         <div class="xgrid">
           <div><p class="xl">What a visitor sees</p>
-            <div class="xsite" aria-hidden="true"><b data-t="Rosa's Bakery"></b><i></i><p><strong data-t="Fresh sourdough every morning"></strong><span data-t="Open daily 07:00 to 19:00"></span><span data-t="12 Harbor Street"></span><span data-t="Country loaf $8"></span></p><span class="scanline"></span></div></div>
+            <div class="xsite xshop" aria-hidden="true"><b data-t="Trailhead Shoes"><s class="cart" data-t="1"></s></b><div class="xprod"><i><svg class="shoe" viewBox="0 0 120 70" aria-hidden="true"><path d="M8 50h104c3 0 4 3 2 6l-2 3c-1 2-3 3-6 3H18C11 62 7 58 8 50z" fill="#f4f6f9" stroke="#cfd6e0"/><path d="M10 50c1-11 9-19 21-21l19-11c5-3 10-1 12 3 7 13 20 18 37 20 9 1 14 5 13 9z" fill="#d93a2b"/><path d="M10 50c1-11 9-19 21-21l7-4c-1 9 0 18 4 25z" fill="#b52a1e"/><path d="M53 22l8 6M57 18l7 6M49 27l8 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M14 56h96" stroke="#d93a2b" stroke-width="2" stroke-dasharray="4 5"/></svg></i><p><strong data-t="Trail Runner 2, Red"></strong><span class="xp" data-t="$129.00"></span><span class="xst" data-t="In stock"></span><span class="xsz"><em data-t="8"></em><em data-t="9"></em><em data-t="10"></em><em data-t="11"></em></span><span class="xatc" data-t="Add to cart"></span></p></div><span class="scanline"></span></div></div>
           <div><p class="xl"><span class="bot xbot" data-bot data-mood="read" id="heroBot" aria-hidden="true"></span>What ChatGPT reads</p>
-            <div class="xread"><code>&lt;div id="app"&gt;&lt;/div&gt;</code><code class="ld">Loading...</code>
-              <dl><div><dt>Business name</dt><dd>not found</dd></div><div><dt>Address</dt><dd>not found</dd></div><div><dt>Hours</dt><dd>not found</dd></div><div><dt>Prices</dt><dd>not found</dd></div></dl></div></div>
+            <div class="xread"><code>&lt;div id="root"&gt;&lt;/div&gt;</code><code class="ld">Loading...</code>
+              <dl><div><dt>Product</dt><dd>not found</dd></div><div><dt>Price</dt><dd>not found</dd></div><div><dt>Stock</dt><dd>not found</dd></div><div><dt>Cart button</dt><dd>not found</dd></div></dl></div></div>
         </div>
-        <p class="xmiss"><b>AI missed 7 things on this page</b><span>Example, score 31 of 100</span></p>
+        <p class="xmiss"><b>AI missed everything a buyer needs</b><span>Example, score 31 of 100</span></p>
       </figure>
     </section>
 
@@ -996,7 +1006,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
     </div>
   </div>
 
-  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.0.2</span></footer>
+  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.1.0</span></footer>
 </div>
 <div class="ubar hide" id="ubar" role="region" aria-label="Unlock the full report"><div class="col"><span class="ut" id="ubarText"></span><button type="button" class="ulink" data-act="buy">Pro, $29 a month for 10 sites</button><button type="button" class="primary" data-act="buy" id="ubarBtn">Unlock every fix, $19</button></div></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top">↑</button>
@@ -1030,7 +1040,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
 
 <script>
 "use strict";
-const APP_VERSION = "4.0.2"; /* keep in step with APP_VERSION in api/scan.py */
+const APP_VERSION = "4.1.0"; /* keep in step with APP_VERSION in api/scan.py */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2433,7 +2443,16 @@ function planLabel(){
   const c = ACCT.credits || {};
   return ACCT.subscribed ? "Pro" : c.single ? c.single + " full report" + (c.single > 1 ? "s" : "") : "Free plan";
 }
+/* the other pages (assets/site.js) show the account button from this summary, without loading the login library */
+const MKEY = "aiSiteScan.me.v1";
+function saveMe(){
+  try {
+    if(!loggedIn()) localStorage.removeItem(MKEY);
+    else if(ACCT) localStorage.setItem(MKEY, JSON.stringify({email: ACCT.email || "", plan: planLabel(), pro: !!ACCT.subscribed, sites: (ACCT.sites || []).length}));
+  } catch {}
+}
 function refreshChip(){
+  saveMe();
   const w = $("#acctWrap"); if(!w) return;
   const on = loggedIn() && !!ACCT;
   w.classList.toggle("hide", !on);
@@ -2562,7 +2581,7 @@ async function startAccounts(){
   if(!CFG.supabase) return;
   const q = new URLSearchParams(location.search);
   let stored = ""; try { stored = Object.keys(localStorage).join(" "); } catch {}
-  const needNow = q.get("login") || q.get("view") || q.get("paid") || q.get("code") || /sb-/.test(stored);
+  const needNow = q.get("login") || q.get("view") || q.get("paid") || q.get("code") || q.get("logout") || /sb-/.test(stored);
   if(needNow) await sbClient();
   if(loggedIn()) await loadMe(); else refreshAcctUi();
   if(q.get("login") === "google" || q.get("code")){
@@ -2578,6 +2597,15 @@ async function startAccounts(){
   if(q.get("view") === "reports"){
     const id = q.get("report"); const u = new URL(location); u.searchParams.delete("view"); u.searchParams.delete("report"); history.replaceState(null, "", u);
     showView("acct"); if(id && loggedIn()) openReport(id);
+  }
+  if(q.get("logout")){  /* "Log out" in the account menu of the other pages */
+    const u = new URL(location); u.searchParams.delete("logout"); history.replaceState(null, "", u);
+    if(loggedIn()) $("#logoutBtn").click(); else refreshAcctUi();
+  }
+  if(q.get("view") === "receipts"){  /* "Receipts and subscription" in the account menu of the other pages */
+    const u = new URL(location); u.searchParams.delete("view"); history.replaceState(null, "", u);
+    if(loggedIn()){ try { const d = await api("portal", {}); if(d && d.url){ location.href = d.url; return; } } catch(e){ toast(e.message || "No purchases yet."); } }
+    showView("acct");
   }
   /* Pro: rescans of a site you unlocked this month open by themselves */
   if(DATA && payOn() && !unlockedNow()){ const s = siteInfo(hostOf(DATA.url)); if(s && s.unlimited) unlockScan("Included in Pro. Every fix is open.").catch(() => {}); }
@@ -2637,6 +2665,9 @@ mountBots(); updateCount();
 document.fonts?.ready.then(moveInd); moveInd();
 const q = new URLSearchParams(location.search).get("url");
 applyLanding();
+if(new URLSearchParams(location.search).get("view") === "history"){  /* "History" in the header of the other pages */
+  const u = new URL(location); u.searchParams.delete("view"); history.replaceState(null, "", u); showView("history");
+}
 if(q){ $("#u").value = q; toggleClear(); run(q); } else { $("#u").focus({preventScroll: true}); }
 loadConfig();
 </script>
