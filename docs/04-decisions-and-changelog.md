@@ -165,6 +165,15 @@ All times Asia/Jerusalem.
 | The checkout sends the visitor's PostHog ID (as `reference_id`) and first-visit campaign tags (`utm_*`) to Polar. The webhook's purchase event then joins the visitor's funnel, and the sale email names the source. Campaign tags are kept across pages only after the visitor accepts cookies |
 | Tests: 19 account tests |
 
+### 28 Nov 2026, version 4.1.1
+
+| Change |
+|---|
+| Bug fix: after you log out, your scan history stayed visible in History, in the History count and in the other pages' header. Log out now removes from this browser: the login summary, the scan history, the fixes marked done and the purchase notes. The cookie choice stays, because it belongs to the browser. Other open tabs update too. Log out then opens the empty home page |
+| Scans made without a login keep their history as before, until a log out |
+| Privacy policy, About and the home page question "Do you store my results?" say that logging out removes the history |
+| Tests: the browser test checks that log out empties History on the home page and on the other pages |
+
 ### 28 Nov 2026, version 4.1.0
 
 | Change |
