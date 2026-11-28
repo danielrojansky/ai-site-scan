@@ -2168,9 +2168,9 @@ function loadAds(){  /* Google Ads tag: only after the visitor accepts cookies *
   window.dataLayer = window.dataLayer || []; window.gtag = function(){ window.dataLayer.push(arguments); };
   window.gtag("js", new Date()); window.gtag("config", a.id);
 }
-function adConv(kind, value){
+function adConv(kind, value, tid){  /* tid: Polar's checkout ID, so a reload of the return page does not count a second sale */
   const a = CFG.ads; if(!a || !a[kind] || !window.gtag || consentChoice() !== "yes") return;
-  window.gtag("event", "conversion", Object.assign({send_to: a.id + "/" + a[kind]}, value ? {value, currency: "USD"} : {}));
+  window.gtag("event", "conversion", Object.assign({send_to: a.id + "/" + a[kind]}, value ? {value, currency: "USD"} : {}, tid ? {transaction_id: String(tid).slice(0, 64)} : {}));
 }
 function setConsent(v){
   try { localStorage.setItem(CKEY, v); } catch {}
@@ -2382,7 +2382,7 @@ async function handleReturn(){
   if(!paid) return;
   const u = new URL(location); u.searchParams.delete("paid"); u.searchParams.delete("checkout_id"); history.replaceState(null, "", u);
   const pr = CFG.prices || {}, value = paid === "pro" ? (pr.pro || 29) : (pr.single || 19);
-  track("purchase_returned", {product: paid, value}); adConv("purchase", value);
+  track("purchase_returned", {product: paid, value}); adConv("purchase", value, q.get("checkout_id"));
   await sbClient();
   while(running) await sleep(200);
   let target = ""; try { target = localStorage.getItem(BKEY) || ""; } catch {}
@@ -2650,6 +2650,7 @@ $("#mailForm").addEventListener("submit", async e => {
 function afterRender(d){
   const host = hostOf(d.url);
   track("scan_done", {host, score: d.score, band: d.band, issues: ISSUES.length, cached: !!d.cached});
+  adConv("scan");  /* Google Ads: a secondary conversion, to see the cost per free scan */
   $("#mailMsg").textContent = "";
   CFG_READY.then(() => {
     if(!DATA || hostOf(DATA.url) !== host) return;
