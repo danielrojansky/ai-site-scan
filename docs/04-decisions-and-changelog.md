@@ -174,6 +174,13 @@ All times Asia/Jerusalem.
 | Privacy policy, About and the home page question "Do you store my results?" say that logging out removes the history |
 | Tests: the browser test checks that log out empties History on the home page and on the other pages |
 
+### 29 Nov 2026, version 4.1.2
+
+| Change |
+|---|
+| Bug fix: when a tab with a report stayed open for a few hours, Chrome reloaded it and the scan ran again by itself. Now a scan runs only when someone asks for it (the Scan button, a link or the scan box on another page). A reload, Back or Forward, or Chrome restoring an unloaded tab shows the saved result from this browser. If there is no saved result, the address is filled in and waits for Scan |
+| Tests: the browser test reloads the report page and goes Back and Forward, and checks that no new scan starts |
+
 ### 28 Nov 2026, version 4.1.0
 
 | Change |

@@ -89,6 +89,15 @@ with sync_playwright() as p:
     page.click("#agT-crawl"); assert "Text it can read" in page.locator("#agP-crawl").inner_text()
     page.click("#agT-tree")
     ok("agents: grade, tree with problems, screenshot with pop-up box, crawler view, locked code note")
+    scans = []
+    page.on("request", lambda r: scans.append(r.url) if "/api/scan?" in r.url else None)
+    assert "url=" in page.url
+    page.reload(wait_until="networkidle"); page.wait_for_timeout(1500)
+    assert not scans, scans
+    assert page.evaluate("() => !!DATA && ISSUES.length > 0") and "url=" in page.url
+    page.go_back(); page.go_forward(wait_until="networkidle"); page.wait_for_timeout(1000)
+    assert not scans, scans
+    ok("reload and Back/Forward show the saved result and do not scan again")
 
     page.locator('[data-act="buy"]').first.click(); page.wait_for_selector("#payDlg[open]")
     t = page.locator("#payDlg").inner_text()
