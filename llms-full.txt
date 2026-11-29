@@ -369,7 +369,7 @@ Daniel Rojansky, trading as Daniel Consulting, Israel, is responsible for your d
 - **Emails.** We email you your reports and, if you ask for it on the free check, one reminder. Emails go out through Resend. We do not add you to a newsletter.
 - **Messages you send us.** We keep them to answer you and to keep a record of support requests.
 - **Analytics.** PostHog records page views, clicks and scan steps, so we can improve the product. Until you accept cookies, it stores nothing in your browser. If you accept, it keeps an ID in a cookie and in local storage. Session recordings hide what you type.
-- **Advertising.** Only if you accept cookies, Google Ads measures whether a visit from an ad led to a purchase.
+- **Advertising.** Google Ads measures whether a visit from an ad led to a scan or a purchase. Until you accept cookies, Google's tag sets no cookies and sends no advertising ID, only a cookieless conversion signal (Google Consent Mode). If you accept, it also uses its conversion cookies.
 - **Payments.** Polar processes payments as our merchant of record. We receive your name, email, country and what you bought. We never see your card details.
 
 ### Legal bases

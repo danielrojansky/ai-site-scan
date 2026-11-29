@@ -1,6 +1,6 @@
 # AI Site Scan: known limits and roadmap
 
-Last updated: 29 Nov 2026 (version 4.1.2).
+Last updated: 29 Nov 2026 (version 4.2.0).
 
 ## Known limits
 
