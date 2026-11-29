@@ -133,15 +133,18 @@ async function sync(user) {
   const q = new URLSearchParams({ external_customer_id: user.id, limit: "20", sorting: "-created_at" });
   const r = await polar(`/v1/orders/?${q}`, null, { auth: true, method: "GET" });
   if (!r.ok || !r.data || !Array.isArray(r.data.items)) { console.warn(`sync orders failed status=${r.status}`); return [200, { ok: false }]; }
-  const done = [];
+  const done = [], sales = [];
+  const recent = Date.now() - 30 * 864e5;  /* Google Ads counts a click's conversions for 30 days */
   for (const o of r.data.items) {
     const paid = o.paid === true || o.status === "paid";
     const refunded = Number(o.total_amount || 0) > 0 && Number(o.refunded_amount || 0) >= Number(o.total_amount || 0);
     if (!paid || refunded) continue;
     done.push(await grantFromOrder(o));
+    /* real sales for the page to report to Google Ads once (a $0 test order is not a sale) */
+    if (Number(o.total_amount || 0) > 0 && (!o.created_at || Date.parse(o.created_at) > recent)) sales.push({ id: String(o.id), value: Number(o.total_amount) / 100 });
   }
   console.log(`sync orders=${r.data.items.length} results=${done.join("|") || "none"}`);
-  return [200, { ok: true, orders: r.data.items.length }];
+  return [200, { ok: true, orders: r.data.items.length, sales }];
 }
 
 async function portal(user) {

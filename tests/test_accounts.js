@@ -109,6 +109,7 @@ const call = async (h, req) => { const r = mkRes(); await h(req, r); return r; }
     const g = rpcCalls.filter((c) => c.name === "grant_order");
     assert.equal(g.length, 1); assert.equal(g[0].args.p_order, "ord-1"); assert.equal(g[0].args.p_plan, "single"); assert.equal(g[0].args.p_total, 1);
     const o = fetches.find((f) => f.path === "/v1/orders/"); assert.match(o.url, /external_customer_id=22222222/);
+    assert.deepEqual(r.json().sales, [{ id: "ord-1", value: 19 }]);  /* refunded orders are not reported to Google Ads */
   });
   await t("portal: signed-in portal link for this customer", async () => {
     const r = await call(acct, mkReq({ method: "POST", url: "/api/account?do=portal", body: {} }));

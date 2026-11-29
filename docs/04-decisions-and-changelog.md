@@ -268,6 +268,22 @@ All times Asia/Jerusalem.
 | Less jumping (layout shift was 0.32 on phones): the scan line moves its background instead of its position, the footer stays below the screen while a report loads, and a scan link (`?url=`) opens with the short hero |
 | Tests: `tests/ui_conversion.py` (consent mode, internal flag, events, landing examples, short hero) |
 
+### 29 Nov 2026, version 4.2.1
+
+| Change |
+|---|
+| Sales reach Google Ads even when the buyer comes back later: `sync` returns the buyer's real (non-zero, not refunded, last 30 days) Polar orders, and the page sends each one once as a purchase conversion with the Polar order ID as transaction ID. This runs on the return from checkout and when My sites opens. Before, only the return page counted a sale, with the checkout ID |
+| Logging out also removes the list of sales already sent |
+| Tests: sync returns the sales (account tests); one conversion per order (`ui_conversion.py`) |
+
+### 29 Nov 2026, housekeeping (no app version)
+
+| Change |
+|---|
+| Google Ads: the 2 paused extra campaigns ("Search test", "Search test #2") were removed. Only "AI Site Scan - Search $100 test" is left |
+| Polar: the 100% code `F53KRI8C` (REVIEW100) is limited to 8 uses in total (6 used) and ends 8 Dec 2026. The 2 old 2.5 products are archived; only "Full report" and "Pro" are active |
+| PostHog: saved funnel "Google Ads test funnel (from 29 Nov 2026)", starred: ad visit, typed an address, scan done, saw locked fixes, checkout started, purchase |
+
 ### 28 to 29 Nov 2026, Google Ads (no app version)
 
 | Change |
