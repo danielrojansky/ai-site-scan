@@ -4,7 +4,7 @@ Paid search test for AI Site Scan. Set up 28 Nov 2026, live from 29 Nov 2026.
 
 ## Conversion tracking
 
-The page loads the Google tag only after the visitor accepts cookies (`loadAds()` in index.html). Settings in Vercel:
+The page loads the Google tag on every visit with Google Consent Mode v2 (`loadAds()` in index.html): storage is denied until the visitor accepts cookies, so before that the tag sets no cookies and sends only cookieless pings, which Google uses to model conversions. Accept grants storage. Browsers marked internal (`?internal=1`) send no conversions. Settings in Vercel:
 
 | Variable | Conversion action | Fires |
 |---|---|---|

@@ -71,6 +71,7 @@ Notes for local tests:
 - Offline tests for the checks: `python -m unittest discover -s tests` (109 tests, under a second, no network).
 - Agent usability tests: `node tests/test_agentux.js` (11 unit tests; with `CHROME_PATH` set and `python3 -m http.server 8765` running in the repo, 3 more in real Chrome on `tests/fixtures/`). The UI test server (`devserver.py`) does not serve the fixtures, so do not run both on port 8765 at once.
 - Account, payment and email tests: `node tests/test_accounts.js` (19 tests with a fake Supabase, Polar, Resend and PostHog).
+- Browser test of consent mode, the internal flag, the new events and the landing examples: `python3 tests/ui_conversion.py` (same server as below).
 - Browser test of the paid flow: add `127.0.0.1 local.aisitescan.test` to `/etc/hosts`, run `python3 tests/devserver.py . 8765`, then `python3 tests/ui_flow.py` (Playwright with Chromium).
 - A small dev server (a `ThreadingHTTPServer` that serves `index.html` and routes `/api/scan` to `api/scan.handler`) is the quickest way to test the real scan and the page together, without `vercel dev`. Set `RATE_MAX=1000` for it.
 - To compare engine speed or scores, call `scan.scan(url)` in a Python shell. `scan.scan` runs the parallel path.
@@ -80,7 +81,8 @@ Notes for local tests:
 - Vercel dashboard: Project `ai-site-scan` > Logs. Python errors are printed with a traceback to stderr. The Pro plan keeps 1 day of runtime logs.
 - Each scan logs one access line. Payments log `order.paid id=... product=... credits=...` (a $0 order ends with `test`).
 - Daily self-check at 05:00 UTC (`/api/cron-selfcheck`): a fresh scan of our own site, `/api/config` and the database. It emails `OWNER_EMAIL` when the score is under 90, something does not answer, or the paywall, Pro or email is off.
-- PostHog (US): page views, scans, paywall views, logins, checkouts and purchases. A $0 order sends no purchase event.
+- PostHog (US): page views, typing in the address box (`scan_typing`), scans, pricing seen (`pricing_seen`), paywall views, logins, checkouts and purchases. A $0 order sends no purchase event. Session recordings are on (inputs masked).
+- Own visits: open `https://getaisitescan.com/?internal=1` once in each browser and phone you use (`?internal=0` undoes it). The project's test-account filter (on by default) removes these visits, bots and other host names from reports.
 - Google Ads: a scheduled task "AI Site Scan ads daily check" (08:36 Israel time, on Daniel's computer with Chrome open) reads spend, clicks, conversions and search terms and sends a short summary. It changes nothing.
 - Polar: orders, customers, refunds. Supabase: Authentication > Users, Table Editor (`grants`, `unlocks`, `reports`, `webhook_events`).
 

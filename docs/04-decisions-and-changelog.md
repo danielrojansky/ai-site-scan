@@ -31,6 +31,7 @@
 | Comparison page (v3.1) | Static `/compare` page with named tools, dated sources and "Not stated" where unknown; rows where others win stay in | No comparison; unnamed "other tools"; claims without sources | AI crawlers read static HTML and quote sourced, fair tables. Honest rows build trust and keep the claims safe |
 | Merchant review pages (v2.5) | Pricing, contact, refunds and delivery, terms, privacy, built from one template with the same footer on every page | Policy generator text; one long legal page | Polar, Dodo and card networks check that prices, delivery, refund and cancellation terms, a contact route and the seller's identity are on the live site and match the account form |
 | Reload of a report (v4.1.2) | A reload, Back/Forward or a restored tab shows the saved result; only a link, the scan box or the Scan button starts a scan | Always scan when `?url=` is present (old); remove `?url=` from the address | Chrome reloads tabs it unloaded, so open reports scanned again by themselves. The address stays shareable |
+| Ad measurement (v4.2) | Google Consent Mode v2 (advanced): tag always on, storage denied until Accept | Tag only after Accept (old); Consent Mode basic | Only 13 of about 30 human visitors chose Accept, so Google saw few conversions and could not learn. Advanced mode sends cookieless pings and lets Google model the rest |
 | Paid traffic test (Nov 2026) | Google Search only, US, UK, Canada, Australia, a campaign total budget of ₪295 (about $100) for 9 days, Maximize clicks with an ₪8 limit, phrase and exact keywords | A daily budget (Google can spend 2 times it on one day); broad match; Display and Search partners | A fixed total cannot be passed. Only a campaign created with a total budget can have one, so the first campaign was rebuilt |
 
 ## Changelog
@@ -254,6 +255,18 @@ All times Asia/Jerusalem.
 |---|
 | Bug fix: when a tab with a report stayed open for a few hours, Chrome reloaded it and the scan ran again by itself. Now a scan runs only when someone asks for it (the Scan button, a link or the scan box on another page). A reload, Back or Forward, or Chrome restoring an unloaded tab shows the saved result from this browser. If there is no saved result, the address is filled in and waits for Scan |
 | Tests: the browser test reloads the report page and goes Back and Forward, and checks that no new scan starts |
+
+### 29 Nov 2026, version 4.2.0
+
+| Change |
+|---|
+| Google Consent Mode v2: the Google Ads tag loads on every visit with storage denied (no cookies, no ad ID, only cookieless conversion pings). Accept grants storage. Before, the tag loaded only after Accept, so Google missed most conversions. Privacy page and llms-full.txt updated |
+| Own visits: open any page once with `?internal=1` to mark the browser (`?internal=0` clears it). PostHog tags its events `internal=true`, and Google Ads gets no conversions from it |
+| PostHog test-account filter (on by default): the internal cohort, `internal=true`, bots (`$virt_is_bot`) and any host other than getaisitescan.com |
+| New events: `scan_typing` (first typing in the address box) and `pricing_seen` (pricing section on screen), once per page |
+| The /llms-txt and /ai-robots-txt landing pages show an example that matches the ad: a missing llms.txt next to the file we write, and a robots.txt next to what 6 AI bots got. The home page keeps the store example |
+| Less jumping (layout shift was 0.32 on phones): the scan line moves its background instead of its position, the footer stays below the screen while a report loads, and a scan link (`?url=`) opens with the short hero |
+| Tests: `tests/ui_conversion.py` (consent mode, internal flag, events, landing examples, short hero) |
 
 ### 28 to 29 Nov 2026, Google Ads (no app version)
 
