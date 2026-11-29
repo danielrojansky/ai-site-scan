@@ -1,6 +1,6 @@
 # AI Site Scan: overview
 
-Last updated: 28 Nov 2026, 14:00 (Asia/Jerusalem). App version 3.0.3
+Last updated: 29 Nov 2026, 10:30 (Asia/Jerusalem). App version 4.1.2
 Owner: Daniel Rojansky
 
 ## What it is
@@ -20,29 +20,25 @@ AI Site Scan is a web app. You enter a website address. The app tells you how we
 | Payments | Polar, organization "Daniel Consulting" (merchant of record) |
 | Email | Resend (sending, domain getaisitescan.com) and ImprovMX (support@ to Gmail) |
 | Analytics | PostHog, US region |
+| Advertising | Google Ads, account "Daniel Consulting" (775-559-8474), managed in the browser or with the Adspirer connector |
 
 ## What the user gets
 
-1. **Score (0 to 100)** with a plain-language verdict, for example "AI tools see an almost empty page". The ring counts up, a mascot reacts, and a "potential score" bar shows what the top fixes could add.
-2. **What the AI agent missed:** right after the score. The page read as an AI agent reads it, as a 5-step journey (get in, read, understand, trust, find more) with every blind spot as a card (what it could not find, why it matters, how big). It is the free teaser for the full report and fix guide. **Start here:** the 3 most important fixes. **Already working:** a list of what is fine, so the report is not only bad news.
-3. **How AI sees your site:** a side-by-side view.
-   - Visitor view: a real screenshot from headless Chrome (runs JavaScript).
-   - AI view: the HTML before JavaScript runs, turned into text. This is what most AI crawlers and fetch tools get.
-4. **All fixes:** ranked by priority (critical, high, medium, low), with "+N pts" (points the area can still gain) and a "why it matters" note. Filter by priority. Tick fixes off and see progress. Fixes from our own checks carry an "extra check" tag and do not change the score.
-5. **Key facts:** 8 tiles: words visible to AI, JavaScript risk, structured data, page size, server speed, sitemap, headings, images.
-6. **Can the AI bots get in?** 14 crawlers and AI assistants (OpenAI, Anthropic, Perplexity, Google, Microsoft, Apple, Common Crawl, Amazon, Meta), each with its robots.txt rule and the real server answer.
-7. **How each AI platform sees you:** ChatGPT, Perplexity and Google AI scores with strengths and tips.
-8. **Score by area:** 9 areas from the engine, plus trust signals.
-9. **Fix guide (.md) export:** a step-by-step Markdown guide for a developer or an AI coding tool, with ready-to-paste code filled in for the site.
-10. **History tab:** last 30 scans, saved in the browser. Open, rescan, delete, and see score changes.
-11. **Agent readiness (v2.4):** a closed Details panel with 23 checks of the standards AI agents look for (the ones isitagentready.com tests), a level from 0 to 5, and for each check what we asked, why it matters and how to fix it. It does not change the score.
-12. **Other:** one Scan/Rescan button in the address bar (see below), Share link (opens a scan), Copy summary, JSON download.
-13. **Full report (paid, v3):** the first 3 fixes are free. Buyers log in (email code or Google), pay on Polar, and every fix opens. The report is emailed with the fix guide attached and saved in "My reports". A Full report includes 1 rescan of the site within 30 days ("Scan again" in My reports uses it in one click). Pro includes rescans of its sites while the month is paid.
+1. **Home page:** a dark hero with an online store example next to what ChatGPT reads from it, the five AI steps, three kinds of AI, a report preview, pricing, a short comparison and questions.
+2. **Score (0 to 100)** with a plain-language verdict, a tile per AI platform (ChatGPT, Perplexity, Google AI), "points to gain", and a benchmark ("better than N% of sites") once 30 sites are scanned.
+3. **How AI sees this page:** three tabs. Agents that read the page (accessibility tree), agents that look at the screen (screenshot with covering layers marked), search crawlers (the page without JavaScript). 14 agent usability checks with an A to F grade.
+4. **The AI journey and one list of issues,** worst first ("What AI gets wrong"). Each issue: what the AI saw, why it matters, how to fix it. The first 3 fixes are free; the others show a blurred code preview.
+5. **Details:** the bot test (14 crawlers and assistants), agent readiness (23 standards, level 0 to 5), key facts and the score breakdown.
+6. **Full report (paid):** log in (email code or Google), pay on Polar ($19 once for 1 site with 1 rescan in 30 days, or Pro at $29 a month for 10 reports). Every fix opens with ready-to-paste code. The fix guide (.md) is emailed and saved in **My sites**.
+7. **History:** the last 30 scans in this browser. Logging out removes it. A reload or a restored tab shows the saved result and does not scan again.
+8. **Public pages** with the same look: sample report (react.dev), compare tools, how we test, pricing, about, contact, terms, privacy, refunds.
 
-## Status (28 Nov 2026)
+## Status (29 Nov 2026)
 
-- Live at getaisitescan.com and selling: Full report $19 and Pro $29 a month on Polar. Version 3.0.3.
-- Tested end to end on the live site on 28 Nov 2026: email code login, Google login, a $0 Full report order with a 100% discount code (webhook, credit, unlock, report email with the guide attached, My reports, the included rescan). The live Pro subscription was not bought, because Polar asks for a card even at $0.
+- Live at getaisitescan.com and selling: Full report $19 and Pro $29 a month on Polar. Version 4.1.2.
+- Tested end to end on the live site on 28 Nov 2026: email code login, Google login, a $0 Full report order with a 100% discount code (webhook, credit, unlock, report email with the guide attached, My sites, the included rescan). The live Pro subscription was not bought, because Polar asks for a card even at $0.
+- Own scan: home page 96, agent grade A on all 10 pages. 100 needs 3 sameAs links (see the roadmap).
+- Paid traffic: a Google Ads Search test runs from 29 Nov to 7 Dec 2026 with a fixed total of ₪295 (about $100). See `06-google-ads.md`.
 - Auto-deploy: each push to `main` deploys to production. Other branches get a preview URL. Previews have no account settings, so their paywall is off.
 - Version history and test results: `04-decisions-and-changelog.md`.
 
@@ -55,3 +51,4 @@ AI Site Scan is a web app. You enter a website address. The app tells you how we
 | `03-operations.md` | Deploy, config, testing, troubleshooting |
 | `04-decisions-and-changelog.md` | Why it is built this way, and what changed when |
 | `05-roadmap.md` | Known limits and next steps |
+| `06-google-ads.md` | Google Ads: conversion tracking, the live campaign, keywords, ads, decision points |

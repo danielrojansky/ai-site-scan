@@ -6,21 +6,24 @@ A small web app. Enter a URL and get a score and a to-do list in seconds. The re
 2. **One list of issues**, severe first. Each issue shows once: what the AI saw, why it matters and how to fix it. Tick issues off as you fix them. This is the free teaser for the full report and the fix guide.
 3. **Details, closed until you open them**: how AI sees your page (the page without JavaScript next to a screenshot), the bot access test (14 crawlers and AI assistants tested at once), agent readiness (23 standards that AI agents look for, with a level from 0 to 5), AI platforms, key facts and the score breakdown.
 
-Current version: **3.0.3** (shown in the page footer). Live at https://getaisitescan.com.
+Current version: **4.1.2** (shown in the page footer). Live at https://getaisitescan.com.
 
 ## Documentation
 
-Full docs are in [`docs/`](docs/): overview, architecture, operations, decisions and changelog, roadmap.
+Full docs are in [`docs/`](docs/): overview, architecture, operations, decisions and changelog, roadmap, Google Ads.
 
 ## Features
 
 - **One scan button** in the address bar. It says **Rescan** when the address is the report on screen (always a fresh scan, never a cached one) and **Scan** for any other address. It changes as you type.
-- **History** tab: the last 30 scans are saved in the browser (localStorage). Open any old report, rescan it, or delete it. Score changes and "fixed since last scan" are shown.
+- **History** tab: the last 30 scans are saved in the browser (localStorage). Open any old report, rescan it, or delete it. Score changes and "fixed since last scan" are shown. Logging out removes the history from the browser.
+- **A scan runs only when asked.** A report link (`?url=`) or the scan box starts a scan. A reload, Back/Forward or Chrome restoring a tab shows the saved result instead.
 - **Fix guide (.md)**: a Markdown file with each fix, why it matters, ready-to-paste code filled in for the site (JSON-LD, llms.txt, robots.txt, head tags, SSR advice), how to check each fix, and a prompt for AI coding tools.
 - Plain-language verdict, severity counts, share link, copy summary. The AI journey strip filters the issue list.
 - **Where is the business?** A shop, clinic, restaurant or delivery business must say where it is in the page text. If the address is missing, or only in hidden structured data, the report shows a red alert under the score, a critical fix at the top and a ready-to-paste fix (an address block and LocalBusiness JSON-LD filled from the site's own data). Software and media sites are never flagged.
 - **Agent readiness** (a closed Details panel): 23 checks for the standards AI agents look for. They are the same ones isitagentready.com (Cloudflare) tests: robots.txt, sitemap, Link headers, DNS-AID, Markdown for agents, Search for Agents, AI bot rules, Content Signals, Web Bot Auth, API catalog, OAuth and OIDC metadata, Auth.md, MCP server card, A2A agent card, Agent Skills, WebMCP, ARD, Poppy, and the payment protocols x402, MPP, UCP and ACP. Each row shows what we asked, why it matters and how to fix it. The result is a level from 0 (Not Ready) to 5 (Agent-Native). It does not change the score.
-- **Full report (paid, v3)**: the first 3 fixes are free. Buyers log in (email code or Google), pay on Polar ($19 once for 1 site with 1 rescan, or Pro at $29 a month for 10 reports), and the report is emailed and saved in "My reports".
+- **How AI sees this page** (v3.2): three tabs for agents that read the page (accessibility tree), agents that look at the screen (screenshot with covering layers marked) and search crawlers, plus 14 agent usability checks with an A to F grade. Not part of the score.
+- **Full report (paid)**: the first 3 fixes are free. Buyers log in (email code or Google), pay on Polar ($19 once for 1 site with 1 rescan, or Pro at $29 a month for 10 reports), and the report is emailed and saved in "My sites".
+- **Public pages** with the same look as the home page: sample report, compare tools, how we test, pricing, about, contact and the legal pages (shared shell from `tools/pages.py`).
 - Calm, playful interface: a small mascot, a count-up score ring, smooth open and close, confetti only for a great score with no critical issue. It respects "reduce motion".
 
 ## How it works
@@ -37,6 +40,8 @@ Full docs are in [`docs/`](docs/): overview, architecture, operations, decisions
 - `api/agent.py`: a Python function. `GET /api/agent?url=...` runs the agent readiness checks: about 25 small requests to the site (6 at a time) and DNS lookups over HTTPS. The page asks for it after the scan, so the scan stays fast. `api/_agentready.py` holds the rules as pure functions (tested offline).
 - `api/webmcp.js`: a Node function that opens the page in headless Chrome with a stand-in for the WebMCP API and lists the tools the page registers. The page calls it only when the Agent readiness panel is opened.
 - `api/shot.js`: a Node function that opens the page in headless Chrome (`@sparticuz/chromium` + `puppeteer-core`) and returns a JPEG. It blocks private addresses and caches each image at the Vercel edge for 10 minutes.
+- `api/agentux.js`: a Node function that opens the page in headless Chrome like a browser agent and returns the accessibility tree, the covering layers, a screenshot and the agent usability checks (`api/_agentux.js`).
+- Accounts and payments: `api/account.js`, `api/polar-webhook.js`, `api/config.js`, `api/email.js`, `api/cron-selfcheck.js` (Supabase, Polar, Resend, PostHog). See `docs/02-architecture.md`.
 
 ## Run locally
 
@@ -50,6 +55,7 @@ npx vercel dev
 ```bash
 python -m unittest discover -s tests   # scan checks (Python)
 node tests/test_accounts.js             # accounts, checkout, webhook (fake Supabase, Polar, Resend, PostHog)
+node tests/test_agentux.js              # agent usability checks; with CHROME_PATH set and `python3 -m http.server 8765` running, also real Chrome on the fixtures
 # browser flow: add "127.0.0.1 local.aisitescan.test" to /etc/hosts, then
 python3 tests/devserver.py . 8765 &
 python3 tests/ui_flow.py                # needs Playwright with Chromium
@@ -68,4 +74,4 @@ python3 tests/ui_flow.py                # needs Playwright with Chromium
 
 The Vercel project `ai-site-scan` is connected to this repo. Each push to `main` deploys to https://getaisitescan.com (and https://ai-site-scan.vercel.app). Other branches get a preview URL.
 Do not use "Import" in Vercel again: it creates a second project.
-Bump the version in `api/scan.py` (`APP_VERSION`) and `index.html` (`APP_VERSION`) on every production push.
+Bump the version in `api/scan.py` (`APP_VERSION`) and `index.html` (`APP_VERSION` and the footer) on every production push, then run `python3 tools/pages.py --version X` for the other pages.
