@@ -66,6 +66,7 @@ Hosting is on Vercel. Accounts, credits and saved reports are in Supabase (Postg
 | `tests/test_accounts.js`, `tests/ui_flow.py`, `tests/devserver.py` | Account, webhook, email and self-check tests with fakes; browser test of the paid flow and its local server |
 | `tests/test_checks.py` | Offline tests for `_checks.py` and `_location.py` (`python -m unittest discover -s tests`) |
 | `tests/test_agentready.py` | Offline tests for `_agentready.py` |
+| `tests/test_agentux.js`, `tests/fixtures/` | Agent usability tests and the test pages for real Chrome |
 | `requirements.txt` | `geo-optimizer-skill[async]==4.28.0` (the async extra adds httpx) |
 | `package.json` | `@sparticuz/chromium` 158.0.0, `puppeteer-core` 25.18.1, Node 24.x |
 | `vercel.json` | Framework pinned to Other (`null`), function limits, security headers |
@@ -264,19 +265,18 @@ Three kinds of AI visit a site. Search crawlers are the Scan API. This API cover
 
 ## Frontend (`index.html`)
 
-- Views: **Scan** and **History** (tabs in the sticky top bar). The brand name returns to the home screen. Clicking the active **Scan** tab scrolls to the address bar and selects the address.
+- Views: **Scan**, **History** and **My sites** (tabs in the sticky top bar; My sites shows as Log in when logged out). The brand name returns to the home screen. Clicking the active **Scan** tab scrolls to the address bar and selects the address.
 - **One scan button.** The address bar button starts every scan. If the address is the same site as the report on screen it says **Rescan** (with a refresh icon, and a fresh scan is requested); for any other address it says **Scan**. It changes while you type. A one-line hint under the bar explains the two cases. There is no separate New scan button and no second Rescan button. After all fixes are ticked, a banner offers **Rescan now** and the bar button pulses.
 - Scan flow: form, example chips, then a short scan screen (page mock with a laser line, mascot, one funny status line, progress bar), then the report.
-- **Layout (v2.3):** one narrow centered column (760 px) on every screen size. Information comes in three layers, and only the first is open:
-  1. **Score card:** ring, verdict in one line, severity pills (critical, high, medium, low), the main button **Get the fix guide**, a menu (share link, copy summary, JSON), and the AI agent's journey (five steps, each a filter for the list below).
-  2. **One list of issues.** Each issue shows once. **Fix first** holds critical and high issues; **More to improve** (closed unless nothing is severe) holds medium and low plus the optional extras; **What works** is closed. A row shows severity, title, points and one line. Opening it shows what the AI saw, why it matters and the steps (three at first, then "Show N more steps"). The worst critical issue opens by itself. A tick box marks an issue done.
-  3. **Details**, six closed panels with a one-line teaser each: How AI sees your page (screenshot loads only when opened), AI bots, Agent readiness, AI platforms, Key facts, Score breakdown.
+- **Layout (v4):** one centered column. Order of the report: a dark verdict band with the score ring and the benchmark; a tile per AI platform; a "points to gain" card; the "How AI sees this page" card (three tabs: read, look, crawl, plus the agent usability checks); the AI journey (five steps, each a filter); "What AI gets wrong, worst first" (one list of issues, each once: what the AI saw, why it matters, the steps; a tick box marks it done; locked fixes show a blurred code preview); then closed Details panels (AI bots, Agent readiness, Key facts, Score breakdown). A bar at the bottom shows the locked fixes and the points to gain.
+- Logged in, the header shows an account chip with a menu (email, plan, sites unlocked, My sites, receipts, upgrade, log out). The internal pages read the same login summary from `aiSiteScan.me.v1`. Log out removes the history, the ticked fixes and the purchase notes from this browser.
 - **Joining the lists:** an issue is an action (the how-to, points, priority). The report adds the agent-voice items of `missed` whose `fix` equals the action category as "What the AI saw", and raises the severity to the worst of the two. A missed item with no action becomes its own row and uses its `hint`. Reports saved before 2.3.0 have no `fix`, so the page maps them with the same table (`FIX_FOR`).
 - **Agent readiness panel (v2.4):** after the scan the page calls `/api/agent` in the background (with `fresh=1` after a Rescan). The header teaser reads "Level N of 5 · X of Y checks". Opened, it shows the level, a five-step bar, what the next level needs and the rows in five groups. A row opens to show what we asked, why it matters, how to fix it and a link to the standard. When the WebMCP row has `browser: true`, opening the panel calls `/api/webmcp` once and updates that row and the counts. The result is saved with the scan in the history, so an old report opens with no new request. If the check fails the panel says so and offers Try again.
 - Motion: score count-up, smooth open and close, confetti only for a score of 80 or more with no critical issue, mascot mood and eyes. All of it is switched off for visitors who ask for reduced motion.
 - **Location:** a critical `location` issue changes the verdict ("AI can't tell where the business is") and removes the confetti. It is also the first row, and it opens by itself.
 - Ticked fixes are stored in `localStorage` key `aiSiteScan.done.v1` per site and reset on a fresh scan.
-- `?url=` in the address runs a scan on load. Share link uses this.
+- `?url=` in the address runs a scan on load when the page was opened by a link or the scan box of another page (Share link uses this). A reload, Back/Forward or a tab Chrome restored (`performance` navigation type `reload` or `back_forward`, or `document.wasDiscarded`) opens the saved result from History instead; with no saved result the address is filled in and waits for Scan.
+- Other URL parameters: `?view=history`, `?view=receipts` (Polar customer portal), `?logout=1`, `?paid=` and `?checkout_id=` (return from Polar), `?buy=`. Each is removed from the address once handled.
 - History: `localStorage` key `aiSiteScan.history.v1`, max 30 entries. Each entry stores the scan JSON without the large raw `audit` (only the robots lists are kept). The agent readiness result (about 13 KB) is added to the entry when it arrives. If storage is full, the oldest entries are dropped.
 - Times are shown in 24-hour format (`en-GB`).
 

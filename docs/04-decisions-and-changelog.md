@@ -30,6 +30,8 @@
 | Agent usability (v3.2) | One Chrome visit per scan that reads the accessibility tree and the screen at load; 14 checks with an A to F grade, outside the score; code fixes in the paid report | Only the crawler view; screenshots only; an AI model to judge the page; add it to the score | Browser agents read the accessibility tree (Claude in Chrome, Comet) or screenshots (ChatGPT agent, Gemini), per their makers. Rules are measurable and testable offline. The score stays the engine's |
 | Comparison page (v3.1) | Static `/compare` page with named tools, dated sources and "Not stated" where unknown; rows where others win stay in | No comparison; unnamed "other tools"; claims without sources | AI crawlers read static HTML and quote sourced, fair tables. Honest rows build trust and keep the claims safe |
 | Merchant review pages (v2.5) | Pricing, contact, refunds and delivery, terms, privacy, built from one template with the same footer on every page | Policy generator text; one long legal page | Polar, Dodo and card networks check that prices, delivery, refund and cancellation terms, a contact route and the seller's identity are on the live site and match the account form |
+| Reload of a report (v4.1.2) | A reload, Back/Forward or a restored tab shows the saved result; only a link, the scan box or the Scan button starts a scan | Always scan when `?url=` is present (old); remove `?url=` from the address | Chrome reloads tabs it unloaded, so open reports scanned again by themselves. The address stays shareable |
+| Paid traffic test (Nov 2026) | Google Search only, US, UK, Canada, Australia, a campaign total budget of ₪295 (about $100) for 9 days, Maximize clicks with an ₪8 limit, phrase and exact keywords | A daily budget (Google can spend 2 times it on one day); broad match; Display and Search partners | A fixed total cannot be passed. Only a campaign created with a total budget can have one, so the first campaign was rebuilt |
 
 ## Changelog
 
@@ -165,6 +167,78 @@ All times Asia/Jerusalem.
 | The checkout sends the visitor's PostHog ID (as `reference_id`) and first-visit campaign tags (`utm_*`) to Polar. The webhook's purchase event then joins the visitor's funnel, and the sale email names the source. Campaign tags are kept across pages only after the visitor accepts cookies |
 | Tests: 19 account tests |
 
+### 28 Nov 2026, version 3.0.3
+
+| Change |
+|---|
+| Opening My reports reads the buyer's paid Polar orders once per visit, so a missed webhook heals by itself (before, only the return from checkout did this) |
+
+### 28 Nov 2026, version 3.1.0
+
+| Change |
+|---|
+| Vercel moved to Pro. Docs updated: commercial use allowed, 1 day of logs |
+| New page `/compare`: AI Site Scan vs HubSpot AI Search Grader, Semrush/Backlinko AI Agent Readiness, Hostinger AI Visibility Checker, Cloudflare isitagentready.com and Otterly.AI. Static HTML, JSON-LD, dated sources, "Not stated" where a tool's page does not say, and a "When another tool is a better fit" section |
+| Home page: short "How AI Site Scan compares" table with a link to `/compare`. Compare link in the nav and footer of every page |
+| `/compare` added to llms.txt, llms-full.txt (full table in Markdown), sitemap.xml and ai/summary.json |
+| Vercel Firewall rule: rate limit of 60 requests a minute per IP on `/api/*`, except `/api/polar-webhook` |
+
+### 28 Nov 2026, version 3.2.0
+
+| Change |
+|---|
+| New `/api/agentux` (headless Chrome) and `api/_agentux.js`: how browser agents see the page. Accessibility tree with unnamed and same-name parts marked, screenshot at load with every covering layer marked, and 14 checks (find, read, act, forms, pop-ups, sliders, and shop checks when the page sells) with an A to F grade. Not part of the score |
+| Results: new "How AI sees this page" card with three tabs (agents that read the page, agents that look at the screen, search crawlers) and the agent checks. Code for the fixes is locked until the report is unlocked |
+| Fix guide: new step "AI agents: make the page usable", with code built from the page (aria-labels on the real elements, labels and autocomplete on the real fields, search form, cookie bar, Product JSON-LD) and a list of checkout items to check by hand |
+| New page `/how-we-test` with every rule, the limits and the sources (OpenAI, Anthropic, Google, Search Engine Journal, Cloudflare, and the Instinct checklist). Linked from the footer, llms.txt, llms-full.txt, sitemap and ai/summary.json |
+| Tests: `tests/test_agentux.js` (11 unit tests, plus 2 real-Chrome runs on `tests/fixtures/agent-bad.html` and `agent-good.html` when CHROME_PATH is set); UI test checks the card, the tabs, the lock and the guide step |
+
+### 28 Nov 2026, version 3.2.1
+
+| Change |
+|---|
+| Agent checks: names of buttons, links and headings in sections the browser has not laid out yet (content-visibility: auto) were read as empty. They now fall back to the element's text, as the accessibility tree does. Found on react.dev (24 links wrongly reported without a name). Page text for price and stock is read the same way. Test page covers it |
+
+### 28 Nov 2026, version 4.0.0
+
+| Change |
+|---|
+| New design "X-ray": dark hero with an example page next to what ChatGPT reads, the five AI steps, three kinds of AI (with sources), a report preview, pricing, comparison and questions. Fonts Schibsted Grotesk and IBM Plex Mono, self-hosted |
+| Header: links to the sample report, compare and pricing; when logged in, an account chip with a menu (email, plan, sites unlocked, My sites, receipts, upgrade to Pro, log out) |
+| Results: dark verdict band, a tile per AI platform, a "points to gain" card, the "How AI sees this page" card with three tabs right after it, then the journey and "What AI gets wrong, worst first". Locked fixes show a blurred code preview. A bar at the bottom shows the locked fixes and the points to gain |
+| My sites (was My reports): tiles (sites, average score, points to gain, weakest reader), a table of sites with each platform's score and report status, a Pro offer from the real number of locked sites, saved reports |
+| Benchmark: table `scan_scores` and function `score_benchmark` in Supabase; the scan stores the site address, date and score and returns `benchmark {n, below_pct}`; the verdict shows it from 30 sites. Privacy page, about page and FAQ updated |
+| New page `/sample`: a real full report for react.dev, shortened. Linked from the header, footers, llms.txt, llms-full.txt and the sitemap |
+| Static pages share `/assets/site.css` with the v4 look |
+| Score: links to OpenAI, Anthropic and Google sources on the home page; `/index.md` and `Accept: text/markdown` on /; Link header (describedby llms.txt, service-doc How we test, alternate Markdown) |
+| Link check: links hidden with aria-hidden no longer count as empty links (react.dev was reported with 5) |
+
+### 28 Nov 2026, version 4.0.1
+
+| Change |
+|---|
+| Markdown for agents now works: a request for / with `Accept: text/markdown` gets /index.md from a Vercel Routing Middleware (`middleware.js`). The vercel.json rewrite did not apply because the static index.html wins, and its header rule labeled HTML as Markdown; both removed |
+
+### 28 Nov 2026, version 4.0.2
+
+| Change |
+|---|
+| The bakery example in the hero is drawn with CSS (content from data-t attributes), so crawlers do not read its address, hours and price as ours. Our own scan had started to flag "Say where your business is" |
+| Smaller one-line cookie banner (under 5% of the screen), so the pop-up check passes on our own page |
+
+### 28 Nov 2026, version 4.1.0
+
+| Change |
+|---|
+| One look for every page. The 9 internal pages (pricing, compare, how we test, sample, about, contact, terms, privacy, refunds) now have the home page's dark header, a dark title band, the same cards, tables and buttons, the home page scan box at the end and the same footer. Long pages (terms, privacy, refunds, how we test) get an "On this page" list that marks the section on screen |
+| `tools/pages.py` builds the shared parts of the internal pages. Each page keeps its own head and content. Run it after you change a page or the shell |
+| The account button (initial, name, plan, menu) shows on every page. The home page saves a small summary (`aiSiteScan.me.v1`: email, plan, Pro, number of sites) when you log in and removes it when you log out. `assets/site.js` reads it with the Supabase session key and loads nothing else |
+| New home page links for the other pages: `?view=history`, `?view=receipts` (opens the Polar customer portal) and `?logout=1` |
+| The hero example is now an online store product page ("Trail Runner 2, Red" on trailhead-shoes.example), still drawn with CSS so crawlers do not read it. ChatGPT's side reads `Loading...` and finds no product, price, stock or cart button |
+| Agent check: a sticky menu or table of contents (header or nav) is never a cookie banner, even when it links to "Cookies". A link to another site, or a long link name such as "Search Engine Journal: ...", no longer counts as a search box. Both made our own pages lose points |
+| Privacy policy: names the login summary in browser storage |
+| Tests: 14 agent usability tests (new fixture with a sticky table of contents), browser test covers the header of the other pages, History link and log out from another page |
+
 ### 28 Nov 2026, version 4.1.1
 
 | Change |
@@ -181,77 +255,13 @@ All times Asia/Jerusalem.
 | Bug fix: when a tab with a report stayed open for a few hours, Chrome reloaded it and the scan ran again by itself. Now a scan runs only when someone asks for it (the Scan button, a link or the scan box on another page). A reload, Back or Forward, or Chrome restoring an unloaded tab shows the saved result from this browser. If there is no saved result, the address is filled in and waits for Scan |
 | Tests: the browser test reloads the report page and goes Back and Forward, and checks that no new scan starts |
 
-### 28 Nov 2026, version 4.1.0
+### 28 to 29 Nov 2026, Google Ads (no app version)
 
 | Change |
 |---|
-| One look for every page. The 9 internal pages (pricing, compare, how we test, sample, about, contact, terms, privacy, refunds) now have the home page's dark header, a dark title band, the same cards, tables and buttons, the home page scan box at the end and the same footer. Long pages (terms, privacy, refunds, how we test) get an "On this page" list that marks the section on screen |
-| `tools/pages.py` builds the shared parts of the internal pages. Each page keeps its own head and content. Run it after you change a page or the shell |
-| The account button (initial, name, plan, menu) shows on every page. The home page saves a small summary (`aiSiteScan.me.v1`: email, plan, Pro, number of sites) when you log in and removes it when you log out. `assets/site.js` reads it with the Supabase session key and loads nothing else |
-| New home page links for the other pages: `?view=history`, `?view=receipts` (opens the Polar customer portal) and `?logout=1` |
-| The hero example is now an online store product page ("Trail Runner 2, Red" on trailhead-shoes.example), still drawn with CSS so crawlers do not read it. ChatGPT's side reads `Loading...` and finds no product, price, stock or cart button |
-| Agent check: a sticky menu or table of contents (header or nav) is never a cookie banner, even when it links to "Cookies". A link to another site, or a long link name such as "Search Engine Journal: ...", no longer counts as a search box. Both made our own pages lose points |
-| Privacy policy: names the login summary in browser storage |
-| Tests: 14 agent usability tests (new fixture with a sticky table of contents), browser test covers the header of the other pages, History link and log out from another page |
-
-### 28 Nov 2026, version 4.0.2
-
-| Change |
-|---|
-| The bakery example in the hero is drawn with CSS (content from data-t attributes), so crawlers do not read its address, hours and price as ours. Our own scan had started to flag "Say where your business is" |
-| Smaller one-line cookie banner (under 5% of the screen), so the pop-up check passes on our own page |
-
-### 28 Nov 2026, version 4.0.1
-
-| Change |
-|---|
-| Markdown for agents now works: a request for / with `Accept: text/markdown` gets /index.md from a Vercel Routing Middleware (`middleware.js`). The vercel.json rewrite did not apply because the static index.html wins, and its header rule labeled HTML as Markdown; both removed |
-
-### 28 Nov 2026, version 4.0.0
-
-| Change |
-|---|
-| New design "X-ray": dark hero with an example page next to what ChatGPT reads, the five AI steps, three kinds of AI (with sources), a report preview, pricing, comparison and questions. Fonts Schibsted Grotesk and IBM Plex Mono, self-hosted |
-| Header: links to the sample report, compare and pricing; when logged in, an account chip with a menu (email, plan, sites unlocked, My sites, receipts, upgrade to Pro, log out) |
-| Results: dark verdict band, a tile per AI platform, a "points to gain" card, the "How AI sees this page" card with three tabs right after it, then the journey and "What AI gets wrong, worst first". Locked fixes show a blurred code preview. A bar at the bottom shows the locked fixes and the points to gain |
-| My sites (was My reports): tiles (sites, average score, points to gain, weakest reader), a table of sites with each platform's score and report status, a Pro offer from the real number of locked sites, saved reports |
-| Benchmark: table `scan_scores` and function `score_benchmark` in Supabase; the scan stores the site address, date and score and returns `benchmark {n, below_pct}`; the verdict shows it from 30 sites. Privacy page, about page and FAQ updated |
-| New page `/sample`: a real full report for react.dev, shortened. Linked from the header, footers, llms.txt, llms-full.txt and the sitemap |
-| Static pages share `/assets/site.css` with the v4 look |
-| Score: links to OpenAI, Anthropic and Google sources on the home page; `/index.md` and `Accept: text/markdown` on /; Link header (describedby llms.txt, service-doc How we test, alternate Markdown) |
-| Link check: links hidden with aria-hidden no longer count as empty links (react.dev was reported with 5) |
-
-### 28 Nov 2026, version 3.2.1
-
-| Change |
-|---|
-| Agent checks: names of buttons, links and headings in sections the browser has not laid out yet (content-visibility: auto) were read as empty. They now fall back to the element's text, as the accessibility tree does. Found on react.dev (24 links wrongly reported without a name). Page text for price and stock is read the same way. Test page covers it |
-
-### 28 Nov 2026, version 3.2.0
-
-| Change |
-|---|
-| New `/api/agentux` (headless Chrome) and `api/_agentux.js`: how browser agents see the page. Accessibility tree with unnamed and same-name parts marked, screenshot at load with every covering layer marked, and 14 checks (find, read, act, forms, pop-ups, sliders, and shop checks when the page sells) with an A to F grade. Not part of the score |
-| Results: new "How AI sees this page" card with three tabs (agents that read the page, agents that look at the screen, search crawlers) and the agent checks. Code for the fixes is locked until the report is unlocked |
-| Fix guide: new step "AI agents: make the page usable", with code built from the page (aria-labels on the real elements, labels and autocomplete on the real fields, search form, cookie bar, Product JSON-LD) and a list of checkout items to check by hand |
-| New page `/how-we-test` with every rule, the limits and the sources (OpenAI, Anthropic, Google, Search Engine Journal, Cloudflare, and the Instinct checklist). Linked from the footer, llms.txt, llms-full.txt, sitemap and ai/summary.json |
-| Tests: `tests/test_agentux.js` (11 unit tests, plus 2 real-Chrome runs on `tests/fixtures/agent-bad.html` and `agent-good.html` when CHROME_PATH is set); UI test checks the card, the tabs, the lock and the guide step |
-
-### 28 Nov 2026, version 3.1.0
-
-| Change |
-|---|
-| Vercel moved to Pro. Docs updated: commercial use allowed, 1 day of logs |
-| New page `/compare`: AI Site Scan vs HubSpot AI Search Grader, Semrush/Backlinko AI Agent Readiness, Hostinger AI Visibility Checker, Cloudflare isitagentready.com and Otterly.AI. Static HTML, JSON-LD, dated sources, "Not stated" where a tool's page does not say, and a "When another tool is a better fit" section |
-| Home page: short "How AI Site Scan compares" table with a link to `/compare`. Compare link in the nav and footer of every page |
-| `/compare` added to llms.txt, llms-full.txt (full table in Markdown), sitemap.xml and ai/summary.json |
-| Vercel Firewall rule: rate limit of 60 requests a minute per IP on `/api/*`, except `/api/polar-webhook` |
-
-### 28 Nov 2026, version 3.0.3
-
-| Change |
-|---|
-| Opening My reports reads the buyer's paid Polar orders once per visit, so a missed webhook heals by itself (before, only the return from checkout did this) |
+| Google Ads conversion tracking: tag and 4 conversions (purchase, begin checkout, lead form, free scan done), set in Vercel as `GADS_*` |
+| Search campaign "AI Site Scan - Search $100 test": campaign total budget ₪295 (about $100), 29 Nov to 7 Dec 2026, built through the Adspirer connector. Details in `06-google-ads.md` |
+| A daily read-only check (a scheduled task, 08:36 Israel time) reports spend, clicks, conversions and bad search terms |
 
 ## Test results at launch
 

@@ -1,6 +1,6 @@
 # AI Site Scan: known limits and roadmap
 
-Last updated: 28 Nov 2026 (version 3.0.3).
+Last updated: 29 Nov 2026 (version 4.1.2).
 
 ## Known limits
 
@@ -19,22 +19,21 @@ Last updated: 28 Nov 2026 (version 3.0.3).
 13. **Pro was not bought live.** Polar asks for a card on the subscription even with a 100% code. Its credit rules are covered by `tests/test_accounts.js`.
 14. **Previews have no paywall.** The secrets are set for Production only.
 
-## Next steps (28 Nov 2026)
+## Next steps (29 Nov 2026)
 
 To reach 100 on our own scan: add sameAs links to 3 of Wikipedia, Wikidata, LinkedIn and Crunchbase. Daniel provides his LinkedIn profile (founder sameAs) and creates a Wikidata item and a Crunchbase page.
 
+Google Ads test: live from 29 Nov to 7 Dec 2026, ₪295 in total. Decision points are in `06-google-ads.md`.
 
 | # | Step | Who | Effort |
 |---|---|---|---|
-| 1 | Done 28 Nov 2026: Vercel is on Pro | Daniel | Done |
-| 2 | Set `CRON_SECRET` (a long random string) in Vercel, Production | Daniel | 2 minutes |
-| 3 | Polar: archive the two old 2.5 products; limit the 100% code `F53KRI8C` (a few uses or an end date) or delete it after testing | Daniel | 5 minutes |
-| 4 | Delete the unused `POLAR_ORG_ID` setting in Vercel | Claude, with a yes | 1 minute |
-| 5 | Turn the report-only Content-Security-Policy into an enforced one after about a week without new violations | Claude | Low |
-| 6 | Done 28 Nov 2026: Vercel Firewall rate limit, 60 requests a minute per IP on `/api/*` except the Polar webhook | Claude | Done |
-| 7 | List an unlocked report whose guide did not save, with a button to finish it | Claude | Low |
-| 8 | Supabase custom domain for login (Google then shows getaisitescan.com) | Daniel decides, paid | Low |
-| 9 | Move the Resend domain to a US region (now Tokyo); a little faster | Daniel | Low |
+| 1 | Set `CRON_SECRET` (a long random string) in Vercel, Production | Daniel | 2 minutes |
+| 2 | Polar: archive the two old 2.5 products; limit the 100% code `F53KRI8C` (a few uses or an end date) or delete it after testing | Daniel | 5 minutes |
+| 3 | Delete the unused `POLAR_ORG_ID` setting in Vercel | Claude, with a yes | 1 minute |
+| 4 | Turn the report-only Content-Security-Policy into an enforced one after about a week without new violations | Claude | Low |
+| 5 | List an unlocked report whose guide did not save, with a button to finish it | Claude | Low |
+| 6 | Supabase custom domain for login (Google then shows getaisitescan.com) | Daniel decides, paid | Low |
+| 7 | Move the Resend domain to a US region (now Tokyo); a little faster | Daniel | Low |
 
 Business next steps (traffic, conversion, the 2-week money test) are in the review doc of 28 Nov 2026.
 

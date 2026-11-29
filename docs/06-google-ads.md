@@ -1,6 +1,6 @@
 # Google Ads
 
-Paid search test for AI Site Scan, started 28 Nov 2026. Account: "Daniel Consulting" (currency ILS, time zone Israel), owned by daniel.rojansky@gmail.com.
+Paid search test for AI Site Scan. Set up 28 Nov 2026, live from 29 Nov 2026.
 
 ## Conversion tracking
 
@@ -16,21 +16,43 @@ The page loads the Google tag only after the visitor accepts cookies (`loadAds()
 
 Enhanced conversions are off (they send hashed emails; the privacy policy does not cover that).
 
-## Campaign plan
+## Account
 
-- Search only: no Search partners, no Display, no AI Max, no auto-applied recommendations.
-- Locations: United States, United Kingdom, Canada, Australia (people in the location). Language: English.
-- Budget: about $15 a day (₪50) for 7 days, about $105 in total. Google can spend up to 2 times the daily budget on one day.
-- Bidding: Maximize clicks with a maximum CPC limit of about $2.50 (₪8). No conversion bidding until there is enough data.
+- "Daniel Consulting", customer ID 775-559-8474, owned by daniel.rojansky@gmail.com (in Chrome it is `authuser=1`). Currency ILS (cannot be changed), time zone Israel. Automatic payments.
+- The account has no phone number (call asset). The number Google added at sign-up was not Daniel's and was removed on 29 Nov 2026.
+- Changes can be made in the Google Ads website or through the Adspirer Search Ads connector. Its free plan allows 15 actions a month, so reading is done in the browser.
+
+## Campaigns
+
+| Campaign | ID | Status | Budget |
+|---|---|---|---|
+| AI Site Scan - Search $100 test | 24573343196 | Enabled | Campaign total budget ₪295 (about $100), 29 Nov to 7 Dec 2026 |
+| AI Site Scan - Search test | 24565415757 | Paused, do not enable | ₪20 a day. First build; a daily budget cannot become a total budget |
+| AI Site Scan - Search test #2 | 24568486272 | Paused, do not enable | A copy made while testing. Can be removed |
+| Campaign #1 | | Paused | Made by Google at sign-up |
+
+## Live campaign settings
+
+- Search only: no Search partners, no Display, no AI Max (text customization and final URL expansion off).
+- Locations: United States, United Kingdom, Canada, Australia, people located there only ("Presence").
+- Budget: a campaign total budget of ₪295 (about $100 at 2.95 ILS per USD). Google does not charge more than a total budget. A daily budget can spend up to 2 times its amount on one day, which is why the first campaign was rebuilt.
+- Bidding: Maximize clicks with a maximum CPC limit of ₪8 (about $2.70). No conversion bidding until there is enough data. All 4 conversions are primary (the new setup has no "secondary"); with Maximize clicks they are for reporting only.
+- Keywords: phrase and exact match only, 60 in 3 ad groups (lists below). No broad match.
 - Final URL suffix: `utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_content={adgroupid}&utm_term={keyword}` (PostHog sees the source even when the Google tag is not loaded).
-- Day 3 (about $45): stop search terms with cost and no scans; move budget to the best ad group.
-- Day 7 (about $105): 1 sale or 3 started checkouts: one more week. No checkouts: stop.
+- Daily check: a scheduled task "AI Site Scan ads daily check" runs at 08:36 Israel time on Daniel's computer (Chrome must be open). It only reads, and sends spend, clicks, conversions, status problems and bad search terms. It ends with a final summary after 8 Dec 2026.
+
+Keyword Planner, US, top-of-page bid range (28 Nov 2026): ai visibility checker ₪39.88 to ₪136.25; ai seo audit ₪26.72 to ₪89.59; geo audit tool ₪45.79 to ₪207.38; llms txt generator ₪3.72 to ₪15.82; llms txt file ₪1.71 to ₪9.55; ai bot checker ₪0.82 to ₪6.37. The ₪8 limit means the "AI visibility checker" group will show less often than the llms.txt and robots.txt groups.
+
+## Decision points
+
+- About ₪130 spent: stop search terms that cost money and bring no scans; move effort to the best ad group.
+- End (7 Dec, about ₪295): 1 sale or 3 started checkouts means one more week. No checkouts means stop.
 
 ### Ad group: AI visibility checker
 
 Final URL: https://getaisitescan.com/
 
-Keywords (phrase and exact match): ai visibility checker, ai seo checker, ai seo audit, ai search visibility tool, ai readiness checker, website ai readiness, geo audit tool, generative engine optimization checker, llm seo checker, chatgpt seo checker, is my website visible to chatgpt, can chatgpt read my website.
+Keywords (each as phrase and exact match): ai visibility checker, ai seo checker, ai seo audit, ai search visibility tool, ai readiness checker, website ai readiness, geo audit tool, generative engine optimization checker, llm seo checker, chatgpt seo checker, is my website visible to chatgpt, can chatgpt read my website.
 
 Headlines:
 
@@ -61,7 +83,7 @@ Descriptions:
 
 Final URL: https://getaisitescan.com/llms-txt
 
-Keywords (phrase and exact match): llms.txt generator, llms txt generator, llms.txt checker, llms.txt validator, create llms.txt, llms.txt file, generate llms.txt, llms.txt for website.
+Keywords (each as phrase and exact match): llms.txt generator, llms txt generator, llms.txt checker, llms.txt validator, create llms.txt, llms.txt file, generate llms.txt, llms.txt for website.
 
 Headlines:
 
@@ -92,7 +114,7 @@ Descriptions:
 
 Final URL: https://getaisitescan.com/ai-robots-txt
 
-Keywords (phrase and exact match): gptbot robots.txt, allow gptbot, block gptbot, claudebot robots.txt, perplexitybot robots.txt, ai crawler checker, ai bot checker, robots.txt ai crawlers, check robots.txt for ai bots, oai-searchbot.
+Keywords (each as phrase and exact match): gptbot robots.txt, allow gptbot, block gptbot, claudebot robots.txt, perplexitybot robots.txt, ai crawler checker, ai bot checker, robots.txt ai crawlers, check robots.txt for ai bots, oai-searchbot.
 
 Headlines:
 
@@ -119,17 +141,17 @@ Descriptions:
 - Free AI readiness score from 0 to 100 and the top 3 fixes. No login needed.
 - Full report: every fix with ready-to-paste robots.txt, llms.txt and JSON-LD. $19 once.
 
-### Campaign negative keywords
+### Campaign negative keywords (broad match)
 
 job, jobs, career, salary, internship, course, courses, certification, training, definition, meaning, wikipedia.
 
 ### Sitelinks
 
-- Sample report (https://getaisitescan.com/sample): See a real full report. Every fix, with code.
-- Pricing (https://getaisitescan.com/pricing): Free check, $19 report. Or Pro at $29 a month.
-- How we test (https://getaisitescan.com/how-we-test): 3 kinds of AI, tested. Our rules and sources.
-- Compare tools (https://getaisitescan.com/compare): Us vs 5 other checkers. Features side by side.
+- Sample report (https://getaisitescan.com/sample): See a real full report / Every fix, with code.
+- Pricing (https://getaisitescan.com/pricing): Free check, $19 report / Or Pro at $29 a month.
+- How we test (https://getaisitescan.com/how-we-test): 3 kinds of AI, tested / Our rules and sources.
+- Compare tools (https://getaisitescan.com/compare): Us vs 5 other checkers / Features side by side.
 
 ### Callouts
 
-Free check, no login, 14 AI crawlers tested, Ready-to-paste code, Results in seconds, Full report $19 once.
+Free check, no login; 14 AI crawlers tested; Ready-to-paste code; Results in seconds; Full report $19 once.

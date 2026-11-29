@@ -39,7 +39,7 @@ Version 3 settings. Each feature stays off until its settings exist. Add them in
 | `RESEND_API_KEY`, `EMAIL_FROM` | email, webhook, cron | Resend key and a sender on a verified domain |
 | `OWNER_EMAIL` | webhook, cron | Where sale and self-check emails go |
 | `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST` | config | PostHog project key and host |
-| `GADS_ID`, `GADS_PURCHASE_LABEL`, `GADS_CHECKOUT_LABEL`, `GADS_LEAD_LABEL` | config | Google Ads tag and conversion labels |
+| `GADS_ID`, `GADS_PURCHASE_LABEL`, `GADS_CHECKOUT_LABEL`, `GADS_LEAD_LABEL`, `GADS_SCAN_LABEL` | config | Google Ads tag and conversion labels (plain, Production and Preview). See `06-google-ads.md` |
 | `CRON_SECRET` | cron-selfcheck | Random string. Vercel sends it to the cron call. Not set yet: without it anyone can start the self-check (3 runs per hour per address) |
 | `SELFCHECK_MIN_SCORE` | cron-selfcheck | Optional, default 90 |
 
@@ -50,9 +50,9 @@ Version 3 settings. Each feature stays off until its settings exist. Add them in
 - Products in Polar: "Full report" $19 one-time (1 credit; the site gets 1 rescan within 30 days) and "Pro" $29 a month (10 credits per paid month, valid until the period end + 3 days; rescans of its sites are included). No benefits needed.
 - Flow: log in > `/api/account?do=checkout` creates a Polar checkout for this user (`external_customer_id` = user id, email filled in) > success URL `/?paid=<plan>&checkout_id={CHECKOUT_ID}` > the page calls `sync` (reads this user's paid orders, in case the webhook is late) and `me` until a credit shows > `unlock` uses it for the scan on screen > `save` stores the guide and emails it with the guide attached.
 - Webhook `order.paid` gives credits (a database error answers 500 so Polar retries). `order.refunded` (full) removes the order's credits and sites.
-- If a webhook is missed: the return from checkout reads the buyer's paid orders (`sync`), and so does opening My reports (once per visit).
+- If a webhook is missed: the return from checkout reads the buyer's paid orders (`sync`), and so does opening My sites (once per visit).
 - Test with the 100% discount code `F53KRI8C` (shown as REVIEW100 in Polar). Never test with a real card. Polar asks for a card on the Pro subscription even at $0, so Pro cannot be tested this way.
-- "Scan again" in My reports uses the site's included rescan in one click (the page remembers the request for 2 minutes).
+- "Scan again" in My sites uses the site's included rescan in one click (the page remembers the request for 2 minutes).
 - Analytics across the checkout: the page sends its PostHog ID and first-visit `utm_*` tags with the checkout; Polar keeps them in the order metadata, and the webhook uses them for the PostHog purchase event and the sale email.
 - Support: Polar expects a reply within 48 hours when it loops us into a customer thread.
 
@@ -68,7 +68,8 @@ Notes for local tests:
 - The engine refuses private addresses, so local test pages on 127.0.0.1 need the IP check patched in a test script only. Never ship that patch.
 - For the screenshot and WebMCP functions outside Vercel, set `CHROME_PATH` to a local Chrome (they are plain handlers: a small Node server can call them).
 - A browser test with Playwright can mock `/api/scan` and `/api/shot` and run the whole UI flow (scan, export, history, reopen, new scan).
-- Offline tests for the checks: `python -m unittest discover -s tests` (108 tests, under a second, no network).
+- Offline tests for the checks: `python -m unittest discover -s tests` (109 tests, under a second, no network).
+- Agent usability tests: `node tests/test_agentux.js` (11 unit tests; with `CHROME_PATH` set and `python3 -m http.server 8765` running in the repo, 3 more in real Chrome on `tests/fixtures/`). The UI test server (`devserver.py`) does not serve the fixtures, so do not run both on port 8765 at once.
 - Account, payment and email tests: `node tests/test_accounts.js` (19 tests with a fake Supabase, Polar, Resend and PostHog).
 - Browser test of the paid flow: add `127.0.0.1 local.aisitescan.test` to `/etc/hosts`, run `python3 tests/devserver.py . 8765`, then `python3 tests/ui_flow.py` (Playwright with Chromium).
 - A small dev server (a `ThreadingHTTPServer` that serves `index.html` and routes `/api/scan` to `api/scan.handler`) is the quickest way to test the real scan and the page together, without `vercel dev`. Set `RATE_MAX=1000` for it.
@@ -80,6 +81,7 @@ Notes for local tests:
 - Each scan logs one access line. Payments log `order.paid id=... product=... credits=...` (a $0 order ends with `test`).
 - Daily self-check at 05:00 UTC (`/api/cron-selfcheck`): a fresh scan of our own site, `/api/config` and the database. It emails `OWNER_EMAIL` when the score is under 90, something does not answer, or the paywall, Pro or email is off.
 - PostHog (US): page views, scans, paywall views, logins, checkouts and purchases. A $0 order sends no purchase event.
+- Google Ads: a scheduled task "AI Site Scan ads daily check" (08:36 Israel time, on Daniel's computer with Chrome open) reads spend, clicks, conversions and search terms and sends a short summary. It changes nothing.
 - Polar: orders, customers, refunds. Supabase: Authentication > Users, Table Editor (`grants`, `unlocks`, `reports`, `webhook_events`).
 
 ## Troubleshooting (problems already seen and fixed)
