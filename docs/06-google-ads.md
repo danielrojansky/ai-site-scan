@@ -14,6 +14,10 @@ The page loads the Google tag on every visit with Google Consent Mode v2 (`loadA
 | `GADS_LEAD_LABEL` | Submit lead form (count: one) | "Email me this report" |
 | `GADS_SCAN_LABEL` | Free scan done (Page view category, count: one) | every finished scan |
 
+A purchase is sent once per Polar order (transaction ID = order ID): on the return from checkout and whenever the buyer opens My sites within 30 days (the page reads the paid orders through `sync`). A buyer who never comes back is not counted; that needs the Google Ads API (offline conversion import), which needs an approved developer token.
+
+Results in PostHog: the saved funnel "Google Ads test funnel (from 29 Nov 2026)" (https://us.posthog.com/project/772825/insights/z302VoIz).
+
 Enhanced conversions are off (they send hashed emails; the privacy policy does not cover that).
 
 ## Account
@@ -27,8 +31,8 @@ Enhanced conversions are off (they send hashed emails; the privacy policy does n
 | Campaign | ID | Status | Budget |
 |---|---|---|---|
 | AI Site Scan - Search $100 test | 24573343196 | Enabled | Campaign total budget ₪295 (about $100), 29 Nov to 7 Dec 2026 |
-| AI Site Scan - Search test | 24565415757 | Paused, do not enable | ₪20 a day. First build; a daily budget cannot become a total budget |
-| AI Site Scan - Search test #2 | 24568486272 | Paused, do not enable | A copy made while testing. Can be removed |
+| AI Site Scan - Search test | 24565415757 | Removed 29 Nov 2026 | First build with a daily budget |
+| AI Site Scan - Search test #2 | 24568486272 | Removed 29 Nov 2026 | A copy made while testing |
 | Campaign #1 | | Paused | Made by Google at sign-up |
 
 ## Live campaign settings

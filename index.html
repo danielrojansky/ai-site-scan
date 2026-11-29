@@ -1014,7 +1014,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
     </div>
   </div>
 
-  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.2.0</span></footer>
+  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.2.1</span></footer>
 </div>
 <div class="ubar hide" id="ubar" role="region" aria-label="Unlock the full report"><div class="col"><span class="ut" id="ubarText"></span><button type="button" class="ulink" data-act="buy">Pro, $29 a month for 10 sites</button><button type="button" class="primary" data-act="buy" id="ubarBtn">Unlock every fix, $19</button></div></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top">↑</button>
@@ -1048,7 +1048,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
 
 <script>
 "use strict";
-const APP_VERSION = "4.2.0"; /* keep in step with APP_VERSION in api/scan.py */
+const APP_VERSION = "4.2.1"; /* keep in step with APP_VERSION in api/scan.py */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2199,9 +2199,23 @@ function loadAds(){
   const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(a.id); document.head.appendChild(s);
   window.gtag("js", new Date()); window.gtag("config", a.id);
 }
-function adConv(kind, value, tid){  /* tid: Polar's checkout ID, so a reload of the return page does not count a second sale */
-  const a = CFG.ads; if(!a || !a[kind] || !window.gtag || INTERNAL) return;
+function adConv(kind, value, tid){  /* tid: Polar's order ID for a purchase, so Google counts each sale once */
+  const a = CFG.ads; if(!a || !a[kind] || !window.gtag) return false;
+  if(INTERNAL) return true;
   window.gtag("event", "conversion", Object.assign({send_to: a.id + "/" + a[kind]}, value ? {value, currency: "USD"} : {}, tid ? {transaction_id: String(tid).slice(0, 64)} : {}));
+  return true;
+}
+/* Sales from Polar (via sync) go to Google Ads once per order, also when the buyer comes back days later
+   and opens My sites, not only on the return from checkout. */
+const AKEY = "aiSiteScan.adsales.v1";
+function sendSales(r){
+  if(!r || !Array.isArray(r.sales) || !r.sales.length) return;
+  let sent = []; try { sent = JSON.parse(localStorage.getItem(AKEY) || "[]"); } catch {}
+  for(const o of r.sales){
+    if(sent.includes(o.id)) continue;
+    if(adConv("purchase", o.value, o.id)){ sent.push(o.id); track("purchase_counted", {value: o.value}); }
+  }
+  try { localStorage.setItem(AKEY, JSON.stringify(sent.slice(-50))); } catch {}
 }
 function setConsent(v){
   try { localStorage.setItem(CKEY, v); } catch {}
@@ -2437,7 +2451,7 @@ async function handleReturn(){
   if(!paid) return;
   const u = new URL(location); u.searchParams.delete("paid"); u.searchParams.delete("checkout_id"); history.replaceState(null, "", u);
   const pr = CFG.prices || {}, value = paid === "pro" ? (pr.pro || 29) : (pr.single || 19);
-  track("purchase_returned", {product: paid, value}); adConv("purchase", value, q.get("checkout_id"));
+  track("purchase_returned", {product: paid, value});
   await sbClient();
   while(running) await sleep(200);
   let target = ""; try { target = localStorage.getItem(BKEY) || ""; } catch {}
@@ -2445,7 +2459,7 @@ async function handleReturn(){
   if(!loggedIn()){ toast("Thank you! Log in with the email you paid with to see your report.", "🎉"); showView("acct"); return; }
   if(DATA){ openPay("return"); $("#payDlg").classList.add("paid"); $("#payTitle").textContent = "Payment received. Unlocking your report…"; $("#payMsg").textContent = "This takes a few seconds. Please keep this page open."; }
   for(let i = 0; i < 20; i++){
-    try { await api("sync", {}); } catch {}
+    try { sendSales(await api("sync", {})); } catch {}
     await loadMe();
     const site = DATA && siteInfo(hostOf(DATA.url));
     if(creditsLeft() > 0 || (site && (site.unlimited || site.rescans_left > 0))){
@@ -2596,7 +2610,7 @@ async function renderAcct(){
   if(!ACCT) await loadMe();
   if(!ACCT){ $("#acctWho").textContent = "Could not load your account. Reload the page."; return; }
   /* once per visit: read this buyer's paid Polar orders, in case a webhook was missed */
-  if(!SYNCED){ SYNCED = true; api("sync", {}).then(r => { if(r && r.ok && r.orders) loadMe(); }).catch(() => {}); }
+  if(!SYNCED){ SYNCED = true; api("sync", {}).then(r => { sendSales(r); if(r && r.ok && r.orders) loadMe(); }).catch(() => {}); }
   $("#acctWho").textContent = "Logged in as " + ACCT.email;
   renderSites(); refreshChip();
   const c = ACCT.credits || {};
@@ -2631,7 +2645,7 @@ $("#acctReports").addEventListener("click", e => {
 /* Log out = this browser forgets the person: login summary, scan history, fixes marked done, purchase notes.
    The cookie choice stays, because it belongs to the browser, not to the account. */
 function forgetLocal(){
-  try { [HKEY, DKEY, MKEY, BKEY, PKEY, UKEY].forEach(k => localStorage.removeItem(k)); } catch {}
+  try { [HKEY, DKEY, MKEY, BKEY, PKEY, UKEY, AKEY].forEach(k => localStorage.removeItem(k)); } catch {}
   updateCount();
   if(!$("#viewHistory").classList.contains("hide")) renderHistory();
 }

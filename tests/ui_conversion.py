@@ -42,6 +42,12 @@ with sync_playwright() as p:
     assert page.evaluate("() => localStorage.getItem('aiSiteScan.internal.v1')") is None
     ok("internal flag: set and cleared from the address, no Ads conversion while set")
 
+    # Sales from sync go to Google Ads once per Polar order, with the order ID
+    page.evaluate("() => { window.dataLayer.length = 0; localStorage.removeItem('aiSiteScan.adsales.v1'); sendSales({sales: [{id: 'ord-9', value: 19}]}); sendSales({sales: [{id: 'ord-9', value: 19}]}); }")
+    conv = page.evaluate("() => window.dataLayer.filter(a => a[0] === 'event' && a[1] === 'conversion').map(a => [a[2].send_to, a[2].value, a[2].transaction_id])")
+    assert conv == [["AW-1/P", 19, "ord-9"]], conv
+    ok("sales: one Google Ads purchase per order, with the order ID")
+
     # Funnel events: typing in the address box and reaching the pricing section, each once per page
     page.evaluate("() => { window.__ev = []; const t = track; window.track = (e, p) => { window.__ev.push(e); t(e, p); }; }")
     page.fill("#u", "exa"); page.fill("#u", "example.com")

@@ -1,6 +1,6 @@
 # AI Site Scan: known limits and roadmap
 
-Last updated: 29 Nov 2026 (version 4.2.0).
+Last updated: 29 Nov 2026 (version 4.2.1).
 
 ## Known limits
 
@@ -25,15 +25,16 @@ To reach 100 on our own scan: add sameAs links to 3 of Wikipedia, Wikidata, Link
 
 Google Ads test: live from 29 Nov to 7 Dec 2026, ₪295 in total. Decision points are in `06-google-ads.md`.
 
+Google Ads API (offline conversion import): would count a sale even when the buyer never comes back to the site. Needs a developer token that Google approves. Worth it only if the ads continue after 7 Dec.
+
 | # | Step | Who | Effort |
 |---|---|---|---|
 | 1 | Set `CRON_SECRET` (a long random string) in Vercel, Production | Daniel | 2 minutes |
-| 2 | Polar: archive the two old 2.5 products; limit the 100% code `F53KRI8C` (a few uses or an end date) or delete it after testing | Daniel | 5 minutes |
-| 3 | Delete the unused `POLAR_ORG_ID` setting in Vercel | Claude, with a yes | 1 minute |
-| 4 | Turn the report-only Content-Security-Policy into an enforced one after about a week without new violations | Claude | Low |
-| 5 | List an unlocked report whose guide did not save, with a button to finish it | Claude | Low |
-| 6 | Supabase custom domain for login (Google then shows getaisitescan.com) | Daniel decides, paid | Low |
-| 7 | Move the Resend domain to a US region (now Tokyo); a little faster | Daniel | Low |
+| 2 | Delete the unused `POLAR_ORG_ID` setting in Vercel (Vercel asked to set up 2FA first; the setting is not used) | Daniel | 1 minute |
+| 3 | Turn the report-only Content-Security-Policy into an enforced one after about a week without new violations | Claude | Low |
+| 4 | List an unlocked report whose guide did not save, with a button to finish it | Claude | Low |
+| 5 | Supabase custom domain for login (Google then shows getaisitescan.com) | Daniel decides, paid | Low |
+| 6 | Move the Resend domain to a US region (now Tokyo); a little faster | Daniel | Low |
 
 Business next steps (traffic, conversion, the 2-week money test) are in the review doc of 28 Nov 2026.
 
