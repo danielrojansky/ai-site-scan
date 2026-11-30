@@ -1055,6 +1055,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const linkify = s => esc(s).replace(/(https?:\/\/[^\s<)]+[^\s<).,;])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
 const kb = b => (b||0) < 1024 ? (b||0) + " bytes" : (b||0) < 1048576 ? Math.round(b/1024).toLocaleString("en-US") + " KB" : (b/1048576).toFixed(1) + " MB";
 const hostOf = u => { try { return new URL(/^https?:/i.test(u) ? u : "https://" + u).hostname.replace(/^www\./,""); } catch { return u; } };
+/* analytics only: text that is not a site address (a pasted essay, for example) is never sent */
+const trackHost = u => { const h = hostOf(u); return /^[a-z0-9.-]{1,253}$/i.test(h) ? h : "(not a url)"; };
 const fmtTime = ts => new Date(ts).toLocaleString("en-GB", {day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:false});
 const shortTime = ts => new Date(ts).toLocaleString("en-GB", {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit", hour12:false});
 const colorFor = p => p>=80?"var(--ok)":p>=60?"var(--accent)":p>=40?"var(--med)":p>=20?"var(--high)":"var(--crit)";
@@ -1318,7 +1320,7 @@ async function run(raw, opts = {}){
   const url = String(raw || "").trim(); if(!url || running) return;
   const fresh = !!opts.fresh || (!!DATA && sameTarget(url, DATA.url));  /* a rescan must never show an old answer */
   running = true; DATA = null; ENTRY = null; STAGE = null;
-  track("scan_started", {host: hostOf(url), fresh});
+  track("scan_started", {host: trackHost(url), fresh});
   $("#err").classList.add("hide"); $("#out").classList.add("hide");
   setCompact(true); setBusy(true); mood($("#heroBot"), "read");
   $("#progTitle").textContent = "Scanning " + hostOf(url) + "…";
@@ -1340,7 +1342,7 @@ async function run(raw, opts = {}){
   }catch(e){
     mood($("#heroBot"), "sad");
     showErr(e.message || "The scan failed. Please try again.");
-    track("scan_failed", {host: hostOf(url), error: String(e.message || "").slice(0, 120)});
+    track("scan_failed", {host: trackHost(url), error: String(e.message || "").slice(0, 120)});
   }finally{
     clearInterval(t1); clearInterval(t2); running = false;
     $("#progress").classList.add("hide"); setBusy(false);
