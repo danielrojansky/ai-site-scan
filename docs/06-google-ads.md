@@ -40,7 +40,7 @@ Enhanced conversions are off (they send hashed emails; the privacy policy does n
 - Search only: no Search partners, no Display, no AI Max (text customization and final URL expansion off).
 - Locations: United States, United Kingdom, Canada, Australia, people located there only ("Presence").
 - Budget: a campaign total budget of ₪295 (about $100 at 2.95 ILS per USD). Google does not charge more than a total budget. A daily budget can spend up to 2 times its amount on one day, which is why the first campaign was rebuilt.
-- Bidding: Maximize clicks with a maximum CPC limit of ₪8 (about $2.70). No conversion bidding until there is enough data. All 4 conversions are primary (the new setup has no "secondary"); with Maximize clicks they are for reporting only.
+- Bidding: Maximize clicks with a maximum CPC limit of ₪12 (about $4.07) since 30 Nov 2026; it was ₪8 before. No conversion bidding until there is enough data. All 4 conversions are primary (the new setup has no "secondary"); with Maximize clicks they are for reporting only.
 - Keywords: phrase and exact match only, 60 in 3 ad groups (lists below). No broad match.
 - Final URL suffix: `utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_content={adgroupid}&utm_term={keyword}` (PostHog sees the source even when the Google tag is not loaded).
 - Daily check: a scheduled task "AI Site Scan ads daily check" runs at 08:36 Israel time on Daniel's computer (Chrome must be open). It only reads, and sends spend, clicks, conversions, status problems and bad search terms. It ends with a final summary after 8 Dec 2026.
@@ -54,7 +54,7 @@ First data (PostHog, 29 to 30 Nov): 9 ad visitors, all from "ai bot checker", al
 - "ai bot checker" is paused in both match types (the phrase one was paused before, the exact one on 30 Nov).
 - Campaign negative keywords added (broad): detector, detection, essay, text, writing, content, plagiarism, humanizer, turnitin, gptzero. Some were already there, so check the list for doubles. "text" can also stop searches such as "llms text file": remove it if the llms.txt group gets no impressions.
 - Mobile bid adjustment: -90% (the connector does not allow -100%).
-- Not changed: the ₪8 maximum CPC. The "AI visibility checker" group needs a higher limit to show.
+- Maximum CPC limit raised from ₪8 to ₪12 (campaign setting, all groups). Reason: it covers most of the llms.txt bid range. The "AI visibility checker" keywords start at ₪27 to ₪46 for the top of the page, which is too much for a ₪295 test and a $19 product.
 
 ## Decision points
 
