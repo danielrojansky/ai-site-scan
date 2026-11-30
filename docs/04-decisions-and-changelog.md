@@ -276,6 +276,13 @@ All times Asia/Jerusalem.
 | Logging out also removes the list of sales already sent |
 | Tests: sync returns the sales (account tests); one conversion per order (`ui_conversion.py`) |
 
+### 30 Nov 2026, version 4.2.2
+
+| Change |
+|---|
+| Wording: the unlock bar and the compare page said Pro covers "10 sites". Pro is 10 reports a month, as on the pricing page. Both now say "10 reports" |
+| The "Do you store my results?" answer (home page, its FAQ JSON-LD, the about page and llms-full.txt) now says that reports you buy are saved in your account. Before, it only said that history stays in the browser |
+
 ### 29 Nov 2026, housekeeping (no app version)
 
 | Change |
