@@ -47,6 +47,15 @@ Enhanced conversions are off (they send hashed emails; the privacy policy does n
 
 Keyword Planner, US, top-of-page bid range (28 Nov 2026): ai visibility checker ₪39.88 to ₪136.25; ai seo audit ₪26.72 to ₪89.59; geo audit tool ₪45.79 to ₪207.38; llms txt generator ₪3.72 to ₪15.82; llms txt file ₪1.71 to ₪9.55; ai bot checker ₪0.82 to ₪6.37. The ₪8 limit means the "AI visibility checker" group will show less often than the llms.txt and robots.txt groups.
 
+## Changes on 30 Nov 2026
+
+First data (PostHog, 29 to 30 Nov): 9 ad visitors, all from "ai bot checker", all on phones (8 UK, 1 Canada). 1 finished a scan, 0 started checkout. One visitor pasted an essay into the scan box 3 times, so the keyword also brings people who look for an AI writing detector.
+
+- "ai bot checker" is paused in both match types (the phrase one was paused before, the exact one on 30 Nov).
+- Campaign negative keywords added (broad): detector, detection, essay, text, writing, content, plagiarism, humanizer, turnitin, gptzero. Some were already there, so check the list for doubles. "text" can also stop searches such as "llms text file": remove it if the llms.txt group gets no impressions.
+- Mobile bid adjustment: -90% (the connector does not allow -100%).
+- Not changed: the ₪8 maximum CPC. The "AI visibility checker" group needs a higher limit to show.
+
 ## Decision points
 
 - About ₪130 spent: stop search terms that cost money and bring no scans; move effort to the best ad group.
