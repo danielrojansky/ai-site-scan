@@ -43,7 +43,7 @@ Every fix with steps and ready-to-paste code, filled in for your site, plus 1 re
 
 **Where does the score come from?** We check 9 areas, such as robots.txt, structured data, content and brand signals, for a total of 100 points. Our extra checks, such as the bot test and agent readiness, do not change the score.
 
-**Do you store my results?** Your history stays in your own browser, and logging out removes it. Our server keeps a full result for 10 minutes, so a repeat check is fast. To compare sites, we keep only the site address, the date and the score.
+**Do you store my results?** Free scans: your history stays in your own browser, and logging out removes it. Our server keeps a full result for 10 minutes, so a repeat check is fast. Reports you buy are saved in your account, so you can open them again. To compare sites, we keep only the site address, the date and the score.
 
 **What is in the full fix guide?** Every fix for your site, ranked, with the steps and ready-to-paste code filled in for your pages: JSON-LD, llms.txt, robots.txt and head tags. It is one Markdown file you can hand to a developer or an AI coding tool.
 
@@ -228,7 +228,7 @@ The check is free. We sell the full report in two ways: $19 once for 1 site, or 
 
 ### What the scan keeps
 
-Your scan history stays in your own browser, and logging out removes it. Our server keeps a result for 10 minutes so a repeat check is fast, and short-term logs. See the [privacy policy](https://getaisitescan.com/privacy) for details.
+For free scans, your history stays in your own browser, and logging out removes it. Our server keeps a result for 10 minutes so a repeat check is fast, and short-term logs. Reports you buy are saved in your account. See the [privacy policy](https://getaisitescan.com/privacy) for details.
 
 ### Contact
 
