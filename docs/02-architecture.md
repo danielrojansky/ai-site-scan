@@ -59,11 +59,13 @@ Hosting is on Vercel. Accounts, credits and saved reports are in Supabase (Postg
 | `api/account.js` | Accounts API: me, report, checkout, unlock, save, sync, portal, redeem (one function for all; started under the Hobby function limit, kept as one on Pro) |
 | `api/polar-webhook.js` | Polar webhook: checks the signature, gives or removes credits, sends the sale email and the PostHog purchase once per order |
 | `api/config.js` | Public settings for the page. Each feature turns on when its settings exist |
-| `api/email.js` | Free report email and the 2-day reminder (Resend) |
-| `api/cron-selfcheck.js` | Daily self-check (Vercel cron) |
+| `api/email.js` | Free report email and the 2-day reminder (Resend). Saves the email in `leads` (with the marketing opt-in, if ticked) |
+| `api/cron-selfcheck.js` | Daily self-check (Vercel cron). Also deletes `scan_log` rows older than 24 months |
+| `api/admin.js`, `admin.html` | Admin panel: API (owner only) and the page at `/admin` |
 | `api/_lib.js`, `api/_db.js` | Shared Node helpers: request reading, rate limit, Polar calls, webhook signature, Resend, PostHog; Supabase client, credits from an order, product IDs |
-| `supabase/migrations/` | Tables `grants`, `unlocks`, `reports`, `webhook_events`, `scan_scores`, `passes`, row level security, and the functions `grant_order`, `revoke_order`, `claim_report`, `score_benchmark`, `redeem_pass`. 4 files, the same 4 migrations as in the database |
+| `supabase/migrations/` | Tables `grants`, `unlocks`, `reports`, `webhook_events`, `scan_scores`, `passes`, `scan_log`, `leads`, row level security, and the functions `grant_order`, `revoke_order`, `claim_report`, `score_benchmark`, `redeem_pass`, `upsert_lead`, `admin_stats`. 5 files, the same 5 migrations as in the database |
 | `vendor/supabase-js-2.119.2.js` | Self-hosted login library, loaded with an integrity hash |
+| `tests/test_admin.js`, `tests/test_scanlog.py`, `tests/ui_admin.py` | Admin API and lead tests (fake Supabase), the scan log in `scan.py` (fake Supabase), and the admin page in real Chrome (mocked API) |
 | `tests/test_accounts.js`, `tests/ui_flow.py`, `tests/devserver.py` | Account, webhook, email and self-check tests with fakes; browser test of the paid flow and its local server |
 | `tests/ui_pass.py`, `tests/ui_flow_fakes.py` | Browser test of the tester link, and the fake Supabase client that the browser tests share |
 | `tests/test_checks.py` | Offline tests for `_checks.py` and `_location.py` (`python -m unittest discover -s tests`) |
@@ -318,10 +320,27 @@ Rules:
 - Table `passes`: `code` (6 to 40 letters or digits), `label`, `reports_per_user` (1 to 50), `max_users`, `expires_at`, `revoked_at`. Row security is on with no policies, so only the server reads it.
 - PostHog events: `pass_link_opened`, `pass_redeemed` (`result`), and `paywall_seen` with `pass: true`.
 
+## Admin panel (`/admin`)
+
+The owner's view of scans, sites and emails, to see usage and to find customers to contact.
+
+**Access.** The page `admin.html` holds no data. It loads the Supabase login of the home page (same browser storage) and calls `/api/admin` with the access token. `api/admin.js` checks the token with Supabase and allows only the confirmed email `daniel.rojansky@gmail.com` (constant `ADMIN_EMAIL` in the file). Not logged in: 401, the page links to the login. Any other account: 403, no data. The page has `noindex` (meta and `X-Robots-Tag`) and is not in the sitemap or robots.txt.
+
+**What is logged.**
+- `scan_log`: one row per answer of `/api/scan` (200 fresh, 200 from the 10-minute cache, 502, 500). Columns: time, site (no `www.`), URL, status, score, cached, fresh (rescan), country (`x-vercel-ip-country`), visitor (first 16 hex of SHA-256 of salt + IP; salt is `LOG_SALT` or the Supabase secret key; the IP is not stored), user ID (when the page sends the login token; checked with Supabase), duration. Bad input (400) and rate-limited (429) requests are not logged. Our own server calls (`fetchScan` in `_lib.js` sends `X-Internal-Scan: 1`: report email, daily self-check) are not logged. The write runs in a thread; the handler waits for it at most 1.5 s after the answer, and a failure never changes the answer.
+- `leads`: one row per email and site, from `POST /api/email` after the email is sent. Score, reminder, country, request count, first and last time. `marketing` is true only when the visitor ticked "Also send me AI readiness tips and offers from AI Site Scan. I can unsubscribe at any time." `marketing_at` and `consent_text` (the server's own copy of the box text, not text from the request) are the proof of opt-in. A later request without the tick keeps an earlier consent. Unsubscribe (button in the panel) sets `marketing` false and `unsubscribed_at`.
+- Accounts and buyers come from Supabase Auth and `grants` / `reports` (no new table).
+
+**API** (`/api/admin?do=`): `stats` (SQL function `admin_stats(days)`: totals, scans per day in Israel days, top 100 sites, countries), `scans` (latest 1000, optional `host` filter, with the user's email), `leads` (5000), `users` (plan: pro, single, tester, refunded or free; orders, credits, reports, sites), `POST unsubscribe {email}`.
+
+**Page.** Period (1 to 365 days), tabs Overview, Sites, Scans, Emails (leads), Accounts and buyers. Tables sort by column and filter; each has a CSV export (UTF-8 with BOM, for Excel). "Marketing OK only" filters the leads you may email.
+
+**Marketing rule.** Israel's anti-spam law (Communications Law, section 30A) needs prior opt-in for advertising email, with an exception for existing customers (with an easy opt-out). Email only the "Marketing OK" leads and buyers, with a working reply address and an unsubscribe line. Emails sent before 4.4.0 were not saved, and that form promised "No other emails".
+
 ## Security
 
 - SSRF protection in every function (DNS resolved once, private ranges blocked, redirects checked). The Python functions use the engine's client, the Node functions have their own check.
-- No user data is stored on the server. History lives in the browser.
+- Scan history lives in the browser. The server keeps accounts, reports, the scan log and report emails (see "Admin panel" and the privacy page). Only the server (secret key) reads `scan_log` and `leads`: row security is on with no policies.
 - Security headers: `X-Content-Type-Options: nosniff`, `Referrer-Policy`.
 - All values shown in the page are HTML-escaped. Links are created only for `http(s)` URLs.
 - Public with no login. Abuse control is the basic in-memory rate limit (see the roadmap).

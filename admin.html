@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin | AI Site Scan</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css?v=4.4.0">
+<style>
+/* Admin panel (v4.4). Only the owner's account gets data from /api/admin. This page holds no data itself. */
+main{padding:22px 0 60px}
+h1{font-size:26px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin-top:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 14px}
+.bar select,.bar input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:8px 0 16px}
+.tabs button{background:none;border:0;padding:9px 14px;border-bottom:3px solid transparent;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.abtn{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:600}
+.abtn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile b{display:block;font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.card h2{font-size:16px;margin-bottom:10px}
+.chart{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:1px solid var(--line);padding-top:8px}
+.chart .c{flex:1;min-width:3px;height:100%;display:flex;align-items:flex-end;position:relative}
+.chart .c i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0}
+.chart .c:hover i{background:var(--accent2)}
+.chart .c:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:5px 8px;border-radius:8px;white-space:nowrap;z-index:2;pointer-events:none}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+.wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:#f8fafc;font-size:12.5px;color:var(--muted);font-weight:600;cursor:pointer;user-select:none}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td a{text-decoration:none}
+.yes{color:var(--ok);font-weight:600}.no{color:var(--muted)}.bad{color:var(--crit);font-weight:600}
+.msg{color:var(--muted);margin:14px 0}
+.gate{max-width:520px;margin:60px auto;text-align:center}
+.gate p{margin:10px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top"><div class="col"><a class="brand" href="/"><span class="dot"></span><span class="t">AI Site Scan</span></a><span style="color:var(--onink3);font-size:14px" id="who"></span></div></header>
+<main class="col" id="content">
+  <div id="gate" class="gate"><p class="msg">Checking your login…</p></div>
+  <div id="app" class="hide">
+    <h1>Admin</h1>
+    <p class="sub">Scans, sites and emails. Times are Asia/Jerusalem, 24-hour.</p>
+    <div class="bar">
+      <label>Period <select id="days"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 365 days</option></select></label>
+      <button class="abtn" id="reload" type="button">↻ Reload</button>
+      <span class="note" id="loaded"></span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="overview">Overview</button>
+      <button role="tab" aria-selected="false" data-tab="sites">Sites</button>
+      <button role="tab" aria-selected="false" data-tab="scans">Scans</button>
+      <button role="tab" aria-selected="false" data-tab="leads">Emails (leads)</button>
+      <button role="tab" aria-selected="false" data-tab="users">Accounts and buyers</button>
+    </div>
+
+    <section data-pane="overview">
+      <div class="tiles" id="tiles"></div>
+      <div class="card"><h2 id="chartTitle">Scans per day</h2><div class="chart" id="chart" role="img"></div><div class="axis"><span id="ax0"></span><span id="ax1"></span></div></div>
+      <div class="two">
+        <div class="card"><h2>Top sites</h2><div class="wrap" style="max-height:360px"><table id="topT"></table></div></div>
+        <div class="card"><h2>Countries</h2><div class="wrap" style="max-height:360px"><table id="ctyT"></table></div></div>
+      </div>
+      <p class="note">Logging started with version 4.4.0 (2 Dec 2026). Older scans are not in these numbers. "Visitors" counts unique networks (a salted hash of the IP; the IP is not stored).</p>
+    </section>
+
+    <section data-pane="sites" class="hide">
+      <div class="bar"><input id="siteQ" placeholder="Filter sites" aria-label="Filter sites"><button class="abtn" data-csv="sites" type="button">⬇ CSV</button></div>
+      <div class="wrap"><table id="sitesT"></table></div>
+    </section>
+
+    <section data-pane="scans" class="hide">
+      <div class="bar"><input id="scanQ" placeholder="Filter by site" aria-label="Filter scans by site"><button class="abtn" id="scanGo" type="button">Search</button><button class="abtn" data-csv="scans" type="button">⬇ CSV</button><span class="note">Latest 1000 scans in the period.</span></div>
+      <div class="wrap"><table id="scansT"></table></div>
+    </section>
+
+    <section data-pane="leads" class="hide">
+      <div class="bar">
+        <input id="leadQ" placeholder="Filter emails or sites" aria-label="Filter leads">
+        <label><input type="checkbox" id="mktOnly"> Marketing OK only</label>
+        <button class="abtn" data-csv="leads" type="button">⬇ CSV</button>
+      </div>
+      <p class="note">Only rows with "Marketing OK" agreed to tips and offers. Before 4.4.0 the form promised "No other emails", and those emails were not saved. Buyers in the next tab are existing customers (you may market to them with an easy opt-out). Not legal advice.</p>
+      <div class="wrap"><table id="leadsT"></table></div>
+    </section>
+
+    <section data-pane="users" class="hide">
+      <div class="bar"><input id="userQ" placeholder="Filter accounts" aria-label="Filter accounts"><button class="abtn" data-csv="users" type="button">⬇ CSV</button></div>
+      <div class="wrap"><table id="usersT"></table></div>
+    </section>
+  </div>
+</main>
+<script src="/vendor/supabase-js-2.119.2.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
+const fmtT = new Intl.DateTimeFormat("en-GB", {timeZone: "Asia/Jerusalem", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false});
+const when = v => v ? fmtT.format(new Date(v)) : "";
+const num = n => Number(n || 0).toLocaleString("en-US");
+let SB = null, TOKEN = "", DATA = {stats: null, scans: [], leads: [], users: []};
+
+async function token(){
+  const { data } = await SB.auth.getSession();
+  return data.session ? data.session.access_token : "";
+}
+async function api(action, params = {}, body){
+  TOKEN = await token();
+  const qs = new URLSearchParams({do: action, ...params});
+  const r = await fetch("/api/admin?" + qs, body === undefined ? {headers: {Authorization: "Bearer " + TOKEN}, cache: "no-store"}
+    : {method: "POST", headers: {Authorization: "Bearer " + TOKEN, "Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok) throw Object.assign(new Error(d.error || ("Error " + r.status)), {status: r.status});
+  return d;
+}
+function gate(html){ $("#gate").innerHTML = html; $("#gate").classList.remove("hide"); $("#app").classList.add("hide"); }
+
+/* ---------- tables: sortable, filterable, CSV ---------- */
+const COLS = {
+  sites: [["host", "Site", "link"], ["scans", "Scans", "n"], ["last_score", "Last score", "n"], ["last_at", "Last scan", "t"]],
+  scans: [["created_at", "Time", "t"], ["host", "Site", "link"], ["score", "Score", "n"], ["status", "Status", "status"], ["cached", "Cached", "b"], ["fresh", "Rescan", "b"], ["country", "Country"], ["email", "Logged-in user"], ["visitor", "Visitor"], ["duration_ms", "ms", "n"]],
+  leads: [["email", "Email", "mail"], ["host", "Site", "link"], ["score", "Score", "n"], ["marketing", "Marketing OK", "mkt"], ["marketing_at", "Consent time", "t"], ["reminder", "Reminder", "b"], ["requests", "Requests", "n"], ["country", "Country"], ["created_at", "First", "t"], ["last_at", "Last", "t"], ["", "", "unsub"]],
+  users: [["email", "Email", "mail"], ["name", "Name"], ["provider", "Login"], ["plan", "Plan"], ["orders", "Orders", "n"], ["refunded", "Refunded", "n"], ["credits_used", "Credits used", "n"], ["credits_total", "Credits", "n"], ["reports", "Reports", "n"], ["sites", "Sites"], ["created_at", "Signed up", "t"], ["last_sign_in_at", "Last login", "t"]],
+};
+const SORT = {sites: ["scans", -1], scans: ["created_at", -1], leads: ["last_at", -1], users: ["created_at", -1]};
+function cell(kind, v, row){
+  if(kind === "t") return `<td>${esc(when(v))}</td>`;
+  if(kind === "n") return `<td class="n">${v == null ? "" : esc(v)}</td>`;
+  if(kind === "b") return `<td class="${v ? "yes" : "no"}">${v ? "Yes" : "No"}</td>`;
+  if(kind === "mkt") return `<td class="${v && !row.unsubscribed_at ? "yes" : "no"}">${row.unsubscribed_at ? "Unsubscribed" : v ? "Yes" : "No"}</td>`;
+  if(kind === "status") return `<td class="${v === 200 ? "" : "bad"}">${esc(v)}</td>`;
+  if(kind === "link") return `<td><a href="/?url=${encodeURIComponent(v)}" target="_blank" rel="noopener">${esc(v)}</a></td>`;
+  if(kind === "mail") return `<td><a href="mailto:${esc(v)}">${esc(v)}</a></td>`;
+  if(kind === "unsub") return `<td>${row.marketing && !row.unsubscribed_at ? `<button class="abtn" data-unsub="${esc(row.email)}" type="button">Unsubscribe</button>` : ""}</td>`;
+  return `<td>${esc(v)}</td>`;
+}
+function rowsOf(name){
+  const q = (($("#" + {sites: "siteQ", scans: "scanQ", leads: "leadQ", users: "userQ"}[name]) || {}).value || "").trim().toLowerCase();
+  let rows = name === "sites" ? (DATA.stats ? DATA.stats.top_hosts : []) : DATA[name];
+  if(q && name !== "scans") rows = rows.filter(r => Object.values(r).some(v => String(v ?? "").toLowerCase().includes(q)));
+  if(name === "leads" && $("#mktOnly").checked) rows = rows.filter(r => r.marketing && !r.unsubscribed_at);
+  const [k, dir] = SORT[name];
+  return [...rows].sort((a, b) => { const x = a[k], y = b[k]; return (x == null) - (y == null) || (x > y ? dir : x < y ? -dir : 0); });
+}
+function table(name){
+  const cols = COLS[name], rows = rowsOf(name), [sk, sd] = SORT[name];
+  $("#" + name + "T").innerHTML = `<thead><tr>${cols.map(([k, l, t]) => `<th class="${t === "n" ? "n" : ""}" data-sort="${k}">${esc(l)}${k === sk ? (sd > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>
+    <tbody>${rows.length ? rows.map(r => `<tr>${cols.map(([k, , t]) => cell(t, r[k], r)).join("")}</tr>`).join("") : `<tr><td colspan="${cols.length}" class="no">Nothing yet.</td></tr>`}</tbody>`;
+  $("#" + name + "T").dataset.count = rows.length;
+}
+function csv(name){
+  const cols = COLS[name].filter(c => c[0]), rows = rowsOf(name);
+  const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const text = [cols.map(c => q(c[1])).join(","), ...rows.map(r => cols.map(([k]) => q(r[k])).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + text], {type: "text/csv;charset=utf-8"}));
+  a.download = `ai-site-scan-${name}-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ---------- overview ---------- */
+function overview(){
+  const s = DATA.stats; if(!s) return;
+  const t = [["Scans", s.scans], ["Fresh scans", s.fresh], ["Unique sites", s.sites], ["Visitors", s.visitors], ["Failed scans", s.failed], ["Average score", s.avg_score ?? "-"],
+             ["Emails in period", s.leads], ["Marketing OK (all time)", s.leads_marketing], ["Emails (all time)", s.leads_total], ["Accounts", DATA.users.length], ["Buyers", DATA.users.filter(u => u.orders > u.refunded).length]];
+  $("#tiles").innerHTML = t.map(([l, v]) => `<div class="tile"><b>${typeof v === "number" ? num(v) : esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  /* scans per day: fill the days with no scans, so the gaps show */
+  const by = Object.fromEntries((s.per_day || []).map(d => [d.day, d]));
+  const dayFmt = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Jerusalem"});
+  const n = Math.min(s.days, 120), days = [];
+  for(let i = n - 1; i >= 0; i--) days.push(dayFmt.format(new Date(Date.now() - i * 864e5)));
+  const max = Math.max(1, ...days.map(d => by[d] ? by[d].scans : 0));
+  $("#chart").innerHTML = days.map(d => { const v = by[d] || {scans: 0, sites: 0};
+    return `<div class="c" data-tip="${esc(d)}: ${v.scans} scans, ${v.sites} sites"><i style="height:${v.scans ? Math.max(2, 100 * v.scans / max) : 0}%"></i></div>`; }).join("");
+  $("#chart").setAttribute("aria-label", `Scans per day, ${days[0]} to ${days[days.length - 1]}, highest ${max}`);
+  $("#chartTitle").textContent = `Scans per day (max ${max})`;
+  $("#ax0").textContent = days[0]; $("#ax1").textContent = days[days.length - 1];
+  $("#topT").innerHTML = `<thead><tr><th>Site</th><th class="n">Scans</th><th class="n">Last score</th></tr></thead><tbody>${(s.top_hosts || []).slice(0, 15).map(h => `<tr><td><a href="/?url=${encodeURIComponent(h.host)}" target="_blank" rel="noopener">${esc(h.host)}</a></td><td class="n">${h.scans}</td><td class="n">${h.last_score ?? ""}</td></tr>`).join("") || '<tr><td colspan="3" class="no">No scans yet.</td></tr>'}</tbody>`;
+  $("#ctyT").innerHTML = `<thead><tr><th>Country</th><th class="n">Scans</th></tr></thead><tbody>${(s.countries || []).map(c => `<tr><td>${esc(c.country)}</td><td class="n">${c.scans}</td></tr>`).join("") || '<tr><td colspan="2" class="no">No scans yet.</td></tr>'}</tbody>`;
+}
+
+async function load(){
+  const days = $("#days").value;
+  $("#loaded").textContent = "Loading…";
+  try{
+    const [st, sc, ld, us] = await Promise.all([api("stats", {days}), api("scans", {days, host: $("#scanQ").value.trim()}), api("leads"), api("users")]);
+    DATA = {stats: st, scans: sc.rows, leads: ld.rows, users: us.rows};
+    overview(); ["sites", "scans", "leads", "users"].forEach(table);
+    $("#loaded").textContent = "Updated " + when(new Date());
+  }catch(e){
+    if(e.status === 401 || e.status === 403) return start();
+    $("#loaded").textContent = e.message;
+  }
+}
+
+async function start(){
+  try{
+    const cfg = await fetch("/api/config").then(r => r.json());
+    if(!cfg.supabase) return gate('<p class="msg">Logins are not set up on this deployment.</p>');
+    SB = SB || window.supabase.createClient(cfg.supabase.url, cfg.supabase.key, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: "pkce"}});
+    const { data } = await SB.auth.getSession();
+    const email = data.session && data.session.user ? data.session.user.email : "";
+    if(!email) return gate(`<h1>Admin</h1><p>Log in with the owner account first.</p><p><a class="abtn primary" href="/?view=reports">Log in</a></p><p class="note">Then come back to <b>/admin</b>.</p>`);
+    $("#who").textContent = email;
+    try{ await api("stats", {days: 1}); }
+    catch(e){
+      if(e.status === 403) return gate(`<h1>Admin</h1><p>You are logged in as <b>${esc(email)}</b>. This page is only for the site owner.</p>`);
+      if(e.status === 401) return gate(`<h1>Admin</h1><p>Your login has expired.</p><p><a class="abtn primary" href="/?view=reports">Log in again</a></p>`);
+      return gate(`<p class="msg">${esc(e.message)}</p>`);
+    }
+    $("#gate").classList.add("hide"); $("#app").classList.remove("hide");
+    load();
+  }catch(e){ gate(`<p class="msg">Could not start: ${esc(e.message)}</p>`); }
+}
+
+/* ---------- events ---------- */
+$$(".tabs button").forEach(b => b.addEventListener("click", () => {
+  $$(".tabs button").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  $$("[data-pane]").forEach(p => p.classList.toggle("hide", p.dataset.pane !== b.dataset.tab));
+}));
+$("#days").addEventListener("change", load);
+$("#reload").addEventListener("click", load);
+$("#scanGo").addEventListener("click", load);
+$("#scanQ").addEventListener("keydown", e => { if(e.key === "Enter") load(); });
+[["siteQ", "sites"], ["leadQ", "leads"], ["userQ", "users"]].forEach(([id, n]) => $("#" + id).addEventListener("input", () => table(n)));
+$("#mktOnly").addEventListener("change", () => table("leads"));
+document.addEventListener("click", async e => {
+  const th = e.target.closest("th[data-sort]");
+  if(th){ const name = th.closest("table").id.replace(/T$/, ""); if(!SORT[name]) return;
+    const k = th.dataset.sort; if(!k) return;
+    SORT[name] = [k, SORT[name][0] === k ? -SORT[name][1] : (/(_at|scans|score|requests|orders|reports|credits)/.test(k) ? -1 : 1)]; table(name); return; }
+  const c = e.target.closest("[data-csv]"); if(c) return csv(c.dataset.csv);
+  const u = e.target.closest("[data-unsub]");
+  if(u){
+    if(!confirm("Stop marketing emails to " + u.dataset.unsub + "?")) return;
+    u.disabled = true;
+    try{ await api("unsubscribe", {}, {email: u.dataset.unsub}); DATA.leads = (await api("leads")).rows; table("leads"); }
+    catch(err){ alert(err.message); u.disabled = false; }
+  }
+});
+start();
+})();
+</script>
+</body>
+</html>

@@ -108,6 +108,7 @@ Notes for local tests:
 - Offline tests for the checks: `python -m unittest discover -s tests` (109 tests, under a second, no network).
 - Agent usability tests: `node tests/test_agentux.js` (11 unit tests; with `CHROME_PATH` set and `python3 -m http.server 8765` running in the repo, 3 more in real Chrome on `tests/fixtures/`). The UI test server (`devserver.py`) does not serve the fixtures, so do not run both on port 8765 at once.
 - Account, payment and email tests: `node tests/test_accounts.js` (22 tests with a fake Supabase, Polar, Resend and PostHog).
+- Admin and lead tests: `node tests/test_admin.js` (10 tests). Scan log: `python3 tests/test_scanlog.py`. Admin page in real Chrome: `CHROME_PATH=/usr/bin/google-chrome python3 tests/ui_admin.py` (own server, mocked API).
 - Browser test of the tester link: `python3 tests/ui_pass.py` (same server and hosts line as the paid flow test; 8 checks).
 - Browser test of consent mode, the internal flag, the new events and the landing examples: `python3 tests/ui_conversion.py` (same server as below).
 - Browser test of the paid flow: add `127.0.0.1 local.aisitescan.test` to `/etc/hosts`, run `python3 tests/devserver.py . 8765`, then `python3 tests/ui_flow.py` (Playwright with Chromium).
@@ -122,7 +123,8 @@ Notes for local tests:
 - PostHog (US): page views, typing in the address box (`scan_typing`), scans, pricing seen (`pricing_seen`), paywall views, logins, checkouts and purchases. A $0 order sends no purchase event. Session recordings are on (inputs masked).
 - Own visits: open `https://getaisitescan.com/?internal=1` once in each browser and phone you use (`?internal=0` undoes it). The project's test-account filter (on by default) removes these visits, bots and other host names from reports.
 - Google Ads: a scheduled task "AI Site Scan ads daily check" (08:36 Israel time, on Daniel's computer with Chrome open) reads spend, clicks, conversions and search terms and sends a short summary. It changes nothing.
-- Polar: orders, customers, refunds. Supabase: Authentication > Users, Table Editor (`grants`, `unlocks`, `reports`, `webhook_events`, `passes`).
+- Admin panel: https://getaisitescan.com/admin (log in on the home page first with daniel.rojansky@gmail.com). Scans per day, sites, emails with marketing opt-in, accounts and buyers, CSV export.
+- Polar: orders, customers, refunds. Supabase: Authentication > Users, Table Editor (`grants`, `unlocks`, `reports`, `webhook_events`, `passes`, `scan_log`, `leads`).
 
 ## Troubleshooting (problems already seen and fixed)
 

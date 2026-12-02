@@ -174,7 +174,7 @@ async function fetchScan(host, { origin, fresh = false, timeout = 55000 } = {}) 
   const base = (origin || siteUrl()).replace(/\/+$/, "");
   try {
     const r = await fetch(`${base}/api/scan?url=${encodeURIComponent(host)}${fresh ? "&fresh=1" : ""}`, {
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", "X-Internal-Scan": "1" },  // our own call: not counted in the admin scan log
       signal: AbortSignal.timeout(timeout),
     });
     let data = null;

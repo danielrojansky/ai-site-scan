@@ -6,7 +6,7 @@ A small web app. Enter a URL and get a score and a to-do list in seconds. The re
 2. **One list of issues**, severe first. Each issue shows once: what the AI saw, why it matters and how to fix it. Tick issues off as you fix them. This is the free teaser for the full report and the fix guide.
 3. **Details, closed until you open them**: how AI sees your page (the page without JavaScript next to a screenshot), the bot access test (14 crawlers and AI assistants tested at once), agent readiness (23 standards that AI agents look for, with a level from 0 to 5), AI platforms, key facts and the score breakdown.
 
-Current version: **4.3.4** (shown in the page footer). Live at https://getaisitescan.com.
+Current version: **4.4.0** (shown in the page footer). Live at https://getaisitescan.com.
 
 ## Documentation
 
@@ -57,6 +57,9 @@ npx vercel dev
 ```bash
 python -m unittest discover -s tests   # scan checks (Python)
 node tests/test_accounts.js             # accounts, checkout, webhook (fake Supabase, Polar, Resend, PostHog)
+node tests/test_admin.js                # admin API and saved leads (fake Supabase)
+python3 tests/test_scanlog.py           # scan log for the admin panel (fake Supabase)
+CHROME_PATH=/usr/bin/google-chrome python3 tests/ui_admin.py   # admin page in real Chrome (mocked API)
 node tests/test_agentux.js              # agent usability checks; with CHROME_PATH set and `python3 -m http.server 8765` running, also real Chrome on the fixtures
 # browser flow: add "127.0.0.1 local.aisitescan.test" to /etc/hosts, then
 python3 tests/devserver.py . 8765 &

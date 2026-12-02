@@ -18,7 +18,7 @@ let rpcCalls = [], updates = [], rpcResult = {};
 function q(table) {
   const st = { table, filters: [], data: null };
   const p = {
-    select() { return p; }, eq(k, v) { st.filters.push([k, v]); return p; }, order() { return p; }, not() { return p; }, limit() { return p; },
+    select() { return p; }, delete() { st.del = true; return p; }, lt() { return p; }, eq(k, v) { st.filters.push([k, v]); return p; }, order() { return p; }, not() { return p; }, limit() { return p; },
     update(v) { updates.push({ table, v }); st.update = v; return p; },
     upsert(v) { st.upsert = v; return p; },
     single() { return Promise.resolve(st.update ? { data: { id: st.filters.find((f) => f[0] === "id")[1], host: "a.com", score: 80, emailed_at: null }, error: null } : { data: null }); },

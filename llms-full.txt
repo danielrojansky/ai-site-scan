@@ -43,7 +43,7 @@ Every fix with steps and ready-to-paste code, filled in for your site, plus 1 re
 
 **Where does the score come from?** We check 9 areas, such as robots.txt, structured data, content and brand signals, for a total of 100 points. Our extra checks, such as the bot test and agent readiness, do not change the score.
 
-**Do you store my results?** Free scans: your history stays in your own browser, and logging out removes it. Our server keeps a full result for 10 minutes, so a repeat check is fast. Reports you buy are saved in your account, so you can open them again. To compare sites, we keep only the site address, the date and the score.
+**Do you store my results?** Free scans: your history stays in your own browser, and logging out removes it. Our server keeps a full result for 10 minutes, so a repeat check is fast. Reports you buy are saved in your account, so you can open them again. To compare sites, we keep the site address, the date and the score. We also log each check (site, score, time, country) to run the service. See the privacy policy.
 
 **What is in the full fix guide?** Every fix for your site, ranked, with the steps and ready-to-paste code filled in for your pages: JSON-LD, llms.txt, robots.txt and head tags. It is one Markdown file you can hand to a developer or an AI coding tool.
 
@@ -362,11 +362,12 @@ Daniel Rojansky, trading as Daniel Consulting, Israel, is responsible for your d
 
 ### What we collect and why
 
-- **Addresses you check.** We fetch the page you enter, and some public files of that site, to make your report. The result stays in a server cache for 10 minutes. Server logs keep the site, the score and the time for a short time.
+- **Addresses you check.** We fetch the page you enter, and some public files of that site, to make your report. The result stays in a server cache for 10 minutes. Server logs keep the site, the score and the time for a short time. We also keep a log of each check for 24 months: the address, the score, the time, your country, a one-way code made from your IP address (not the IP itself) and, if you are logged in, your account.
 - **Scan history.** It stays only in your browser. You can delete it in the History tab.
 - **Your account.** Your email address. If you log in with Google, also your name and profile picture from Google. We use them to log you in and to send your reports.
 - **Your reports and purchases.** The reports you unlock (site, score, fixes), what you bought and how many reports you have left. They are saved in your account so you can open them again.
-- **Emails.** We email you your reports and, if you ask for it on the free check, one reminder. Emails go out through Resend. We do not add you to a newsletter.
+- **Emails.** We email you your reports and, if you ask for it on the free check, one reminder. Emails go out through Resend. When you ask for a report by email, we keep your email address with the site, its score, the time and your country.
+- **Tips and offers.** Only if you tick the box for them. We keep the time and text of your consent. Reply "unsubscribe" to stop. If you bought from us, we may tell you about similar products, and you can say no at any time.
 - **Messages you send us.** We keep them to answer you and to keep a record of support requests.
 - **Analytics.** PostHog records page views, clicks and scan steps, so we can improve the product. Until you accept cookies, it stores nothing in your browser. If you accept, it keeps an ID in a cookie and in local storage. Session recordings hide what you type.
 - **Advertising.** Google Ads measures whether a visit from an ad led to a scan or a purchase. Until you accept cookies, Google's tag sets no cookies and sends no advertising ID, only a cookieless conversion signal (Google Consent Mode). If you accept, it also uses its conversion cookies.
@@ -374,7 +375,7 @@ Daniel Rojansky, trading as Daniel Consulting, Israel, is responsible for your d
 
 ### Legal bases
 
-We use your data to give you what you asked for, such as an account, a report or a purchase (contract). We use analytics and advertising cookies, and send a reminder email, only with your consent. We keep short server logs to protect the service from abuse (legitimate interest).
+We use your data to give you what you asked for, such as an account, a report or a purchase (contract). We use analytics and advertising cookies, and send a reminder email or tips and offers, only with your consent. We keep short server logs to protect the service from abuse, and a log of checks and of report emails to run and improve the service (legitimate interest).
 
 ### Who processes it
 
@@ -384,6 +385,8 @@ These service providers process data for us, each under its own data protection 
 
 - Scan results: 10 minutes in the server cache.
 - Server logs: a few days at most.
+- Log of checks (site, score, time, country, visitor code, account): 24 months.
+- Email addresses from report requests: until you ask us to delete them. Consent for tips and offers lasts until you unsubscribe.
 - Your account and saved reports: until you ask us to delete them.
 - Support messages: up to 2 years.
 - Purchase records: as long as tax and accounting law requires. Polar keeps the payment records as merchant of record.

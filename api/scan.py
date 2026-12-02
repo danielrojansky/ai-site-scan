@@ -58,7 +58,7 @@ from geo_optimizer.models.results import CdnAiCrawlerResult  # noqa: E402
 from geo_optimizer.utils.http_async import fetch_url_async  # noqa: E402
 from geo_optimizer.utils.validators import normalize_url_scheme, validate_public_url  # noqa: E402
 
-APP_VERSION = "4.3.4"  # keep in step with the footer in index.html
+APP_VERSION = "4.4.0"  # keep in step with the footer in index.html
 
 # ---------------------------------------------------------------------------
 # Basic rate limit and cache (per function instance, best effort)
@@ -467,6 +467,53 @@ def _benchmark(host: str, score) -> dict | None:
         return None
 
 
+def _supabase() -> tuple[str, str] | None:
+    key = os.environ.get("SUPABASE_SECRET_KEY", "").strip()
+    if not key:
+        return None
+    return os.environ.get("SUPABASE_URL", "https://rhbhkeuvftqwjjoyzseh.supabase.co").rstrip("/"), key
+
+
+def _visitor(ip: str) -> str | None:
+    """A salted hash of the IP, only to count unique visitors in the admin panel. The IP itself is not stored."""
+    if not ip or ip == "?":
+        return None
+    import hashlib
+    salt = os.environ.get("LOG_SALT", "") or os.environ.get("SUPABASE_SECRET_KEY", "")
+    return hashlib.sha256((salt + "|" + ip).encode()).hexdigest()[:16]
+
+
+def _user_id(base: str, key: str, auth: str) -> str | None:
+    """The logged-in user's ID from a Supabase access token, checked by Supabase. None when absent or not valid."""
+    if not auth.startswith("Bearer ") or len(auth) > 4000:
+        return None
+    import urllib.request
+    try:
+        req = urllib.request.Request(base + "/auth/v1/user", headers={"apikey": key, "Authorization": auth})
+        u = json.loads(urllib.request.urlopen(req, timeout=1.0).read() or b"{}")
+        uid = str(u.get("id") or "")
+        return uid if re.fullmatch(r"[0-9a-f-]{36}", uid) else None
+    except Exception:
+        return None
+
+
+def _log_scan(row: dict, auth: str) -> None:
+    """Write one row to scan_log for the admin panel. Fails quietly: the scan answer never depends on it."""
+    sb = _supabase()
+    if not sb:
+        return
+    base, key = sb
+    import urllib.request
+    try:
+        row["user_id"] = _user_id(base, key, auth) if auth else None
+        req = urllib.request.Request(base + "/rest/v1/scan_log", method="POST", data=json.dumps([row]).encode(),
+                                     headers={"apikey": key, "Content-Type": "application/json", "Prefer": "return=minimal"})
+        urllib.request.urlopen(req, timeout=1.5).read()
+    except Exception as e:
+        print(f"scan_log failed: {type(e).__name__}", flush=True)
+
+
+
 # ---------------------------------------------------------------------------
 # Handler
 # ---------------------------------------------------------------------------
@@ -481,7 +528,28 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _log(self, url: str, host: str, status: int, data: dict | None = None, *, fresh: bool = False):
+        """Start the scan_log write in the background. do_GET waits for it (1.5 s max) after the answer is written."""
+        if self.headers.get("x-internal-scan") == "1":
+            return None  # our own server calls (report email, daily self-check) are not visitor scans
+        d = data or {}
+        score = d.get("score")
+        ip = (self.headers.get("x-forwarded-for") or self.client_address[0] or "?").split(",")[0].strip()
+        row = {
+            "host": re.sub(r"^www\.", "", (host or "").lower().rstrip("."))[:253] or "?",
+            "url": url[:2048], "status": int(status),
+            "score": score if isinstance(score, int) and 0 <= score <= 100 else None,
+            "cached": bool(d.get("cached")), "fresh": bool(fresh),
+            "country": (self.headers.get("x-vercel-ip-country") or "")[:8] or None,
+            "visitor": _visitor(ip),
+            "duration_ms": int(d["duration_ms"]) if isinstance(d.get("duration_ms"), (int, float)) else None,
+        }
+        t = threading.Thread(target=_log_scan, args=(row, self.headers.get("authorization") or ""), daemon=True)
+        t.start()
+        self._log_thread = t
+
     def do_GET(self):
+        self._log_thread = None
         try:
             return self._get()
         except BaseException as e:  # never crash the function
@@ -492,6 +560,9 @@ class handler(BaseHTTPRequestHandler):
                 return self._send(500, {"error": f"Scan failed: {type(e).__name__}"})
             except Exception:
                 return None
+        finally:
+            if self._log_thread is not None:
+                self._log_thread.join(timeout=1.5)
 
     def _get(self):
         qs = parse_qs(urlparse(self.path).query)
@@ -518,7 +589,8 @@ class handler(BaseHTTPRequestHandler):
             data = dict(hit[1])
             data["cached"] = True
             data["cached_age_s"] = int(time.time() - hit[0])
-            return self._send(200, data)
+            self._send(200, data)
+            return self._log(url, p.hostname, 200, data)
 
         ip = (self.headers.get("x-forwarded-for") or self.client_address[0] or "?").split(",")[0].strip()
         allowed, retry = _rate_ok(ip)
@@ -528,9 +600,11 @@ class handler(BaseHTTPRequestHandler):
         try:
             data = scan(url)
         except ScanError as e:
-            return self._send(502, {"error": str(e)[:300]})
+            self._send(502, {"error": str(e)[:300]})
+            return self._log(url, p.hostname, 502, fresh=fresh)
         except Exception as e:
-            return self._send(500, {"error": f"Scan failed: {type(e).__name__}: {str(e)[:200]}"})
+            self._send(500, {"error": f"Scan failed: {type(e).__name__}: {str(e)[:200]}"})
+            return self._log(url, p.hostname, 500, fresh=fresh)
         if data.get("score") is not None and not data.get("error") and (data.get("ai_view") or {}).get("ok"):
             data["benchmark"] = _benchmark(re.sub(r"^www\.", "", (p.hostname or "").lower()), data.get("score"))
         print(f"scan host={p.hostname} score={data.get('score')} total_ms={data['duration_ms']} "
@@ -540,4 +614,5 @@ class handler(BaseHTTPRequestHandler):
             if len(_cache) > 200:
                 for k in sorted(_cache, key=lambda k: _cache[k][0])[:50]:
                     _cache.pop(k, None)
-        return self._send(200, data)
+        self._send(200, data)
+        return self._log(url, p.hostname, 200, data, fresh=fresh)

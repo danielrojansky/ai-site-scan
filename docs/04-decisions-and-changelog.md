@@ -33,6 +33,8 @@
 | Reload of a report (v4.1.2) | A reload, Back/Forward or a restored tab shows the saved result; only a link, the scan box or the Scan button starts a scan | Always scan when `?url=` is present (old); remove `?url=` from the address | Chrome reloads tabs it unloaded, so open reports scanned again by themselves. The address stays shareable |
 | Ad measurement (v4.2) | Google Consent Mode v2 (advanced): tag always on, storage denied until Accept | Tag only after Accept (old); Consent Mode basic | Only 13 of about 30 human visitors chose Accept, so Google saw few conversions and could not learn. Advanced mode sends cookieless pings and lets Google model the rest |
 | Paid traffic test (Nov 2026) | Google Search only, US, UK, Canada, Australia, a campaign total budget of ₪295 (about $100) for 9 days, Maximize clicks with an ₪8 limit, phrase and exact keywords | A daily budget (Google can spend 2 times it on one day); broad match; Display and Search partners | A fixed total cannot be passed. Only a campaign created with a total budget can have one, so the first campaign was rebuilt |
+| Admin panel (v4.4) | Own page `/admin` and `api/admin.js`, data in Supabase (`scan_log`, `leads`), access by one owner email checked on the server | PostHog dashboards only; Supabase Table Editor; a password page | PostHog does not keep the emails, and the Table Editor has no counts or CSV for leads. The owner email check reuses the existing login, with no new secret |
+| Leads for marketing (v4.4) | Save every report email, but mark "Marketing OK" only with an unticked opt-in box, with time and text | Treat every report email as a lead | The form promised "No other emails", and Israeli anti-spam law needs prior opt-in for advertising email |
 
 ## Changelog
 
@@ -331,6 +333,17 @@ All times Asia/Jerusalem.
 | The scan line and the progress laser are solid bars with no glow. Small section labels are in sentence case |
 | Decorative motion removed: confetti (the `burst` function returns at once), the pulse rings on the logo, the scan button and critical chips, the floating and bobbing robot, and the sheen on buttons and the progress bar. Loaders, the scan line, the error shake and row entrances stay |
 | Inner pages (`tools/pages.py`): the date and author line moved from above the title to under the lead, in grey |
+
+### 2 Dec 2026, version 4.4.0, admin panel
+
+| Change |
+|---|
+| New admin panel at `/admin` (`admin.html` + `api/admin.js`), only for daniel.rojansky@gmail.com: scans per day, unique sites and visitors, failed scans, top sites, countries, latest scans with the logged-in user, emails (leads) with marketing opt-in and an Unsubscribe button, accounts and buyers with plan and credits. CSV export for each table |
+| New tables `scan_log` and `leads`, functions `upsert_lead` and `admin_stats` (migration `20261202c_admin_panel.sql`, applied to Supabase before the push) |
+| `/api/scan` logs each answer (fresh, cached, 502, 500) with country and a salted IP hash, not the IP. The page sends the login token with the scan, so the log knows logged-in users. Our own server calls are not logged (`X-Internal-Scan: 1`) |
+| Report email form: a second, unticked box "Also send me AI readiness tips and offers from AI Site Scan. I can unsubscribe at any time." The email is saved in `leads` with the consent time and text. The email footer says how to unsubscribe when the box was ticked, and keeps "No other emails" when not |
+| Privacy page, About, FAQ and llms-full.txt: the scan log (24 months), report emails and tips and offers. The daily self-check deletes `scan_log` rows older than 24 months |
+| Tests: `tests/test_admin.js` (10), `tests/test_scanlog.py`, `tests/ui_admin.py`. Existing tests pass (accounts 22, checks 113, ui_flow, ui_pass, ui_conversion) |
 
 ### 2 Dec 2026, documentation and sync (no app version)
 

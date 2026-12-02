@@ -1,4 +1,5 @@
-// Email a scan report and a ready llms.txt: POST /api/email {email, url, reminder}
+// Email a scan report and a ready llms.txt: POST /api/email {email, url, reminder, marketing, consent_text}
+// The email is also saved in the leads table for the admin panel (with the marketing opt-in, if ticked).
 // Sends one email now. With reminder=true it also schedules one reminder 2 days later (Resend scheduled send).
 // The content comes only from our own scan of the site, so this cannot be used to send any other text.
 // Settings: RESEND_API_KEY, EMAIL_FROM (for example "AI Site Scan <support@getaisitescan.com>"),
@@ -6,7 +7,23 @@
 //           (the same rule as /api/config: accounts + the Full report product).
 
 const { env, send, readJson, limited, clientIp, hostOf, originOf, siteUrl, esc, emailReady, sendEmail, fetchScan, buildLlms, topActions } = require("./_lib");
-const { dbReady, productId } = require("./_db");
+const { db, dbReady, productId } = require("./_db");
+
+// Save the email for the admin panel (leads table). Marketing consent is kept only when the box was ticked,
+// with its exact text and time, as proof of opt-in. Fails quietly: the email still goes out.
+async function saveLead(req, { email, host, score, reminder, marketing, consentText }) {
+  if (!dbReady()) return;
+  try {
+    const { error } = await db().rpc("upsert_lead", {
+      p_email: email, p_host: host, p_score: Number.isInteger(score) ? score : null, p_reminder: !!reminder,
+      p_marketing: !!marketing, p_consent: marketing ? consentText : null,
+      p_country: String(req.headers["x-vercel-ip-country"] || "").slice(0, 8) || null,
+    });
+    if (error) console.error("lead save failed:", error.message);
+  } catch (e) {
+    console.error("lead save failed:", e && e.message);
+  }
+}
 
 const EMAIL_RE = /^[^\s@"<>()[\],;:]{1,64}@[a-z0-9.-]+\.[a-z]{2,24}$/i;
 const SEV = { critical: "Critical", high: "High", medium: "Medium", low: "Low" };
@@ -22,7 +39,7 @@ function layout(inner, footer) {
 const button = (href, label) =>
   `<a href="${esc(href)}" style="display:inline-block;background:#3b5bdb;color:#fff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:10px">${esc(label)}</a>`;
 
-function reportEmail(d, host, links, withReminder) {
+function reportEmail(d, host, links, withReminder, marketing = false) {
   const score = d ? d.score : null;
   const acts = d ? topActions(d, 3) : [];
   const llms = d ? buildLlms(d) : "";
@@ -37,7 +54,7 @@ ${links.buy ? `<p style="margin:0 0 14px">Want every fix with ready-to-paste cod
 ${llms ? `<p style="margin:16px 0 4px;font-weight:600">Your llms.txt</p>
 <p style="margin:0 0 6px;color:#5d6673">Save this as llms.txt in the root of your site (${esc(host)}/llms.txt). Replace each TODO with a short description.</p>
 <pre style="background:#0f1720;color:#d6e2f0;border-radius:10px;padding:12px;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(llms)}</pre>` : ""}`;
-  const footer = `You get this email because you asked for your report on ${esc(links.site.replace(/^https?:\/\//, ""))}. ${withReminder ? "We will send one reminder in 2 days. " : ""}No other emails. Reply to this email to ask a question or to have your email deleted.`;
+  const footer = `You get this email because you asked for your report on ${esc(links.site.replace(/^https?:\/\//, ""))}. ${withReminder ? "We will send one reminder in 2 days. " : ""}${marketing ? "You also asked for tips and offers. Reply \"unsubscribe\" at any time to stop them." : "No other emails."} Reply to this email to ask a question or to have your email deleted.`;
   const text = [
     `Your AI readiness report for ${host}`,
     score != null ? `Score: ${score} of 100` : "",
@@ -45,7 +62,7 @@ ${llms ? `<p style="margin:16px 0 4px;font-weight:600">Your llms.txt</p>
     `Full report: ${links.report}`,
     links.buy ? `Full fix guide: ${links.buy}` : "",
     llms ? `Your llms.txt (save it as ${host}/llms.txt):\n\n${llms}` : "",
-    `You get this email because you asked for your report. ${withReminder ? "We will send one reminder in 2 days. " : ""}Reply to ask a question or to have your email deleted.`,
+    `You get this email because you asked for your report. ${withReminder ? "We will send one reminder in 2 days. " : ""}${marketing ? "You also asked for tips and offers. Reply \"unsubscribe\" at any time to stop them. " : ""}Reply to ask a question or to have your email deleted.`,
   ].filter(Boolean).join("\n\n");
   return { subject: score != null ? `${host}: AI readiness ${score} of 100` : `Your AI readiness report for ${host}`, html: layout(inner, footer), text };
 }
@@ -97,9 +114,12 @@ module.exports = async (req, res) => {
     buy: paywall ? `${site}/?url=${encodeURIComponent(host)}&buy=1&utm_source=email&utm_medium=email&utm_campaign=report` : "",
   };
   const wantReminder = body.reminder === true && !!d;
+  const marketing = body.marketing === true;
+  // The stored proof is our own box text (kept in step with #mailMktTxt in index.html), not text from the request.
+  const consentText = "Also send me AI readiness tips and offers from AI Site Scan. I can unsubscribe at any time.";
   const replyTo = env("SUPPORT_EMAIL") || undefined;
 
-  const first = reportEmail(d, host, links, wantReminder);
+  const first = reportEmail(d, host, links, wantReminder, marketing);
   const r1 = await sendEmail({ to: email, ...first, replyTo, tags: [{ name: "kind", value: "report" }] });
   if (!r1.ok) {
     console.error("email send failed:", r1.error);
@@ -119,7 +139,8 @@ module.exports = async (req, res) => {
     reminder = r2.ok;
     if (!r2.ok) console.error("reminder schedule failed:", r2.error);
   }
-  console.log(`email host=${host} scan=${scan.ok ? "ok" : scan.status} reminder=${reminder}`);
+  await saveLead(req, { email, host, score: d ? d.score : null, reminder: wantReminder, marketing, consentText });
+  console.log(`email host=${host} scan=${scan.ok ? "ok" : scan.status} reminder=${reminder} marketing=${marketing}`);
   return send(res, 200, { ok: true, reminder });
 };
 

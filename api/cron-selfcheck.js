@@ -1,5 +1,5 @@
 // Daily self-check: GET /api/cron-selfcheck (Vercel cron, 05:00 UTC = 07:00 in Israel in winter).
-// Scans our own site with a fresh scan, checks /api/config and the database. Emails OWNER_EMAIL when
+// Scans our own site with a fresh scan, checks /api/config and the database, and deletes scan_log rows older than 24 months. Emails OWNER_EMAIL when
 // the score drops below SELFCHECK_MIN_SCORE (default 90), something does not answer, or a paid
 // feature is off (paywall, Pro, email): a missing setting must not stop sales without anyone noticing.
 // Settings: CRON_SECRET (Vercel sends it as "Authorization: Bearer ..."), OWNER_EMAIL, SITE_URL.
@@ -41,6 +41,16 @@ module.exports = async (req, res) => {
       if (error) problems.push(`The database answered with an error: ${error.message}`);
     } catch (e) {
       problems.push(`The database did not answer: ${(e && e.message) || e}`);
+    }
+  }
+
+  if (dbReady()) {
+    try {  // retention (privacy page): the admin scan log keeps 24 months. A failure here is logged, not emailed.
+      const cut = new Date(Date.now() - 730 * 864e5).toISOString();
+      const old = await db().from("scan_log").delete().lt("created_at", cut);
+      if (old && old.error) console.error("scan_log cleanup failed:", old.error.message);
+    } catch (e) {
+      console.error("scan_log cleanup failed:", (e && e.message) || e);
     }
   }
 
