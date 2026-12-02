@@ -28,6 +28,8 @@
     b1.textContent = me.pro ? "Pro" : "Free plan"; badges.append(b1);
     if (me.sites > 0) { const b2 = document.createElement("span"); b2.className = "okb"; b2.textContent = me.sites + (me.sites > 1 ? " sites" : " site") + " unlocked"; badges.append(b2); }
     if (me.pro) $("#amPro").classList.add("hide");
+    /* the owner's account sees a link to /admin. Only a shortcut: /api/admin checks the login on the server. */
+    if (email.toLowerCase() === "daniel.rojansky@gmail.com" && $("#amAdmin")) $("#amAdmin").classList.remove("hide");
     if (tab) tab.textContent = "My sites";
     wrap.classList.remove("hide");
   }

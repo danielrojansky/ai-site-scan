@@ -61,6 +61,7 @@ def header(here):
         <a role="menuitem" href="/?view=reports">My sites</a>
         <a role="menuitem" href="/?view=receipts">Receipts and subscription</a>
         <a role="menuitem" href="/pricing" class="ampro" id="amPro">Upgrade to Pro, $29 a month</a>
+        <a role="menuitem" href="/admin" class="hide" id="amAdmin">Admin panel</a>
         <a role="menuitem" href="/?logout=1" class="amout">Log out</a>
       </div>
     </div>

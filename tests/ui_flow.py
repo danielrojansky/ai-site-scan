@@ -36,7 +36,7 @@ def account(route, request):
     if act == "me":
         reports = [{"id": r, "host": "local.aisitescan.test", "url": SITE, "kind": "full", "score": 92, "created_at": "2026-11-28T10:00:00Z", "scan_key": "x"} for r in STATE["saved"]]
         sites = [{"host": "local.aisitescan.test", "rescans_left": 1, "rescans_until": "2026-12-28T00:00:00Z", "unlimited": False}] if STATE["unlocks"] else []
-        return route.fulfill(json={"ok": True, "email": "buyer@example.com", "credits": {"single": 1 if STATE["paid"] and not STATE["unlocks"] else 0, "pro": 0, "pro_until": None}, "subscribed": False, "sites": sites, "reports": reports})
+        return route.fulfill(json={"ok": True, "email": STATE.get("email", "buyer@example.com"), "credits": {"single": 1 if STATE["paid"] and not STATE["unlocks"] else 0, "pro": 0, "pro_until": None}, "subscribed": False, "sites": sites, "reports": reports})
     if act == "checkout":
         STATE["checkout_plan"] = body.get("plan")
         return route.fulfill(json={"ok": True, "url": BASE + "/__fake_polar"})
@@ -187,10 +187,27 @@ with sync_playwright() as p:
     page.evaluate("""() => { localStorage.setItem('sb-fake-auth-token', JSON.stringify({access_token: 'tok-a@b.co', user: {email: 'a@b.co'}}));
                              localStorage.setItem('aiSiteScan.me.v1', JSON.stringify({email: 'a@b.co', plan: 'Free plan', pro: false, sites: 0})); }""")
     page.goto(BASE + "/about"); page.wait_for_selector("#acctWrap:not(.hide)")
+    assert page.locator("#amAdmin.hide").count() == 1  # not the owner: no admin link
     page.click("#acctChip"); page.click("#acctMenu a.amout")
     page.wait_for_function("() => !localStorage.getItem('aiSiteScan.me.v1') && !localStorage.getItem('sb-fake-auth-token')")
     page.wait_for_function("() => !location.search.includes('logout')")
     ok("log out from the account menu of another page")
+
+    page.evaluate("""() => { localStorage.setItem('sb-fake-auth-token', JSON.stringify({access_token: 'tok-o', user: {email: 'Daniel.Rojansky@gmail.com'}}));
+                             localStorage.setItem('aiSiteScan.me.v1', JSON.stringify({email: 'Daniel.Rojansky@gmail.com', plan: 'Free plan', pro: false, sites: 0})); }""")
+    page.goto(BASE + "/about"); page.wait_for_selector("#acctWrap:not(.hide)")
+    page.click("#acctChip"); assert page.locator("#acctMenu a#amAdmin:not(.hide)").get_attribute("href") == "/admin"
+    for who, shown in [("buyer@example.com", False), ("daniel.rojansky@gmail.com", True)]:
+        STATE["email"] = who
+        page.evaluate("e => localStorage.setItem('sb-fake-auth-token', JSON.stringify({access_token: 'tok-' + e, user: {email: e}}))", who)
+        page.goto(BASE + "/"); page.wait_for_selector("#acctWrap:not(.hide)")
+        page.click("#acctChip")
+        assert page.locator("#acctMenu #amAdmin:not(.hide)").count() == (1 if shown else 0), who
+        if shown:
+            page.click("#amAdmin"); page.wait_for_url("**/admin")
+    STATE.pop("email", None)
+    page.evaluate("() => { localStorage.removeItem('sb-fake-auth-token'); localStorage.removeItem('aiSiteScan.me.v1'); }")
+    ok("the admin panel link shows only in the owner's account menu (home and other pages)")
     b.close()
 
 print("errors:", errors or "none")

@@ -722,6 +722,7 @@ body.home .toplinks a{color:var(--onink2)}body.home .toplinks a:hover{color:#fff
         <button type="button" role="menuitem" data-am="sites">My sites</button>
         <button type="button" role="menuitem" data-am="portal">Receipts and subscription</button>
         <button type="button" role="menuitem" data-am="pro" class="ampro" id="amPro">Upgrade to Pro, $29 a month</button>
+        <button type="button" role="menuitem" data-am="admin" class="hide" id="amAdmin">Admin panel</button>
         <button type="button" role="menuitem" data-am="logout" class="amout">Log out</button>
       </div>
     </div>
@@ -1019,7 +1020,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
     </div>
   </div>
 
-  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.4.0</span></footer>
+  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.4.1</span></footer>
 </div>
 <div class="ubar hide" id="ubar" role="region" aria-label="Unlock the full report"><div class="col"><span class="ut" id="ubarText"></span><button type="button" class="ulink" data-act="buy">Pro, $29 a month for 10 reports</button><button type="button" class="primary" data-act="buy" id="ubarBtn">Unlock every fix, $19</button></div></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top">↑</button>
@@ -1053,7 +1054,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
 
 <script>
 "use strict";
-const APP_VERSION = "4.4.0"; /* keep in step with APP_VERSION in api/scan.py */
+const APP_VERSION = "4.4.1"; /* keep in step with APP_VERSION in api/scan.py */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2609,7 +2610,10 @@ function refreshChip(){
   const sites = (ACCT.sites || []).length;
   $("#amBadges").innerHTML = `<span>${esc(ACCT.subscribed ? "Pro" : "Free plan")}</span>${sites ? `<span class="okb">${sites} site${sites > 1 ? "s" : ""} unlocked</span>` : ""}`;
   $("#amPro").classList.toggle("hide", !!ACCT.subscribed);
+  $("#amAdmin").classList.toggle("hide", !isAdmin(email));
 }
+/* the owner's account sees a link to /admin. Only a shortcut: /api/admin checks the login on the server. */
+const isAdmin = email => String(email || "").toLowerCase() === "daniel.rojansky@gmail.com";
 function closeAcctMenu(){ const m = $("#acctMenu"); if(m && !m.classList.contains("hide")){ m.classList.add("hide"); $("#acctChip").setAttribute("aria-expanded", "false"); } }
 $("#acctChip").addEventListener("click", e => {
   e.stopPropagation();
@@ -2623,6 +2627,7 @@ $("#acctMenu").addEventListener("click", async e => {
   const b = e.target.closest("[data-am]"); if(!b) return;
   closeAcctMenu();
   const a = b.dataset.am;
+  if(a === "admin"){ location.href = "/admin"; return; }
   if(a === "sites") showView("acct");
   else if(a === "portal"){ try { const d = await api("portal", {}); window.open(d.url, "_blank", "noopener"); } catch(err){ toast(err.message || "No purchases yet."); } }
   else if(a === "pro"){ if(DATA && payOn()) openPay("account_menu"); else { showView("scan"); $("#u").focus(); toast("Scan a site first, then choose Pro."); } }

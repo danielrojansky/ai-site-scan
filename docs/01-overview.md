@@ -1,6 +1,6 @@
 # AI Site Scan: overview
 
-Last updated: 2 Dec 2026, 21:30 (Asia/Jerusalem). App version 4.4.0
+Last updated: 2 Dec 2026, 21:30 (Asia/Jerusalem). App version 4.4.1
 Owner: Daniel Rojansky
 
 ## What it is
@@ -36,8 +36,8 @@ AI Site Scan is a web app. You enter a website address. The app tells you how we
 
 ## Status (2 Dec 2026)
 
-- Live at getaisitescan.com and selling: Full report $19 and Pro $29 a month on Polar. Version 4.4.0.
-- Admin panel (4.4.0): https://getaisitescan.com/admin, only for daniel.rojansky@gmail.com. Scans, sites, emails (leads) with marketing opt-in, accounts and buyers, CSV export. Logging started on 2 Dec 2026. See `02-architecture.md`, "Admin panel".
+- Live at getaisitescan.com and selling: Full report $19 and Pro $29 a month on Polar. Version 4.4.1.
+- Admin panel (4.4.0): https://getaisitescan.com/admin, only for daniel.rojansky@gmail.com (also linked from the account menu when that account is logged in). Scans, sites, emails (leads) with marketing opt-in, accounts and buyers, CSV export. Logging started on 2 Dec 2026. See `02-architecture.md`, "Admin panel".
 - Tested end to end on the live site on 28 Nov 2026: email code login, Google login, a $0 Full report order with a 100% discount code (webhook, credit, unlock, report email with the guide attached, My sites, the included rescan). The live Pro subscription was not bought, because Polar asks for a card even at $0.
 - Tester link (2 Dec 2026): live. Tested in real Chrome with fake accounts (`tests/ui_pass.py`, 8 checks) and used once on the live site (1 tester, 1 scan).
 - Own scan: home page 96, agent grade A on all 10 pages. 100 needs 3 sameAs links (see the roadmap).

@@ -334,6 +334,13 @@ All times Asia/Jerusalem.
 | Decorative motion removed: confetti (the `burst` function returns at once), the pulse rings on the logo, the scan button and critical chips, the floating and bobbing robot, and the sheen on buttons and the progress bar. Loaders, the scan line, the error shake and row entrances stay |
 | Inner pages (`tools/pages.py`): the date and author line moved from above the title to under the lead, in grey |
 
+### 2 Dec 2026, version 4.4.1
+
+| Change |
+|---|
+| The account menu shows "Admin panel" (to `/admin`) only when the logged-in email is daniel.rojansky@gmail.com, on the home page and on every other page (`tools/pages.py`, `assets/site.js`). It is only a shortcut: `/api/admin` still checks the login on the server |
+| `tests/ui_flow.py`: the link is hidden for another account and shown for the owner, on the home page and on /about |
+
 ### 2 Dec 2026, version 4.4.0, admin panel
 
 | Change |
