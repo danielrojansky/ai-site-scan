@@ -313,6 +313,14 @@ All times Asia/Jerusalem.
 | A logged-in tester never sees the pay dialog: each new scan unlocks by itself and uses 1 scan. The first time, the tester clicks unlock once and logs in |
 | Database (`20261202b_pass_scans.sql`): a pass grant gives no free rescan, so the count is exact. The same grant can unlock the same site again (before, this broke the unique rule on `unlocks`) |
 
+### 2 Dec 2026, version 4.3.3
+
+| Change |
+|---|
+| A tester link that is not valid now says so in a red bar on top of the page ("This tester link is not valid. Ask for a new link. The normal prices apply."). Before, only a short toast showed, and then the prices came with no reason. This happened on 2 Dec: the revoked first link was opened, not `?pass=testing` |
+| The redeem answer uses `pass_status` (the page put the HTTP status over `status`, so PostHog showed "200"). The PostHog event `pass_redeemed` now has `result` |
+| New browser test `tests/ui_pass.py` (real Chrome, fake accounts): a tester sees no prices and no checkout, the ticker counts 1 and 2 of 50, a reload and a Google login start no scan, a Google login in the middle of an unlock opens the saved result, and a bad link shows the prices |
+
 ### 29 Nov 2026, housekeeping (no app version)
 
 | Change |

@@ -97,7 +97,7 @@ const call = async (h, req) => { const r = mkRes(); await h(req, r); return r; }
     rpcResult.redeem_pass = { data: "ok", error: null };
     const before = fetches.filter((f) => f.path === "/v1/checkouts/").length;
     const r = await call(acct, mkReq({ method: "POST", url: "/api/account?do=redeem", body: { code: "TESTpass123" } }));
-    assert.equal(r.statusCode, 200, r.b); assert.equal(r.json().ok, true); assert.equal(r.json().status, "ok");
+    assert.equal(r.statusCode, 200, r.b); assert.equal(r.json().ok, true); assert.equal(r.json().pass_status, "ok");
     const c = rpcCalls.filter((c) => c.name === "redeem_pass").pop();
     assert.deepEqual(c.args, { p_user: USER.id, p_code: "TESTpass123" });
     assert.equal(fetches.filter((f) => f.path === "/v1/checkouts/").length, before, "a pass must not open a checkout");
@@ -105,7 +105,7 @@ const call = async (h, req) => { const r = mkRes(); await h(req, r); return r; }
   await t("redeem: a full, expired or unknown pass says why; a bad code never reaches the database", async () => {
     rpcResult.redeem_pass = { data: "full", error: null };
     let r = await call(acct, mkReq({ method: "POST", url: "/api/account?do=redeem", body: { code: "TESTpass123" } }));
-    assert.equal(r.json().ok, false); assert.equal(r.json().status, "full"); assert.match(r.json().error, /no places left/);
+    assert.equal(r.json().ok, false); assert.equal(r.json().pass_status, "full"); assert.match(r.json().error, /no places left/);
     const n = rpcCalls.length;
     r = await call(acct, mkReq({ method: "POST", url: "/api/account?do=redeem", body: { code: "x' or 1=1 --" } }));
     assert.equal(r.statusCode, 400); assert.equal(rpcCalls.length, n);

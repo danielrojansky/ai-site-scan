@@ -655,6 +655,7 @@ body:not(.home) #viewScan:not(.hide){min-height:100vh}  /* the footer stays belo
 .issue .locked{background:var(--accent-soft);border-radius:12px}
 .blurcode{margin:10px 0 0;background:var(--term);color:#9fe8f2;border-radius:10px;padding:10px 14px;font-size:13px;filter:blur(3.5px);user-select:none;pointer-events:none;white-space:pre;overflow:hidden}
 .tbar{background:#1c7c54;color:#fff;text-align:center;font-size:14px;line-height:1.4;padding:7px 14px}
+.tbar.bad{background:#b3261e}
 .tbar b{margin-right:8px}.tbar .tnum{font-weight:800;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.18);border-radius:999px;padding:1px 9px}
 .ubar{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--ink);color:#fff;box-shadow:0 -8px 24px rgba(13,27,54,.18)}
 .ubar .col{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
@@ -1017,7 +1018,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
     </div>
   </div>
 
-  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.3.2</span></footer>
+  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.3.3</span></footer>
 </div>
 <div class="ubar hide" id="ubar" role="region" aria-label="Unlock the full report"><div class="col"><span class="ut" id="ubarText"></span><button type="button" class="ulink" data-act="buy">Pro, $29 a month for 10 reports</button><button type="button" class="primary" data-act="buy" id="ubarBtn">Unlock every fix, $19</button></div></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top">↑</button>
@@ -1051,7 +1052,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
 
 <script>
 "use strict";
-const APP_VERSION = "4.3.2"; /* keep in step with APP_VERSION in api/scan.py */
+const APP_VERSION = "4.3.3"; /* keep in step with APP_VERSION in api/scan.py */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2311,7 +2312,8 @@ const testerLeft = () => { const t = tester(); return t ? Math.max(0, t.total - 
 function refreshTicker(){
   const bar = $("#tbar"); if(!bar) return;
   const t = loggedIn() ? tester() : null, code = passCode();
-  bar.classList.toggle("hide", !t && !code);
+  if(bar.classList.contains("bad") && !t && !code) return;  /* keep the "link is not valid" message */
+  bar.classList.remove("bad"); bar.classList.toggle("hide", !t && !code);
   if(t) bar.innerHTML = `<b>Tester access</b> <span class="tnum">${t.used} of ${t.total}</span> scans used${t.used >= t.total ? ". No scans left." : ""}`;
   else if(code) bar.innerHTML = `<b>Tester access</b> The full report is free. ${loggedIn() ? "Scan a site to start." : "Scan a site, then log in to open it."}`;
 }
@@ -2319,8 +2321,12 @@ function refreshTicker(){
 async function redeemPass(){
   const code = passCode(); if(!code || !loggedIn()) return false;
   const d = await api("redeem", {code});
-  track("pass_redeemed", {status: d.status});
-  if(!d.ok){ dropPass(); refreshTicker(); toast(d.error || "This tester link is not valid.", "⚠️"); return false; }
+  track("pass_redeemed", {result: d.pass_status || ""});
+  if(!d.ok){  /* say it in the bar too: a toast is easy to miss, and without it the prices show with no reason */
+    dropPass(); refreshTicker(); toast(d.error || "This tester link is not valid.", "⚠️");
+    const bar = $("#tbar"); if(bar){ bar.classList.remove("hide"); bar.classList.add("bad"); bar.textContent = (d.error || "This tester link is not valid.") + " Ask for a new link. The normal prices apply."; }
+    return false;
+  }
   await loadMe(); return true;
 }
 /* after login with a pass: get the credit, then unlock the scan on screen */

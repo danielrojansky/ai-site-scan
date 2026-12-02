@@ -153,17 +153,18 @@ async function sync(user) {
 }
 
 // Tester pass (?pass=CODE on the home page): free report credits with no checkout.
-// status: ok | already (this user used the pass before) | invalid | expired | full.
+// pass_status: ok | already (this user used the pass before) | invalid | expired | full.
 const PASS_MSG = { invalid: "This tester link is not valid.", expired: "This tester link has expired.", full: "This tester link has no places left." };
 async function redeem(user, body) {
   const code = String(body.code || "");
-  if (!/^[A-Za-z0-9]{6,40}$/.test(code)) return [400, { ok: false, status: "invalid", error: PASS_MSG.invalid }];
+  if (!/^[A-Za-z0-9]{6,40}$/.test(code)) return [400, { ok: false, pass_status: "invalid", error: PASS_MSG.invalid }];
   const { data, error } = await db().rpc("redeem_pass", { p_user: user.id, p_code: code });
   if (error) { console.error("redeem_pass failed:", error.message); return [502, { error: "Could not use the tester link. Try again in a minute." }]; }
   const status = String(Array.isArray(data) ? data[0] : data);
   console.log(`redeem pass=${code.slice(0, 4)}… status=${status}`);
-  if (status === "ok" || status === "already") return [200, { ok: true, status }];
-  return [200, { ok: false, status, error: PASS_MSG[status] || PASS_MSG.invalid }];
+  // "pass_status", not "status": the page puts the HTTP status in "status"
+  if (status === "ok" || status === "already") return [200, { ok: true, pass_status: status }];
+  return [200, { ok: false, pass_status: status, error: PASS_MSG[status] || PASS_MSG.invalid }];
 }
 
 async function portal(user) {
