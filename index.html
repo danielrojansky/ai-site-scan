@@ -26,8 +26,8 @@
 <style>
 :root{
   --bg:#f5f6f8;--card:#fff;--ink:#14171c;--muted:#5d6673;--line:#e3e6eb;
-  --accent:#3b5bdb;--accent2:#7048e8;--accent-ink:#fff;--accent-soft:#edf1ff;
-  --grad:linear-gradient(135deg,#3b5bdb,#7048e8);
+  --accent:#3b5bdb;--accent2:#2443c9;--accent-ink:#fff;--accent-soft:#edf1ff;
+  --grad:#2f54eb;
   --crit:#c92a2a;--crit-soft:#fff0f0;--high:#d9480f;--high-soft:#fff4e6;
   --med:#946c00;--med-soft:#fff9db;--low:#5d6673;--low-soft:#f1f3f5;
   --ok:#2b8a3e;--ok-soft:#ebfbee;
@@ -48,9 +48,9 @@ button:hover{border-color:#c0c7d2;box-shadow:var(--shadow)}
 button:active{transform:scale(.97)}
 button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
 button.primary{background:var(--grad);color:var(--accent-ink);border-color:transparent;font-weight:600;position:relative;overflow:hidden}
-button.primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .6s var(--ease)}
+
 button.primary:hover{box-shadow:0 6px 18px rgba(59,91,219,.35);border-color:transparent}
-button.primary:hover::after{left:130%}
+
 button.primary:disabled{opacity:.7;cursor:wait}
 button.ghost{background:transparent;border-color:transparent}
 button.small{min-height:34px;padding:4px 12px;font-size:14px}
@@ -88,7 +88,7 @@ button.small{min-height:34px;padding:4px 12px;font-size:14px}
 .brand{color:inherit;text-decoration:none;display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.01em;cursor:pointer;margin-right:auto;white-space:nowrap;user-select:none}
 .brand .dot{width:26px;height:26px;border-radius:9px;background:var(--grad);display:grid;place-items:center;position:relative;transition:transform .3s var(--spring)}
 .brand .dot::before{content:"";width:9px;height:9px;border:2.5px solid #fff;border-radius:50%}
-.brand .dot::after{content:"";position:absolute;inset:0;border-radius:9px;box-shadow:0 0 0 0 rgba(59,91,219,.45);animation:ping 2.8s ease-out infinite}
+.brand .dot::after{content:"";position:absolute;inset:0;border-radius:9px;box-shadow:0 0 0 0 rgba(59,91,219,.45);}
 .brand:hover .dot{transform:rotate(-12deg) scale(1.12)}
 .nav{display:flex;gap:4px;background:#e9ecf1;padding:3px;border-radius:11px;position:relative}
 .nav .ind{position:absolute;top:3px;bottom:3px;left:0;width:0;background:var(--card);border-radius:8px;box-shadow:var(--shadow);transition:transform .35s var(--ease),width .35s var(--ease)}
@@ -100,8 +100,8 @@ button.small{min-height:34px;padding:4px 12px;font-size:14px}
 /* ---------- mascot ---------- */
 .bot{--ex:0px;--ey:0px;width:72px;height:72px;display:block;position:relative}
 .bot svg{width:100%;height:100%;overflow:visible}
-.bot .antdot{transform-origin:48px 11px;animation:antpulse 2s ease-in-out infinite}
-.bot .head{animation:bob 3.4s ease-in-out infinite;transform-origin:48px 50px}
+.bot .antdot{transform-origin:48px 11px;}
+.bot .head{transform-origin:48px 50px}
 .bot .eyes{transform-origin:48px 48px;animation:blink 5s infinite}
 .bot .pupil{transform:translate(var(--ex),var(--ey));transition:transform .12s linear}
 .bot .m{opacity:0}
@@ -117,7 +117,7 @@ button.small{min-height:34px;padding:4px 12px;font-size:14px}
 .hero{padding:30px 0 0;text-align:center}
 .hero .bot{margin:0 auto 6px}
 .hero h1{font-size:clamp(28px,7vw,40px);line-height:1.12;letter-spacing:-.028em;margin-bottom:8px}
-.hero h1 .rot{display:inline-block;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;min-width:2ch}
+.hero h1 .rot{display:inline-block;color:var(--accent);min-width:2ch}
 .hero h1 .rot.swap{animation:slidein .45s var(--ease)}
 .hero .lede{color:var(--muted);margin:0 auto 20px;font-size:17px;max-width:480px}
 .hero.compact{padding:14px 0 0;text-align:left}
@@ -136,7 +136,7 @@ form.scan button.primary .gi{display:grid;place-items:center}
 form.scan button.primary .gi svg{width:18px;height:18px;display:block;transition:transform .5s var(--ease)}
 form.scan button.primary:hover .gi svg{transform:rotate(180deg)}
 form.scan button.primary:disabled .gi{display:none}
-form.scan button.primary.nudge{animation:nudge 1.7s ease-out infinite}
+form.scan button.primary.nudge{}
 form.scan.shake{animation:shake .45s}
 .examples{margin:14px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--muted)}
 .chip{border-radius:99px;padding:4px 14px;min-height:34px;font-size:14px}
@@ -153,14 +153,14 @@ form.scan.shake{animation:shake .45s}
 .mock{position:absolute;left:0;top:6px;right:14px;bottom:0;border:2px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;padding:12px 10px;display:grid;gap:8px;align-content:start}
 .mock i{display:block;height:8px;border-radius:6px;background:linear-gradient(90deg,#e6e9f0 25%,#f4f6fa 50%,#e6e9f0 75%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
 .mock i:nth-child(1){width:55%;height:12px}.mock i:nth-child(3){width:85%}.mock i:nth-child(5){width:70%}.mock i:nth-child(6){width:40%}
-.laser{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);box-shadow:0 0 14px 4px rgba(59,91,219,.4);animation:laser 1.7s ease-in-out infinite}
+.laser{position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent);animation:laser 1.7s ease-in-out infinite}
 .stage .bot{position:absolute;right:-18px;bottom:-10px;width:56px;height:56px}
 .sw{flex:1;min-width:0}
 .progress .ptitle{font-weight:700;font-size:18px;letter-spacing:-.01em;overflow-wrap:anywhere}
 .quip{margin-top:2px;color:var(--muted);min-height:24px;font-size:15px}
 .pbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
 .pbar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .45s var(--ease);position:relative;overflow:hidden}
-.pbar i::after{content:"";position:absolute;top:0;left:-60%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:sheen 1.3s linear infinite}
+
 @media(max-width:420px){.progress{flex-direction:column;text-align:center}.sw{width:100%}}
 
 /* ---------- score card ---------- */
@@ -209,7 +209,7 @@ form.scan.shake{animation:shake .45s}
 .journey .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--low-soft);color:var(--low)}
 .journey .ok .dot{background:var(--ok);color:#fff}
 .journey .warn .dot{background:var(--med-soft);color:var(--med);box-shadow:inset 0 0 0 2px #e0a800}
-.journey .fail .dot{background:var(--crit);color:#fff;animation:pillpulse 2.6s ease-out infinite}
+.journey .fail .dot{background:var(--crit);color:#fff;}
 .journey .skipped{opacity:.55}
 .journey .lbl{font-size:13px;font-weight:700;line-height:1.1}
 .journey .ct{font-size:12px;color:var(--muted);line-height:1.1}
@@ -279,20 +279,20 @@ form.scan.shake{animation:shake .45s}
 .p-critical{background:var(--crit-soft);color:var(--crit)}.p-high{background:var(--high-soft);color:var(--high)}
 .p-medium{background:var(--med-soft);color:var(--med)}.p-low{background:var(--low-soft);color:var(--low)}
 .p-ok{background:var(--ok-soft);color:var(--ok)}
-.pill.p-critical{animation:pillpulse 2.6s ease-out infinite}
+.pill.p-critical{}
 .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s var(--ease)}
 .acc.open>.fold{grid-template-rows:1fr}
 .foldin{overflow:hidden;min-height:0}
 .ib{padding:0 16px 14px 46px}
 @media(max-width:520px){.ib{padding-left:16px}}
-.ib h4{margin:12px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.ib h4{margin:12px 0 2px;font-size:12px;color:var(--muted)}
 .ib ul,.ib ol{margin:4px 0 0;padding-left:20px}
 .ib li{margin:5px 0;font-size:15px}
 .ib li a{word-break:break-all}
 .ib .steps-btn{margin-top:6px;border-radius:99px}
 .ib .inote{margin-top:10px;font-size:13.5px;color:var(--muted)}
 .ib .why{background:var(--accent-soft);color:#2f3f8f;border-radius:10px;padding:8px 12px;font-size:14.5px;margin-top:12px}
-.fixcta{margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#eef2ff,#f3e8ff);border:1px solid #dbe0fb;border-radius:14px;padding:12px 14px}
+.fixcta{margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#f3f6ff;border:1px solid #dbe0fb;border-radius:14px;padding:12px 14px}
 .fixcta span{color:#2f3f8f;font-weight:600;font-size:15px}
 .fixcta .primary{min-height:40px}
 .donebar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ok-soft);color:#1d5a2b;border:1px solid #cdecd6;border-radius:12px;padding:10px 14px;margin-bottom:10px;animation:slidein .4s var(--ease)}
@@ -312,7 +312,7 @@ form.scan.shake{animation:shake .45s}
 
 /* ---------- details panels ---------- */
 .details{margin-top:24px}
-.dh{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 2px 8px;font-weight:700}
+.dh{font-size:13px;color:var(--muted);margin:0 2px 8px;font-weight:700}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;box-shadow:var(--shadow)}
 .panel>.ph{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;padding:10px 14px;min-height:58px;box-shadow:none;border-radius:14px}
 .ph .ic{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;font-size:17px;flex:none}
@@ -407,7 +407,7 @@ form.scan.shake{animation:shake .45s}
 .acc.open>.ckh .chev{transform:rotate(90deg)}
 .ckb{padding:0 12px 12px 46px;font-size:14.5px}
 @media(max-width:520px){.ckb{padding-left:12px}}
-.ckb h4{margin:10px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.ckb h4{margin:10px 0 2px;font-size:12px;color:var(--muted)}
 .ckb p{margin:0}
 .ckb ul{margin:2px 0 0;padding-left:18px}
 .ckb li{margin:3px 0}
@@ -430,7 +430,7 @@ form.scan.shake{animation:shake .45s}
 .hitem .acts{display:flex;gap:2px}
 .hs svg{display:block}.hs polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.hs circle{fill:var(--accent)}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);background:var(--card);border:1px dashed #cfd5df;border-radius:var(--r)}
-.empty .bot{margin:0 auto 10px;animation:float 3.5s ease-in-out infinite}
+.empty .bot{margin:0 auto 10px;}
 .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
 
 /* ---------- overlays + footer ---------- */
@@ -449,7 +449,7 @@ footer .ver{display:inline-block;margin-left:6px;padding:0 8px;border-radius:99p
 }
 
 /* ---------- v2.5: brand line, about, paywall, email, cookie choice ---------- */
-.hero h1 .eyebrow{display:block;width:max-content;margin:0 auto 12px;padding:3px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:700;letter-spacing:0}
+
 .about{margin:34px 0 0;padding:22px 22px 10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);text-align:left}
 .hero.compact ~ .about{display:none}
 .about h2{font-size:20px;letter-spacing:-.01em;margin:4px 0 8px}
@@ -458,7 +458,7 @@ footer .ver{display:inline-block;margin-left:6px;padding:0 8px;border-radius:99p
 .about .checks li{margin:6px 0;color:#2b3340}
 .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0 20px}
 .tier{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fbfcfd}
-.tier.hl{border-color:#b9c4f7;background:linear-gradient(135deg,#eef2ff,#f3e8ff)}
+.tier.hl{border-color:#b9c4f7;background:#f3f6ff}
 .tier h3{font-size:16px;margin:0;letter-spacing:0}
 .tier .price{display:block;color:var(--accent);font-weight:700;margin:2px 0 4px}
 .tier p{font-size:14.5px;color:var(--muted)}
@@ -492,7 +492,7 @@ footer .ver{display:inline-block;margin-left:6px;padding:0 8px;border-radius:99p
 .plan1{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;padding:12px 14px;border-radius:12px;min-height:0;height:auto}
 .plan1 b{font-size:16px}.plan1 .pp{font-weight:700;color:var(--accent);text-align:right}
 .plan1 small{grid-column:1/-1;color:var(--muted);font-size:13.5px;font-weight:400}
-.plan1:first-child{border-color:#b9c4f7;background:linear-gradient(135deg,#eef2ff,#f3e8ff)}
+.plan1:first-child{border-color:#b9c4f7;background:#f3f6ff}
 .pcredit .primary{width:100%}
 .plogin,.acard{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;background:var(--card)}
 .plogin p,.acard p{margin:0 0 8px}
@@ -535,7 +535,7 @@ body{font-family:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-ser
 code,pre,kbd,.mono{font-family:var(--mono)}
 button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 button.primary{background:var(--accent);box-shadow:none}
-button.primary::after{display:none}
+
 button.primary:hover{background:var(--accent2);box-shadow:none}
 .pbar i{background:var(--accent)}
 
@@ -594,7 +594,7 @@ body.home .nav button[aria-current]{color:var(--ink)}
 .xprod .xst{justify-self:end;color:#15803d;font-size:13px;font-weight:600}.xprod .xst::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#15803d;margin-right:6px;vertical-align:1px}
 .xprod .xsz{display:flex;gap:4px}.xprod .xsz em{font-style:normal;font-size:12px;border:1px solid #d6dbe3;border-radius:6px;min-width:24px;padding:3px 0;text-align:center}.xprod .xsz em:nth-child(2){border-color:#1b2230;font-weight:700}
 .xprod .xatc{background:#1b2230;color:#fff;border-radius:8px;padding:8px 12px;text-align:center;font-weight:700;font-size:13px;white-space:nowrap}
-.scanline{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(103,232,249,0),rgba(103,232,249,.35) 40%,var(--cyan) 48%,var(--cyan) 52%,rgba(103,232,249,.35) 60%,rgba(103,232,249,0)) no-repeat;background-size:100% 22px;background-position:0 4%;animation:xscan 3.2s ease-in-out infinite}
+.scanline{position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--cyan),var(--cyan)) no-repeat;background-size:100% 3px;background-position:0 4%;animation:xscan 3.2s ease-in-out infinite}
 @keyframes xscan{0%{background-position:0 4%}50%{background-position:0 94%}100%{background-position:0 4%}}
 body:not(.home) #viewScan:not(.hide){min-height:100vh}  /* the footer stays below the screen while the report loads */
 .xread{background:var(--term);border:1px solid rgba(103,232,249,.35);border-radius:12px;height:290px;box-sizing:border-box;padding:14px;font-size:13px;color:#9fe8f2;display:flex;flex-direction:column}
@@ -610,9 +610,9 @@ body:not(.home) #viewScan:not(.hide){min-height:100vh}  /* the footer stays belo
 .about{background:none;border:0;box-shadow:none;padding:64px 0 24px;margin:0}
 .about>h2,.about h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em;line-height:1.1;margin:0 0 14px;max-width:760px}
 .about>p{max-width:760px;font-size:17px;color:var(--muted)}
-.steps5{list-style:none;counter-reset:s;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));border-top:2px solid var(--ink)}
-.steps5 li{counter-increment:s;padding:18px 20px 0 0;display:grid;gap:6px}
-.steps5 li::before{content:counter(s);font-weight:800;color:var(--accent)}
+.steps5{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.steps5 li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.steps5 .ic{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
 .steps5 b{font-size:20px}.steps5 span{color:var(--muted);font-size:15px;line-height:1.5}
 .kinds3{background:var(--ink);box-shadow:0 0 0 100vmax var(--ink);clip-path:inset(0 -100vmax);color:var(--onink2);margin:72px 0;padding:64px 0}
 .kinds3 h2{color:#fff}
@@ -774,13 +774,13 @@ body.home .toplinks a{color:var(--onink2)}body.home .toplinks a:hover{color:#fff
     <section class="about" id="about" aria-labelledby="aboutH">
       <h2 id="aboutH">An AI tool gets five chances to understand you. We test each one.</h2>
       <p>AI tools such as ChatGPT, Claude, Perplexity and Google's AI Overviews answer questions with text they fetch from websites. If they cannot reach, read or understand your page, they skip it or describe it wrong. AI Site Scan tests your page the way they do and tells you what to fix first.</p>
-      <ol class="steps5">
-        <li><b>Get in</b><span>14 AI crawlers and assistants, from GPTBot and ClaudeBot to PerplexityBot, request your page. You see who your server lets in and who it turns away.</span></li>
-        <li><b>Read</b><span>Your page with JavaScript off, next to a real screenshot. If your text only appears after scripts run, AI sees an almost empty page.</span></li>
-        <li><b>Understand</b><span>Your name, what you sell and, for local businesses, where you are, as structured facts (JSON-LD) AI can quote.</span></li>
-        <li><b>Trust</b><span>Contact details, dates and official profiles that prove you are real.</span></li>
-        <li><b>Find more</b><span>The sitemap, llms.txt and 23 agent-readiness standards, rated as a level from 0 to 5.</span></li>
-      </ol>
+      <ul class="steps5">
+        <li><i class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></i><b>Get in</b><span>14 AI crawlers and assistants, from GPTBot and ClaudeBot to PerplexityBot, request your page. You see who your server lets in and who it turns away.</span></li>
+        <li><i class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></i><b>Read</b><span>Your page with JavaScript off, next to a real screenshot. If your text only appears after scripts run, AI sees an almost empty page.</span></li>
+        <li><i class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></i><b>Understand</b><span>Your name, what you sell and, for local businesses, where you are, as structured facts (JSON-LD) AI can quote.</span></li>
+        <li><i class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg></i><b>Trust</b><span>Contact details, dates and official profiles that prove you are real.</span></li>
+        <li><i class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5"/></svg></i><b>Find more</b><span>The sitemap, llms.txt and 23 agent-readiness standards, rated as a level from 0 to 5.</span></li>
+      </ul>
       <div class="kinds3">
         <h2 id="kindsH">Three kinds of AI visit your site. Each sees a different page.</h2>
         <p class="kl">Search crawlers decide if AI can quote you. Agents decide if AI can buy, book or sign up for its user. A free scan tests all three.</p>
@@ -1018,7 +1018,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
     </div>
   </div>
 
-  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.3.3</span></footer>
+  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.3.4</span></footer>
 </div>
 <div class="ubar hide" id="ubar" role="region" aria-label="Unlock the full report"><div class="col"><span class="ut" id="ubarText"></span><button type="button" class="ulink" data-act="buy">Pro, $29 a month for 10 reports</button><button type="button" class="primary" data-act="buy" id="ubarBtn">Unlock every fix, $19</button></div></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top">↑</button>
@@ -1052,7 +1052,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
 
 <script>
 "use strict";
-const APP_VERSION = "4.3.3"; /* keep in step with APP_VERSION in api/scan.py */
+const APP_VERSION = "4.3.4"; /* keep in step with APP_VERSION in api/scan.py */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1088,9 +1088,10 @@ function tween(dur, fn, done){
   })(t0);
 }
 function burst(x, y, n = 48){
+  return; /* cook: no decorative particles */
   if(REDUCED) return;
   const box = document.createElement("div"); box.className = "confetti";
-  const colors = ["#3b5bdb", "#7048e8", "#2b8a3e", "#f59f00", "#e8590c", "#15aabf"];
+  const colors = ["#3b5bdb", "#2b8a3e", "#f59f00", "#e8590c", "#15aabf"];
   for(let i = 0; i < n; i++){
     const p = document.createElement("i"), a = Math.random() * Math.PI * 2, sp = 110 + Math.random() * 330;
     p.style.cssText = `--x:${x}px;--y:${y}px;--c:${colors[i % colors.length]};--dx:${(Math.cos(a) * sp).toFixed(0)}px;--dy:${(Math.sin(a) * sp - 170).toFixed(0)}px;--rot:${(Math.random() * 720 - 360) | 0}deg;--dl:${(Math.random() * .15).toFixed(2)}s`;
@@ -1102,7 +1103,7 @@ function burstAt(el, n){ if(!el) return; const r = el.getBoundingClientRect(); b
 
 /* ---------- mascot ---------- */
 const BOT_SVG = `<svg viewBox="0 0 96 96" aria-hidden="true">
-<g class="ant"><line x1="48" y1="13" x2="48" y2="25" stroke="#3b5bdb" stroke-width="4" stroke-linecap="round"/><circle class="antdot" cx="48" cy="11" r="5" fill="#7048e8"/></g>
+<g class="ant"><line x1="48" y1="13" x2="48" y2="25" stroke="#3b5bdb" stroke-width="4" stroke-linecap="round"/><circle class="antdot" cx="48" cy="11" r="5" fill="#67e8f9"/></g>
 <g class="head">
 <rect x="14" y="25" width="68" height="52" rx="18" fill="#fff" stroke="#3b5bdb" stroke-width="4"/>
 <rect x="5" y="41" width="9" height="20" rx="4.5" fill="#3b5bdb"/><rect x="82" y="41" width="9" height="20" rx="4.5" fill="#3b5bdb"/>
@@ -2282,7 +2283,7 @@ function landingFigure(F){
 function applyLanding(){
   const L = LANDINGS[LANDING]; if(!L) return;
   if(LAND_FIG[LANDING]) landingFigure(LAND_FIG[LANDING]);
-  const h1 = $("#hero h1"); h1.innerHTML = `<span class="eyebrow">AI Site Scan</span> ${esc(L.h)}`; h1.setAttribute("aria-label", "AI Site Scan: " + L.h);
+  const h1 = $("#hero h1"); h1.textContent = L.h; h1.removeAttribute("aria-label");
   $("#hero .lede").textContent = L.lede; document.title = L.title;
   const md = document.querySelector('meta[name="description"]'); if(md) md.setAttribute("content", L.desc);
   const cn = document.querySelector('link[rel="canonical"]'); if(cn) cn.setAttribute("href", "https://getaisitescan.com" + LANDING);
