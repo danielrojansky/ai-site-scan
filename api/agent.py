@@ -50,7 +50,7 @@ import _agentready as A  # noqa: E402
 from geo_optimizer.utils.http_async import fetch_url_async  # noqa: E402
 from geo_optimizer.utils.validators import normalize_url_scheme, validate_public_url  # noqa: E402
 
-APP_VERSION = "2.4.0"  # keep in step with the footer in index.html
+APP_VERSION = "4.3.0"  # keep in step with the footer in index.html
 BROWSER_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -158,6 +158,9 @@ async def gather(page_url: str) -> dict:
         if u.rstrip("/") != (origin + "/sitemap.xml"):
             second.append(fetch("sitemap_declared", u, {"Accept": "application/xml, text/xml, */*;q=0.5"}, 4_000_000))
     html = A._text(P["home"]) if A._state(P.get("home"))[0] == "ok" else ""
+    adv_url = A.search_endpoint_url(A.advertised_search(P), origin)  # a search endpoint that the page advertises, on this site only
+    if adv_url and urlparse(adv_url)._replace(fragment="").geturl() != origin + "/.well-known/search?q=ai":
+        second.append(fetch("search_adv", adv_url, {"Accept": "text/markdown, */*;q=0.5"}))
     if A._json(P.get("ard"))[0] != "ok":
         cands = list(robots["agentmap"])
         m = re.search(r'<link[^>]+rel=["\']ai-catalog["\'][^>]*href=["\']([^"\']+)["\']', html, re.I) or re.search(r'<link[^>]+href=["\']([^"\']+)["\'][^>]*rel=["\']ai-catalog["\']', html, re.I)

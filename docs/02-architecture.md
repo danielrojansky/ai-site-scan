@@ -187,7 +187,7 @@ A separate function, so the main scan stays fast. The page asks for it right aft
 | | Link headers | the `Link` header of the homepage | It has a registered relation: `api-catalog`, `service-desc`, `service-doc`, `describedby`, or `alternate` without `hreflang` |
 | | DNS-AID | SVCB records under `_index._agents`, `_a2a._agents` and `_mcp._agents` of the domain (DNS over HTTPS) | A valid SVCB record exists. The note says whether DNSSEC was confirmed. A failed lookup is "unable" |
 | Content for agents | Markdown negotiation | the homepage with `Accept: text/markdown` | It answers `Content-Type: text/markdown` |
-| | Search for Agents (optional) | `/.well-known/search?q=ai` | It answers Markdown |
+| | Search for Agents (optional) | `/.well-known/search?q=ai`, and the endpoint named by `agent:endpoint` in the homepage meta tags or the Markdown front matter (same host only, `{query}` replaced by `ai`) | An endpoint answers Markdown (or a non-HTML answer with `Accept-Query`). The note says whether a page advertises it and whether it accepts QUERY. When none works the row carries a `cta`: Cloudflare Search for Agents setup (site already on Cloudflare, read from the `server` or `cf-ray` header) or Cloudflare's add-a-site guide |
 | Bot access control | AI bot rules | robots.txt | It names AI crawlers (20 known names), or its `*` group sets rules for all crawlers |
 | | Content Signals | robots.txt | A `Content-Signal` line with values (`ai-train`, `search`, `ai-input`) |
 | | Web Bot Auth (optional) | `/.well-known/http-message-signatures-directory` | It lists public keys |

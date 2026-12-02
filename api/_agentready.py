@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import re
 import zlib
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 LEVELS = {0: "Not Ready", 1: "Basic Web Presence", 2: "Bot-Aware", 3: "Agent-Readable", 4: "Agent-Integrated", 5: "Agent-Native"}
 
@@ -45,7 +45,7 @@ _META = (
      "When a request sends Accept: text/markdown, answer with a Markdown version of the page and Content-Type: text/markdown. Cloudflare's Markdown for Agents does this for you."),
     ("searchForAgents", "content", "Search for Agents", "content", False, "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/",
      "One search request is cheaper for an agent than crawling many pages.",
-     "Serve GET /.well-known/search?q={query} returning Markdown (Content-Type: text/markdown) and advertise it with agent:endpoint meta tags."),
+     "Serve GET /.well-known/search?q={query} returning Markdown (Content-Type: text/markdown), optionally also the QUERY method, and advertise it in the page head with <meta name=\"agent:endpoint\" content=\"https://your-site/.well-known/search?q={query}\"> (plus agent:instructions, agent:method and agent:documentation). Cloudflare's Search for Agents does all of this from one switch."),
     ("robotsTxtAiRules", "bots", "AI bot rules in robots.txt", "content", True, "https://developers.cloudflare.com/ai-crawl-control/",
      "Naming AI crawlers lets you treat search bots (they put you in AI answers) and training bots differently.",
      "Add User-agent groups for OAI-SearchBot, Claude-SearchBot and PerplexityBot (search), and GPTBot, ClaudeBot and Google-Extended (training), with Allow or Disallow rules. A * group with rules also counts."),
@@ -381,14 +381,106 @@ def ev_markdownNegotiation(P):
     return "fail", f"The server answered {ct or 'a web page'} to Accept: text/markdown"
 
 
+SEARCH_DOC = "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"
+CF_ADD_SITE = "https://developers.cloudflare.com/fundamentals/manage-domains/add-site/"
+
+
+def parse_agent_meta(html: str) -> dict[str, str]:
+    """The <meta name="agent:..."> tags that Search for Agents adds to the head: instructions, endpoint, method, documentation."""
+    out: dict[str, str] = {}
+    for tag in re.findall(r"<meta\b[^>]*>", html or "", re.I):
+        n = re.search(r'\bname\s*=\s*["\']agent:([a-z]+)["\']', tag, re.I)
+        c = re.search(r'\bcontent\s*=\s*"([^"]*)"', tag, re.I) or re.search(r"\bcontent\s*=\s*'([^']*)'", tag, re.I)
+        if n and c and n.group(1).lower() not in out:
+            out[n.group(1).lower()] = c.group(1).strip()
+    return out
+
+
+def parse_agent_front_matter(text: str) -> dict[str, str]:
+    """The same details in the YAML front matter of a Markdown page: an agent: block with indented key: "value" lines."""
+    m = re.match(r"﻿?---\r?\n(.*?)\r?\n---", text or "", re.S)
+    if not m:
+        return {}
+    out: dict[str, str] = {}
+    inside = False
+    for line in m.group(1).splitlines():
+        if re.match(r"agent\s*:\s*$", line):
+            inside = True
+        elif inside and line[:1] in (" ", "\t"):
+            k = re.match(r'\s+([a-z]+)\s*:\s*(?:"([^"]*)"|\'([^\']*)\'|(\S.*?))\s*$', line)
+            if k:
+                out.setdefault(k.group(1).lower(), (k.group(2) or k.group(3) or k.group(4) or "").strip())
+        elif line.strip():
+            inside = False
+    return out
+
+
+def advertised_search(P: dict) -> dict:
+    """What the site says about its search endpoint: {"endpoint", "method", "sources"}. Empty when nothing is advertised."""
+    found: dict[str, str] = {}
+    sources: list[str] = []
+    for name in ("home", "page_md"):
+        p = P.get(name)
+        if _state(p)[0] != "ok":
+            continue
+        t = _text(p, 300_000)
+        meta = parse_agent_front_matter(t) if _ctype(p) in ("text/markdown", "text/x-markdown") else parse_agent_meta(t)
+        if _str(meta.get("endpoint")):
+            for k, v in meta.items():
+                found.setdefault(k, v)
+            src = "Markdown front matter" if _ctype(p) in ("text/markdown", "text/x-markdown") else "page meta tags"
+            if src not in sources:
+                sources.append(src)
+    return {"endpoint": found["endpoint"], "method": found.get("method", ""), "sources": sources} if found.get("endpoint") else {}
+
+
+def search_endpoint_url(adv: dict, origin: str) -> str | None:
+    """The advertised endpoint with {query} filled in. It must be on the scanned site: we never follow it to another host."""
+    ep = (adv or {}).get("endpoint")
+    if not _str(ep):
+        return None
+    u = urljoin(origin + "/", ep.replace("{query}", "ai").replace("%7Bquery%7D", "ai"))
+    a, b = urlparse(u), urlparse(origin)
+    if a.scheme not in ("http", "https") or (a.hostname or "").removeprefix("www.") != (b.hostname or "").removeprefix("www."):
+        return None
+    return u
+
+
+def _search_answers(p: dict | None) -> bool:
+    if _state(p)[0] != "ok":
+        return False
+    return _ctype(p) in ("text/markdown", "text/x-markdown") or (bool(_hdr(p, "accept-query")) and _ctype(p) not in ("text/html", "application/xhtml+xml"))
+
+
+def search_cta(P: dict) -> dict:
+    """What to offer when the site has no search endpoint: Cloudflare sets it up, so the text depends on whether the site is already there."""
+    h = (P.get("home") or {}).get("headers") or {}
+    on_cf = "cloudflare" in str(h.get("server", "")).lower() or "cf-ray" in h
+    if on_cf:
+        return {"on_cloudflare": True, "label": "Set up Search for Agents on Cloudflare", "url": SEARCH_DOC,
+                "text": "This site is already served through Cloudflare. Turn on Search for Agents for your zone (dashboard, Quick Actions) and Cloudflare indexes the site and adds the endpoint and the meta tags."}
+    return {"on_cloudflare": False, "label": "Add your site to Cloudflare", "url": CF_ADD_SITE,
+            "text": "This site is not on Cloudflare. Add it to Cloudflare, then turn on Search for Agents for the zone. Cloudflare indexes the site and adds the endpoint and the meta tags."}
+
+
 def ev_searchForAgents(P):
-    p = P.get("search")
-    st, note = _state(p)
-    if st in ("blocked", "error"):
+    adv = advertised_search(P)
+    probes = [P.get("search"), P.get("search_adv")]
+    hit = next((p for p in probes if _search_answers(p)), None)
+    where = " and ".join(adv.get("sources", []))
+    if hit:
+        qry = ", and it accepts the QUERY method" if _hdr(hit, "accept-query") else ""
+        if adv:
+            return "pass", f"A search endpoint answers with Markdown{qry}. It is advertised in the {where}"
+        return "pass", f"A search endpoint answers with Markdown{qry}, but no page advertises it (no agent:endpoint tag)"
+    st, note = _state(P.get("search"))
+    if adv and P.get("search_adv") is not None and _state(P["search_adv"])[0] in ("blocked", "error"):
+        return "unable", f"Could not check the advertised endpoint ({_state(P['search_adv'])[1]})"
+    if st in ("blocked", "error") and not adv:
         return "unable", f"Could not check ({note})"
-    if st == "ok" and (_ctype(p) in ("text/markdown", "text/x-markdown") or _hdr(p, "accept-query")):
-        return "pass", "A search endpoint answers with Markdown"
-    return "neutral", "No search endpoint at /.well-known/search"
+    if adv:
+        return "neutral", f"The {where} advertise a search endpoint, but it did not answer with Markdown"
+    return "neutral", "No search endpoint at /.well-known/search and none advertised in the page"
 
 
 def ev_robotsTxtAiRules(P):
@@ -776,7 +868,7 @@ EVALUATORS = {cid: globals()["ev_" + cid] for cid in ORDER}
 # Which fetched files each check looked at (shown as the evidence)
 EVIDENCE = {
     "robotsTxt": ["robots"], "sitemap": ["sitemap_declared", "sitemap"], "linkHeaders": ["home"], "dnsAid": ["dns_index", "dns_a2a", "dns_mcp"],
-    "markdownNegotiation": ["page_md"], "searchForAgents": ["search"], "robotsTxtAiRules": ["robots"], "contentSignals": ["robots"],
+    "markdownNegotiation": ["page_md"], "searchForAgents": ["search", "search_adv"], "robotsTxtAiRules": ["robots"], "contentSignals": ["robots"],
     "webBotAuth": ["webbotauth"], "apiCatalog": ["apicatalog"], "oauthDiscovery": ["oidc", "oauth_as"], "oauthProtectedResource": ["oauth_prm"],
     "authMd": ["authmd"], "mcpServerCard": ["mcp"], "a2aAgentCard": ["a2a"], "agentSkills": ["skills"], "webMcp": ["home"],
     "ard": ["ard", "ard_alt"], "personalAgentProtocol": ["poppy", "poppy_issuer"], "x402": ["x402", "dns_x402"], "mpp": ["openapi"],
@@ -858,6 +950,8 @@ def evaluate(P: dict, host: str = "") -> dict:
         c = {"id": cid, "group": m["group"], "label": m["label"], "profile": m["profile"], "scored": m["scored"],
              "status": status, "message": message, "evidence": _evidence(P, EVIDENCE.get(cid, [])),
              "why": m["why"], "fix": m["fix"], "spec": m["spec"]}
+        if cid == "searchForAgents" and status in ("neutral", "fail"):
+            c["cta"] = search_cta(P)  # offer the Cloudflare setup only when no working endpoint exists
         if cid == "webMcp" and status != "pass":
             c["browser"] = True  # a real browser can find tools that this reading of the code cannot
         checks.append(c)
