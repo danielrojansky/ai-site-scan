@@ -290,6 +290,7 @@ All times Asia/Jerusalem.
 | Search for Agents check extended after Cloudflare's post "Introducing Search for Agents" (25 Nov 2026). It reads the `agent:endpoint` meta tags (homepage) and the `agent:` front matter (Markdown answer), fetches the advertised endpoint when it is on the same host, and reports found, advertised and QUERY support (`Accept-Query`) |
 | An HTML page with only an `Accept-Query` header no longer counts as an endpoint (it passed before) |
 | When no endpoint works, the row shows a "Fastest way" link: Cloudflare's Search for Agents setup if the site is already served by Cloudflare, otherwise Cloudflare's add-a-site guide. The check stays optional and out of the score |
+| The paid fix guide (step "Optional: agent readiness basics") gets a Search for Agents block when no endpoint is found: the one-switch Cloudflare steps if the site is on Cloudflare, otherwise add-the-site-first steps plus the `agent:` meta tags to paste. So the free row links to Cloudflare and the Full report carries the steps |
 | 4 new tests in `tests/test_agentready.py`. `api/agent.py` now reports the same app version as the rest |
 
 ### 29 Nov 2026, housekeeping (no app version)

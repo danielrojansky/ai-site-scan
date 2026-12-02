@@ -2088,9 +2088,18 @@ function buildFixGuide(d){
   }
 
   const ar = d.agent_ready, arFail = id => ar?.checks?.find(c => c.id === id && c.status === "fail");
+  const arSearch = ar?.checks?.find(c => c.id === "searchForAgents"), arNoSearch = () => arSearch && arSearch.status === "neutral" && arSearch.cta;
+  const searchGuide = () => {  /* no search endpoint: Cloudflare sets it up, so the steps depend on whether the site is already there */
+    const meta = [F + "html", '<meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries. Results are returned in Markdown.">', `<meta name="agent:endpoint" content="${origin}/.well-known/search?q={query}">`, '<meta name="agent:method" content="GET">', F];
+    const doc = "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/";
+    return arSearch.cta.on_cloudflare
+      ? ["**Search for Agents (one switch on Cloudflare).** Your site is already served through Cloudflare. Open your zone in the Cloudflare dashboard, go to Quick Actions and turn on Search for Agents. Cloudflare indexes the site, answers `" + origin + "/.well-known/search?q=...` with Markdown, supports the HTTP `QUERY` method, and adds the meta tags that tell agents where it is. Guide: " + doc]
+      : ["**Search for Agents.** Agents can search the whole site with one request instead of crawling many pages. The quickest way is Cloudflare: add the site to Cloudflare (https://developers.cloudflare.com/fundamentals/manage-domains/add-site/), then turn on Search for Agents under Quick Actions. Guide: " + doc, "", "Without Cloudflare, serve `GET /.well-known/search?q={query}` that returns Markdown (`Content-Type: text/markdown`) and add these tags to the page `<head>`:", "", ...meta];
+  };
   const arBlocks = [
     arFail("contentSignals") && ["**Content Signals.** Add one line under `User-agent: *` in robots.txt. Choose the values that match your policy:", "", F + "text", "Content-Signal: ai-train=no, search=yes, ai-input=no", F],
     arFail("linkHeaders") && ["**A Link header on the homepage.** It points agents to your documentation or API description. In nginx:", "", F + "nginx", `add_header Link '<${origin}/docs>; rel="service-doc"' always;`, F, "In Apache: `Header add Link \"<" + origin + "/docs>; rel=service-doc\"`. Registered types: `api-catalog`, `service-desc`, `service-doc`, `describedby`."],
+    arNoSearch() && searchGuide(),
     arFail("markdownNegotiation") && ["**Markdown for agents.** When a request sends `Accept: text/markdown`, answer with a Markdown version of the page and `Content-Type: text/markdown`. If the site is on Cloudflare, turn on Markdown for Agents."],
   ].filter(Boolean);
   if(arBlocks.length) step("Optional: agent readiness basics", "These are the newest standards AI agents look for first. They do not change the score.", arBlocks.flatMap((b, i) => i ? ["", ...b] : b), "scan again and open Agent readiness. Each fixed item turns green.");
