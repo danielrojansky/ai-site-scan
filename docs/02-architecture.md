@@ -294,7 +294,7 @@ Runs in the browser. It builds a Markdown file `ai-fix-guide-<host>.md` with:
    - `/llms.txt` template with the site's own internal links (from the AI view).
    - Head tags: canonical, viewport, Open Graph, description, RSS, modified time, author, `lang`.
    - robots.txt and sitemap with AI bots, plus the "search yes, training no" option and any sitemap findings.
-   - Content structure (including heading findings), smaller improvements, optional agent readiness basics (Content Signals, a Link header and Markdown for agents, only when the Agent readiness result is loaded and the check failed), optional AI discovery files, and other findings with their "why".
+   - Content structure (including heading findings), smaller improvements, optional agent readiness basics (Content Signals, a Link header and Markdown for agents, only when the Agent readiness result is loaded and the check failed; and a Search for Agents block when no search endpoint was found, with the Cloudflare steps for a site on Cloudflare or the add-the-site steps and `agent:` meta tags for one that is not), optional AI discovery files, and other findings with their "why".
 5. Full findings list and "after you deploy" steps.
 
 ## Security
