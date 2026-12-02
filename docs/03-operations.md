@@ -56,6 +56,43 @@ Version 3 settings. Each feature stays off until its settings exist. Add them in
 - Analytics across the checkout: the page sends its PostHog ID and first-visit `utm_*` tags with the checkout; Polar keeps them in the order metadata, and the webhook uses them for the PostHog purchase event and the sale email.
 - Support: Polar expects a reply within 48 hours when it loops us into a customer thread.
 
+## Tester links
+
+A tester link lets a person get full reports with no checkout. How it works: `02-architecture.md`, "Tester link".
+
+Current links (2 Dec 2026):
+
+| Link | Scans for each tester | Testers | Ends | State |
+|---|---|---|---|---|
+| `https://getaisitescan.com/?pass=testing` | 50 | 20 | 1 Jan 2027, 10:55 Israel time | Active |
+| `https://getaisitescan.com/?pass=4gz3zIjCCt5u` | 1 | 20 | | Revoked on 2 Dec 2026, never used |
+
+All changes are one row in the Supabase table `passes` (SQL Editor). No deployment is needed.
+
+```sql
+-- a new link: https://getaisitescan.com/?pass=MyCode2027
+insert into public.passes (code, label, reports_per_user, max_users, expires_at)
+values ('MyCode2027', 'Agency testers', 50, 20, now() + interval '30 days');
+
+-- stop a link
+update public.passes set revoked_at = now() where code = 'testing';
+
+-- more testers, or a later end (more scans only applies to testers who join after the change)
+update public.passes set max_users = 40, expires_at = now() + interval '60 days' where code = 'testing';
+
+-- who used a link, and how many scans
+select u.email, g.reports_used, g.reports_total, g.created_at
+from public.grants g join auth.users u on u.id = g.user_id
+where g.polar_order_id like 'pass:testing:%' order by g.created_at;
+```
+
+Notes:
+- The word `testing` is easy to guess. `max_users` is the real limit, so keep it low.
+- A tester gets one email for each full report (up to 50).
+- A tester who already has paid credits uses the credits in the order of `claim_report` (the one that ends first). This does not matter for testers with a new account.
+- When a tester sees prices: look for a red bar on top of the page. It means the code in the link is not valid, expired or full. On 2 Dec 2026 this happened because the revoked first link was opened.
+- Check a link after a change: open it in a private window, scan a site, unlock, log in. The bar must show "1 of 50".
+
 ## Run and test locally
 
 ```bash
@@ -70,7 +107,8 @@ Notes for local tests:
 - A browser test with Playwright can mock `/api/scan` and `/api/shot` and run the whole UI flow (scan, export, history, reopen, new scan).
 - Offline tests for the checks: `python -m unittest discover -s tests` (109 tests, under a second, no network).
 - Agent usability tests: `node tests/test_agentux.js` (11 unit tests; with `CHROME_PATH` set and `python3 -m http.server 8765` running in the repo, 3 more in real Chrome on `tests/fixtures/`). The UI test server (`devserver.py`) does not serve the fixtures, so do not run both on port 8765 at once.
-- Account, payment and email tests: `node tests/test_accounts.js` (19 tests with a fake Supabase, Polar, Resend and PostHog).
+- Account, payment and email tests: `node tests/test_accounts.js` (22 tests with a fake Supabase, Polar, Resend and PostHog).
+- Browser test of the tester link: `python3 tests/ui_pass.py` (same server and hosts line as the paid flow test; 8 checks).
 - Browser test of consent mode, the internal flag, the new events and the landing examples: `python3 tests/ui_conversion.py` (same server as below).
 - Browser test of the paid flow: add `127.0.0.1 local.aisitescan.test` to `/etc/hosts`, run `python3 tests/devserver.py . 8765`, then `python3 tests/ui_flow.py` (Playwright with Chromium).
 - A small dev server (a `ThreadingHTTPServer` that serves `index.html` and routes `/api/scan` to `api/scan.handler`) is the quickest way to test the real scan and the page together, without `vercel dev`. Set `RATE_MAX=1000` for it.
@@ -84,7 +122,7 @@ Notes for local tests:
 - PostHog (US): page views, typing in the address box (`scan_typing`), scans, pricing seen (`pricing_seen`), paywall views, logins, checkouts and purchases. A $0 order sends no purchase event. Session recordings are on (inputs masked).
 - Own visits: open `https://getaisitescan.com/?internal=1` once in each browser and phone you use (`?internal=0` undoes it). The project's test-account filter (on by default) removes these visits, bots and other host names from reports.
 - Google Ads: a scheduled task "AI Site Scan ads daily check" (08:36 Israel time, on Daniel's computer with Chrome open) reads spend, clicks, conversions and search terms and sends a short summary. It changes nothing.
-- Polar: orders, customers, refunds. Supabase: Authentication > Users, Table Editor (`grants`, `unlocks`, `reports`, `webhook_events`).
+- Polar: orders, customers, refunds. Supabase: Authentication > Users, Table Editor (`grants`, `unlocks`, `reports`, `webhook_events`, `passes`).
 
 ## Troubleshooting (problems already seen and fixed)
 
@@ -106,7 +144,8 @@ Notes for local tests:
 
 ## Versioning and release
 
-- Version number is `APP_VERSION` in `api/scan.py` and in `index.html` (footer shows it). Keep them equal. Minor number up for each production push, major for big changes.
+- Version number is `APP_VERSION` in `api/scan.py`, `api/agent.py` and `index.html` (footer shows it). Keep them equal, then run `python3 tools/pages.py --version X` for the other pages.
+- A database change goes in `supabase/migrations/` and is applied to Supabase before the code that needs it is merged. Minor number up for each production push, major for big changes.
 - Safe release: push a branch, open the Vercel preview URL, check `/api/scan?url=example.com` and the page, then merge to `main`.
 - If `import _checks` fails in production, check that `api/_checks.py` is in the deployment and that `scan.py` puts its own folder on `sys.path` (it does).
 

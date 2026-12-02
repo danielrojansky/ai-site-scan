@@ -1,6 +1,6 @@
 # AI Site Scan: overview
 
-Last updated: 2 Dec 2026. App version 4.3.0
+Last updated: 2 Dec 2026, 11:30 (Asia/Jerusalem). App version 4.3.3
 Owner: Daniel Rojansky
 
 ## What it is
@@ -30,13 +30,15 @@ AI Site Scan is a web app. You enter a website address. The app tells you how we
 4. **The AI journey and one list of issues,** worst first ("What AI gets wrong"). Each issue: what the AI saw, why it matters, how to fix it. The first 3 fixes are free; the others show a blurred code preview.
 5. **Details:** the bot test (14 crawlers and assistants), agent readiness (23 standards, level 0 to 5), key facts and the score breakdown.
 6. **Full report (paid):** log in (email code or Google), pay on Polar ($19 once for 1 site with 1 rescan in 30 days, or Pro at $29 a month for 10 reports). Every fix opens with ready-to-paste code. The fix guide (.md) is emailed and saved in **My sites**.
-7. **History:** the last 30 scans in this browser. Logging out removes it. A reload or a restored tab shows the saved result and does not scan again.
-8. **Public pages** with the same look: sample report (react.dev), compare tools, how we test, pricing, about, contact, terms, privacy, refunds.
+7. **Tester link:** `https://getaisitescan.com/?pass=testing` gives a tester the full report with no checkout: 50 scans for each tester, 20 testers, until 1 Jan 2027. The tester logs in (email code or Google), so each report is emailed and saved. A green bar on top shows "N of 50 scans used". See `03-operations.md`.
+8. **History:** the last 30 scans in this browser. Logging out removes it. A reload or a restored tab shows the saved result and does not scan again.
+9. **Public pages** with the same look: sample report (react.dev), compare tools, how we test, pricing, about, contact, terms, privacy, refunds.
 
-## Status (29 Nov 2026)
+## Status (2 Dec 2026)
 
-- Live at getaisitescan.com and selling: Full report $19 and Pro $29 a month on Polar. Version 4.3.0.
+- Live at getaisitescan.com and selling: Full report $19 and Pro $29 a month on Polar. Version 4.3.3.
 - Tested end to end on the live site on 28 Nov 2026: email code login, Google login, a $0 Full report order with a 100% discount code (webhook, credit, unlock, report email with the guide attached, My sites, the included rescan). The live Pro subscription was not bought, because Polar asks for a card even at $0.
+- Tester link (2 Dec 2026): live. Tested in real Chrome with fake accounts (`tests/ui_pass.py`, 8 checks) and used once on the live site (1 tester, 1 scan).
 - Own scan: home page 96, agent grade A on all 10 pages. 100 needs 3 sameAs links (see the roadmap).
 - Paid traffic: a Google Ads Search test runs from 29 Nov to 7 Dec 2026 with a fixed total of ₪295 (about $100). See `06-google-ads.md`.
 - Auto-deploy: each push to `main` deploys to production. Other branches get a preview URL. Previews have no account settings, so their paywall is off.

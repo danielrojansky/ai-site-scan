@@ -23,6 +23,7 @@ Browser (index.html, one file, no build step)
   |       |-- me, report: read grants, unlocks, reports (Supabase, secret key)
   |       |-- checkout: Polar checkout for this user -> polar.sh -> back to /?paid=<plan>
   |       |-- sync: read this user's paid Polar orders (if the webhook is late)
+  |       |-- redeem: tester pass (?pass=CODE) -> redeem_pass() gives this user free scans, once
   |       |-- unlock: claim_report() uses a credit or a rescan for the scan on screen
   |       '-- save: stores the fix guide, emails it with the guide attached (Resend)
   |-- /api/email               -> Node: free report email + llms.txt, one reminder 2 days later
@@ -55,15 +56,16 @@ Hosting is on Vercel. Accounts, credits and saved reports are in Supabase (Postg
 | `sample.html` | Public sample report for react.dev |
 | `api/agentux.js` | Agent usability API (Node): opens the page in headless Chrome at 1280 x 800 like a browser agent, returns the accessibility tree, the layers that cover the screen, a screenshot and the checks |
 | `api/_agentux.js` | `snapshot()` and `motionProbe()` run inside the page; `evaluate()` is pure and turns a snapshot into checks and an A to F grade |
-| `api/account.js` | Accounts API: me, report, checkout, unlock, save, sync, portal (one function for all; started under the Hobby function limit, kept as one on Pro) |
+| `api/account.js` | Accounts API: me, report, checkout, unlock, save, sync, portal, redeem (one function for all; started under the Hobby function limit, kept as one on Pro) |
 | `api/polar-webhook.js` | Polar webhook: checks the signature, gives or removes credits, sends the sale email and the PostHog purchase once per order |
 | `api/config.js` | Public settings for the page. Each feature turns on when its settings exist |
 | `api/email.js` | Free report email and the 2-day reminder (Resend) |
 | `api/cron-selfcheck.js` | Daily self-check (Vercel cron) |
 | `api/_lib.js`, `api/_db.js` | Shared Node helpers: request reading, rate limit, Polar calls, webhook signature, Resend, PostHog; Supabase client, credits from an order, product IDs |
-| `supabase/migrations/` | Tables `grants`, `unlocks`, `reports`, `webhook_events`, row level security, and the functions `grant_order`, `revoke_order`, `claim_report` |
+| `supabase/migrations/` | Tables `grants`, `unlocks`, `reports`, `webhook_events`, `scan_scores`, `passes`, row level security, and the functions `grant_order`, `revoke_order`, `claim_report`, `score_benchmark`, `redeem_pass`. 4 files, the same 4 migrations as in the database |
 | `vendor/supabase-js-2.119.2.js` | Self-hosted login library, loaded with an integrity hash |
 | `tests/test_accounts.js`, `tests/ui_flow.py`, `tests/devserver.py` | Account, webhook, email and self-check tests with fakes; browser test of the paid flow and its local server |
+| `tests/ui_pass.py`, `tests/ui_flow_fakes.py` | Browser test of the tester link, and the fake Supabase client that the browser tests share |
 | `tests/test_checks.py` | Offline tests for `_checks.py` and `_location.py` (`python -m unittest discover -s tests`) |
 | `tests/test_agentready.py` | Offline tests for `_agentready.py` |
 | `tests/test_agentux.js`, `tests/fixtures/` | Agent usability tests and the test pages for real Chrome |
@@ -296,6 +298,25 @@ Runs in the browser. It builds a Markdown file `ai-fix-guide-<host>.md` with:
    - robots.txt and sitemap with AI bots, plus the "search yes, training no" option and any sitemap findings.
    - Content structure (including heading findings), smaller improvements, optional agent readiness basics (Content Signals, a Link header and Markdown for agents, only when the Agent readiness result is loaded and the check failed; and a Search for Agents block when no search endpoint was found, with the Cloudflare steps for a site on Cloudflare or the add-the-site steps and `agent:` meta tags for one that is not), optional AI discovery files, and other findings with their "why".
 5. Full findings list and "after you deploy" steps.
+
+## Tester link (`?pass=CODE`)
+
+A tester link gives the full report with no checkout. The rest of the page works the same.
+
+1. The page reads `?pass=CODE`, keeps the code in the browser (`localStorage`, key `aiSiteScan.pass.v1`) and removes it from the address. A green bar (`#tbar`) shows "Tester access".
+2. The tester scans a site and clicks the unlock button. The dialog shows no prices, only the login (email code or Google).
+3. After login the page calls `POST /api/account?do=redeem {code}`. The database function `redeem_pass(user, code)` adds one grant for this user: plan `single`, `reports_total` = the pass's `reports_per_user`, order ID `pass:<code>:<user>`. A repeat does nothing. Answers in `pass_status`: `ok`, `already`, `invalid`, `expired`, `full`.
+4. The normal `unlock` then uses 1 scan. `save` stores the report and emails it.
+5. After the first login, each new scan unlocks by itself (`afterRender`), so the tester does not see the dialog again.
+6. `me` returns `tester: {total, used}` (the sum of the user's pass grants). The bar shows "N of 50 scans used".
+
+Rules:
+- A pass grant gives no free rescan (`claim_report` sets `rescans_left` to 0 for it), so each new scan result uses 1 scan and the count is exact. The same result opened again uses nothing.
+- No Polar order is made. So there is no sale email, no PostHog purchase and no Google Ads purchase.
+- A link that is not valid, expired or full: the page removes the code, shows a red bar with the reason, and the normal prices apply.
+- A login never starts a scan. After a Google login the page only reopens the saved result of the unlock the visitor was in, and only when that unlock started less than 20 minutes ago (`aiSiteScan.pending.v1` has a time).
+- Table `passes`: `code` (6 to 40 letters or digits), `label`, `reports_per_user` (1 to 50), `max_users`, `expires_at`, `revoked_at`. Row security is on with no policies, so only the server reads it.
+- PostHog events: `pass_link_opened`, `pass_redeemed` (`result`), and `paywall_seen` with `pass: true`.
 
 ## Security
 
