@@ -6,6 +6,7 @@
 //   POST unlock    {url, scan_key}                     -> uses 1 credit (or a rescan) for this scan result
 //   POST save      {report_id, score, summary, guide_md} -> stores the report and emails it (once)
 //   POST portal    -> {url} of the Polar customer portal (receipts, cancel the subscription)
+//   POST redeem    {code}                              -> tester pass: free credits for this user, once (no checkout)
 //   POST sync      -> adds credits from this user's paid Polar orders (if the webhook is late)
 // One function for all actions keeps the project under Vercel's function count limit.
 // Settings: SUPABASE_SECRET_KEY, POLAR_ACCESS_TOKEN (checkouts:write, customer_sessions:write, orders:read),
@@ -147,6 +148,20 @@ async function sync(user) {
   return [200, { ok: true, orders: r.data.items.length, sales }];
 }
 
+// Tester pass (?pass=CODE on the home page): free report credits with no checkout.
+// status: ok | already (this user used the pass before) | invalid | expired | full.
+const PASS_MSG = { invalid: "This tester link is not valid.", expired: "This tester link has expired.", full: "This tester link has no places left." };
+async function redeem(user, body) {
+  const code = String(body.code || "");
+  if (!/^[A-Za-z0-9]{6,40}$/.test(code)) return [400, { ok: false, status: "invalid", error: PASS_MSG.invalid }];
+  const { data, error } = await db().rpc("redeem_pass", { p_user: user.id, p_code: code });
+  if (error) { console.error("redeem_pass failed:", error.message); return [502, { error: "Could not use the tester link. Try again in a minute." }]; }
+  const status = String(Array.isArray(data) ? data[0] : data);
+  console.log(`redeem pass=${code.slice(0, 4)}… status=${status}`);
+  if (status === "ok" || status === "already") return [200, { ok: true, status }];
+  return [200, { ok: false, status, error: PASS_MSG[status] || PASS_MSG.invalid }];
+}
+
 async function portal(user) {
   const r = await polar("/v1/customer-sessions/", { external_customer_id: user.id, return_url: `${siteUrl()}/?view=reports` }, { auth: true });
   if (!r.ok || !r.data || !r.data.customer_portal_url) return [404, { error: "No purchases yet." }];
@@ -167,7 +182,7 @@ module.exports = async (req, res) => {
     }
     if (req.method !== "POST") return send(res, 405, { error: "Use GET or POST." });
     const body = await readJson(req, 450000);
-    const fn = { checkout, unlock, save, portal, sync }[action];
+    const fn = { checkout, unlock, save, portal, sync, redeem }[action];
     if (!fn) return send(res, 404, { error: "Unknown action." });
     const [s, b] = await fn(user, body);
     return send(res, s, b);

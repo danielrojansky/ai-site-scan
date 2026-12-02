@@ -293,6 +293,16 @@ All times Asia/Jerusalem.
 | The paid fix guide (step "Optional: agent readiness basics") gets a Search for Agents block when no endpoint is found: the one-switch Cloudflare steps if the site is on Cloudflare, otherwise add-the-site-first steps plus the `agent:` meta tags to paste. So the free row links to Cloudflare and the Full report carries the steps |
 | 4 new tests in `tests/test_agentready.py`. `api/agent.py` now reports the same app version as the rest |
 
+### 2 Dec 2026, version 4.3.1
+
+| Change |
+|---|
+| Tester pass: a link `https://getaisitescan.com/?pass=CODE` gives the full report with no checkout. The tester scans a site, clicks the unlock button and logs in (email code or Google). The report opens, is emailed and is saved in the account, the same as a paid one |
+| How it works: the page keeps the code in the browser (`aiSiteScan.pass.v1`). After login it calls `POST /api/account?do=redeem`. The database function `redeem_pass` adds one `single` grant for that user (order ID `pass:<code>:<user>`), then the normal unlock uses it. No Polar order, so no sale email and no Google Ads purchase |
+| Limits are in the `passes` table (Supabase): `reports_per_user`, `max_users`, `expires_at`, `revoked_at`. To stop a link, set `revoked_at`. To make a new link, add a row |
+| PostHog events: `pass_link_opened`, `pass_redeemed` (status), and `paywall_seen` has `pass: true` |
+| Tests: redeem gives credits with no checkout; a full or bad pass is refused (account tests) |
+
 ### 29 Nov 2026, housekeeping (no app version)
 
 | Change |

@@ -1014,7 +1014,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
     </div>
   </div>
 
-  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.3.0</span></footer>
+  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.3.1</span></footer>
 </div>
 <div class="ubar hide" id="ubar" role="region" aria-label="Unlock the full report"><div class="col"><span class="ut" id="ubarText"></span><button type="button" class="ulink" data-act="buy">Pro, $29 a month for 10 reports</button><button type="button" class="primary" data-act="buy" id="ubarBtn">Unlock every fix, $19</button></div></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top">↑</button>
@@ -1048,7 +1048,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
 
 <script>
 "use strict";
-const APP_VERSION = "4.3.0"; /* keep in step with APP_VERSION in api/scan.py */
+const APP_VERSION = "4.3.1"; /* keep in step with APP_VERSION in api/scan.py */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2286,7 +2286,39 @@ function applyLanding(){
 
 /* ---------- accounts: log in with an email code or Google (Supabase), credits, saved reports ---------- */
 let SB = null, SESSION = null, ACCT = null, CUR = null;  /* CUR: the unlocked scan on screen {key, report_id, kind} */
-const PKEY = "aiSiteScan.pending.v1";  /* what to do after a Google login: {plan, url} */
+const PKEY = "aiSiteScan.pending.v1";  /* what to do after a Google login: {plan, url} or {pass, url} */
+/* tester pass: a link with ?pass=CODE gives the full report with no checkout. The tester still logs in
+   (email code or Google), so the report is emailed and saved. The code stays in this browser until it is used up. */
+const XKEY = "aiSiteScan.pass.v1";
+const passCode = () => { try { return localStorage.getItem(XKEY) || ""; } catch { return ""; } };
+const dropPass = () => { try { localStorage.removeItem(XKEY); } catch {} };
+function takePassFromUrl(){
+  const u = new URL(location), c = u.searchParams.get("pass");
+  if(c === null) return;
+  u.searchParams.delete("pass"); history.replaceState(null, "", u);
+  if(!/^[A-Za-z0-9]{6,40}$/.test(c)) return;
+  try { localStorage.setItem(XKEY, c); } catch {}
+  track("pass_link_opened", {});
+  setTimeout(() => toast("Tester access is on. Scan a site: the full report is free.", "🎟️"), 600);
+}
+/* ask the server for the pass credits (safe to repeat). True when this user may have a credit from it. */
+async function redeemPass(){
+  const code = passCode(); if(!code || !loggedIn()) return false;
+  const d = await api("redeem", {code});
+  track("pass_redeemed", {status: d.status});
+  if(!d.ok){ dropPass(); toast(d.error || "This tester link is not valid.", "⚠️"); return false; }
+  await loadMe(); return true;
+}
+/* after login with a pass: get the credit, then unlock the scan on screen */
+async function passUnlock(){
+  if(!DATA) return;
+  $("#payMsg").textContent = "Unlocking…";
+  try{
+    await redeemPass();
+    if(await unlockScan("Tester access: your full report is unlocked.")) return;
+    dropPass(); await loadMe(); openPay("no_credit"); $("#payMsg").textContent = "Your tester report is used. Choose a plan for more.";
+  }catch(e){ $("#payMsg").textContent = e.message; }
+}
 const payOn = () => !!CFG.paywall;
 const scanKey = d => d ? hostOf(d.url) + "|" + (d.scanned_at || "") : "";
 const loggedIn = () => !!(SESSION && SESSION.access_token);
@@ -2380,7 +2412,7 @@ function refreshPayUi(){
   const price = "$" + ((CFG.prices && CFG.prices.single) || 19);
   $("#exportBtn").textContent = lockedNow ? "Get the full report" : "Download the fix guide";
   $("#fixCta").innerHTML = lockedNow
-    ? `<span>Every fix, with ready-to-paste code</span><button class="primary" type="button" data-act="buy">${loggedIn() && (creditsLeft() || siteInfo(hostOf(DATA.url))) ? "Unlock the full report" : "Get the full report, " + esc(price)}</button>`
+    ? `<span>Every fix, with ready-to-paste code</span><button class="primary" type="button" data-act="buy">${(loggedIn() && (creditsLeft() || siteInfo(hostOf(DATA.url)))) || passCode() ? "Unlock the full report" : "Get the full report, " + esc(price)}</button>`
     : `<span>Full report unlocked. Saved in your account.</span><button class="primary" type="button" data-act="guide">Download the fix guide</button>`;
   updateUbar();
 }
@@ -2396,15 +2428,24 @@ function openPay(from){
   $("#payMsg").textContent = ""; $("#payLogin").classList.add("hide");
   const site = siteInfo(host), left = creditsLeft();
   const canRescan = site && (site.unlimited || site.rescans_left > 0);
-  const useIt = loggedIn() && (canRescan || left > 0);
-  $("#payCredit").classList.toggle("hide", !useIt); $("#payPlans").classList.toggle("hide", useIt);
+  const pass = !canRescan && left === 0 && from !== "no_credit" ? passCode() : "";  /* tester link: no checkout */
+  const useIt = loggedIn() && (canRescan || left > 0 || !!pass);
+  $("#payCredit").classList.toggle("hide", !useIt); $("#payPlans").classList.toggle("hide", useIt || !!pass);
   if(useIt){
-    $("#useCredit").textContent = canRescan ? (site.unlimited ? "Unlock this scan (included in Pro)" : "Use your rescan for " + host) : `Use 1 report (${left} left)`;
-    $("#payCreditNote").textContent = canRescan ? (site.unlimited ? "Rescans of this site are included this month." : "Your $19 report includes 1 rescan within 30 days.") : "The report is emailed to " + (ACCT ? ACCT.email : "you") + " and saved in your account.";
+    $("#useCredit").textContent = pass ? "Unlock the full report" : canRescan ? (site.unlimited ? "Unlock this scan (included in Pro)" : "Use your rescan for " + host) : `Use 1 report (${left} left)`;
+    $("#payCreditNote").textContent = canRescan ? (site.unlimited ? "Rescans of this site are included this month." : "Your $19 report includes 1 rescan within 30 days.") : (pass ? "Tester access: no payment. " : "") + "The report is emailed to " + (ACCT ? ACCT.email : "you") + " and saved in your account.";
   }
-  $("#payNote").classList.toggle("hide", useIt);
+  $("#payNote").classList.toggle("hide", useIt || !!pass);
+  if(pass){
+    $("#payTitle").textContent = "Tester access: your full report is free";
+    if(!loggedIn()){
+      const box = $("#payLogin"); box.classList.remove("hide"); box.dataset.pending = JSON.stringify({pass: true, url: DATA.url});
+      try { localStorage.setItem(BKEY, DATA.url); } catch {}
+      renderLogin(box, "Log in with your email or Google. No payment. We email the report and save it in your account.", () => passUnlock());
+    }
+  }
   if(!dlg.open) dlg.showModal();
-  track("paywall_seen", {host, from, issues: ISSUES.length, logged_in: loggedIn(), credits: left});
+  track("paywall_seen", {host, from, issues: ISSUES.length, logged_in: loggedIn(), credits: left, pass: !!pass});
 }
 function closePay(){ $("#payDlg").close(); }
 async function buy(plan){
@@ -2439,7 +2480,8 @@ async function unlockScan(doneMsg){
 }
 $("#useCredit").onclick = async () => {
   $("#useCredit").disabled = true; $("#payMsg").textContent = "Unlocking…";
-  try { if(!await unlockScan()){ await loadMe(); openPay("no_credit"); $("#payMsg").textContent = "You have no reports left. Choose a plan."; } }
+  try { if(passCode() && creditsLeft() === 0) await redeemPass();
+    if(!await unlockScan()){ dropPass(); await loadMe(); openPay("no_credit"); $("#payMsg").textContent = "You have no reports left. Choose a plan."; } }
   catch(e){ $("#payMsg").textContent = e.message; }
   finally{ $("#useCredit").disabled = false; }
 };
@@ -2683,7 +2725,7 @@ async function startAccounts(){
       track("login_done", {method: "google"});
       let p = null; try { p = JSON.parse(localStorage.getItem(PKEY) || "null"); localStorage.removeItem(PKEY); } catch {}
       let target = ""; try { target = localStorage.getItem(BKEY) || ""; } catch {}
-      if(p && p.url){ $("#u").value = p.url; toggleClear(); await run(p.url); if(p.plan) await buy(p.plan); }
+      if(p && p.url){ $("#u").value = p.url; toggleClear(); await run(p.url); if(p.plan) await buy(p.plan); else if(p.pass){ openPay("pass_login"); await passUnlock(); } }
       else if(target && !DATA){ $("#u").value = target; toggleClear(); await run(target); }
     }
   }
@@ -2772,6 +2814,7 @@ if(q && RESTORED){
   if(saved) openSaved(saved, true);
   else { setCompact(false); $("#u").value = q; toggleClear(); updateGo(); }
 } else if(q){ $("#u").value = q; toggleClear(); run(q); } else { $("#u").focus({preventScroll: true}); }
+takePassFromUrl();
 loadConfig();
 </script>
 </body>
