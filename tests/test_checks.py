@@ -128,7 +128,7 @@ class PageAnalysis(unittest.TestCase):
         self.assertIsNotNone(C.check_links(lk))
 
     def test_images(self):
-        self.assertEqual(self.p["images"], {"total": 3, "missing_alt": 1})
+        self.assertEqual(self.p["images"]["total"], 3); self.assertEqual(self.p["images"]["missing_alt"], 1)
 
     def test_nofollow(self):
         self.assertIsNotNone(C.check_crawl(self.p["robots_tokens"], None))
@@ -394,6 +394,18 @@ class Missed(unittest.TestCase):
         item = [i for i in m["items"] if i["id"] == "images"][0]
         self.assertEqual((item["impact"], item["title"]), ("medium", "Could not see 16 of 20 images"))
         self.assertEqual(m["potential"], 88)
+
+    def test_images_one_count_from_the_page_view(self):
+        # the page view has its own image facts: use them, so every part of the report shows the same numbers
+        aud = audit(); aud["multimodal"] = {"total_images": 38, "images_with_alt": 8, "alt_coverage": 0.21}
+        m = self.build(ai={"images": {"total": 37, "missing_alt": 15, "empty_alt": 14}}, aud=aud)
+        item = [i for i in m["items"] if i["id"] == "images"][0]
+        self.assertEqual(item["title"], "Could not see 29 of 37 images")
+        self.assertIn("15 have no alt attribute and 14 have an empty one", item["detail"])
+
+    def test_image_facts_counts_missing_and_empty_alt(self):
+        soup = C.BeautifulSoup('<img src=a><img src=b alt=""><img src=c alt="Logo"><img src=p width=1 height=1>', "html.parser")
+        self.assertEqual(C.image_facts(soup), {"total": 3, "missing_alt": 1, "empty_alt": 1})
 
     def test_items_are_grouped_by_stage_then_impact(self):
         aud = audit(meta_tags={"has_title": True, "has_description": False, "has_canonical": True, "has_og_title": True, "has_og_description": True})

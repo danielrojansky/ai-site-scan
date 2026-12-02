@@ -393,14 +393,19 @@ def link_facts(body: Tag, host: str) -> dict:
 
 
 def image_facts(soup: BeautifulSoup) -> dict:
-    total = missing = 0
+    """Count images by alt text. Tracking pixels (1 x 1) are left out.
+    missing_alt: no alt attribute. empty_alt: alt="" (right for decoration only). An AI sees neither kind."""
+    total = missing = empty = 0
     for img in soup.find_all("img"):
         if str(img.get("width") or "").strip() in ("0", "1") or str(img.get("height") or "").strip() in ("0", "1"):
             continue
         total += 1
-        if img.get("alt") is None:
+        alt = img.get("alt")
+        if alt is None:
             missing += 1
-    return {"total": total, "missing_alt": missing}
+        elif not str(alt).strip():
+            empty += 1
+    return {"total": total, "missing_alt": missing, "empty_alt": empty}
 
 
 _SCRIPTS = {
@@ -1113,9 +1118,20 @@ def build_missed(ai: dict, audit: dict, rows: dict, files: dict, score, actions:
                 (f"{m.group(1)}% of your page text" if m else "Part of your page text") + " is marked data-nosnippet, so AI summaries cannot use it."))
     mm = audit.get("multimodal") or {}
     if (mm.get("total_images") or 0) >= 3 and (mm.get("alt_coverage") or 0) < 0.8:
-        blind = mm["total_images"] - (mm.get("images_with_alt") or 0)
-        add(_it("read", "images", "medium" if mm["alt_coverage"] < 0.5 else "low", f"Could not see {blind} of {mm['total_images']} images",
-                "They have no alt text, so the AI cannot tell what they show. Decorative images can stay empty."))
+        # One count for the whole report: our own image facts when the page view has them (the engine also
+        # counts 1 x 1 pixels, so its total can be 1 higher). No alt attribute and an empty alt are both unseen.
+        im = ai.get("images") or {}
+        if im.get("total") and "empty_alt" in im:
+            total, no_attr, empty = im["total"], im.get("missing_alt") or 0, im.get("empty_alt") or 0
+            blind = no_attr + empty
+            detail = (f"{no_attr} have no alt attribute and {empty} have an empty one" if no_attr and empty
+                      else "They have no alt attribute" if no_attr else "Their alt text is empty")
+            detail += ", so the AI cannot tell what they show. An empty alt is right only for decoration."
+        else:
+            total = mm["total_images"]; blind = total - (mm.get("images_with_alt") or 0)
+            detail = "They have no alt text, so the AI cannot tell what they show. Decorative images can stay empty."
+        if blind:
+            add(_it("read", "images", "medium" if blind / total > 0.5 else "low", f"Could not see {blind} of {total} images", detail))
     if mm.get("has_video") and not (mm.get("has_video_captions") or mm.get("has_transcript")):
         add(_it("read", "video", "low", "Could not follow your video", "There are no captions or transcript, so the AI reads nothing from the video."))
     cookie = check_cookie_banner(ai.get("markdown", ""))

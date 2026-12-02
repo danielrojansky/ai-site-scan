@@ -342,6 +342,18 @@ All times Asia/Jerusalem.
 | Backfill: the 13 fresh scans from 1 Dec 05:03 to 2 Dec 16:50 (Israel time), before live logging, were copied into `scan_log` with `source = 'backfill'`, from the Vercel runtime logs (`scan host=... score=...`), with country from PostHog `scan_done` where it had one, and the user from `reports` for unlocked scans. The daily self-checks of our own site were left out. Cached repeat scans in that time left no record. New column `scan_log.source` ('live' or 'backfill'), shown in the Scans table |
 | Migration `20261202d_admin_backfill_hidden.sql` |
 
+
+### 3 Dec 2026, version 4.4.3
+
+| Change |
+|---|
+| One image count in the whole report. Before, the "what AI missed" list used the engine's count (for example 30 of 38) and the details table used ours (15 of 37, only images with no alt attribute). Now both use our page view: images with no alt attribute plus images with an empty alt, and 1 x 1 pixels are left out. The text says how many of each kind |
+| `ai_view.images` has a new field `empty_alt` |
+| The engine's "Keyword stuffing detected" line is reworded: "The word 'payment' is 4.2% of the page text. This is normal if it is your main topic. If it is not, use more varied words." The engine flags any word over about 4%, which is a false alarm for a site's own topic. The score is not changed |
+| Not a bug: on 2 Dec a report read through a scraping tool showed "Wrap the main page content in a  element". The API sends the `<main>` tag correctly. The scraping tool removed it |
+| Housekeeping: the old pull request 9 (PostHog wizard) is closed, and the branches of merged pull requests are deleted |
+| Tests: 116 offline tests (2 new for the image count) |
+
 ### 2 Dec 2026, version 4.4.1
 
 | Change |
