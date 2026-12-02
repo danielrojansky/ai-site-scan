@@ -351,7 +351,7 @@ All times Asia/Jerusalem.
 | `ai_view.images` has a new field `empty_alt` |
 | The engine's "Keyword stuffing detected" line is reworded: "The word 'payment' is 4.2% of the page text. This is normal if it is your main topic. If it is not, use more varied words." The engine flags any word over about 4%, which is a false alarm for a site's own topic. The score is not changed |
 | Not a bug: on 2 Dec a report read through a scraping tool showed "Wrap the main page content in a  element". The API sends the `<main>` tag correctly. The scraping tool removed it |
-| Housekeeping: the old pull request 9 (PostHog wizard) is closed, and the branches of merged pull requests are deleted |
+| Housekeeping: the old pull request 9 (PostHog wizard) is closed. The 37 branches of merged pull requests are still on GitHub: Claude's session cannot delete branches. Daniel can delete them on the GitHub Branches page, or turn on "Automatically delete head branches" in the repository settings |
 | Tests: 116 offline tests (2 new for the image count) |
 
 ### 2 Dec 2026, version 4.4.1
