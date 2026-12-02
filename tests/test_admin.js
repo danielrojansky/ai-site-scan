@@ -10,7 +10,7 @@ const OTHER = { id: "22222222-2222-4222-8222-222222222222", email: "buyer@exampl
 const UNCONFIRMED = { ...OWNER, email_confirmed_at: null };
 let rpcCalls = [], queries = [];
 const TABLES = {
-  scan_log: [{ created_at: "2026-12-02T10:00:00Z", host: "a.com", url: "https://a.com", status: 200, score: 70, cached: false, fresh: false, country: "IL", visitor: "v1", user_id: OTHER.id, duration_ms: 9000 }],
+  scan_log_visible: [{ created_at: "2026-12-02T10:00:00Z", host: "a.com", url: "https://a.com", status: 200, score: 70, cached: false, fresh: false, country: "IL", visitor: "v1", user_id: OTHER.id, duration_ms: 9000 }],
   leads: [{ email: "lead@x.com", host: "a.com", marketing: true }],
   grants: [{ user_id: OTHER.id, plan: "single", reports_total: 1, reports_used: 1, polar_order_id: "ord-1", revoked_at: null, valid_until: null }],
   reports: [{ user_id: OTHER.id, host: "a.com", created_at: "2026-12-01T10:00:00Z" }],
@@ -72,6 +72,7 @@ const call = async (h, req) => { const r = mkRes(); await h(req, r); return r; }
     const r = await call(admin, mkReq({ url: "/api/admin?do=scans&days=7&host=A.com" }));
     const d = r.json(); assert.equal(r.statusCode, 200); assert.equal(d.rows[0].email, OTHER.email);
     assert.ok(queries[0].ops.some((o) => o[0] === "ilike" && o[2] === "%a.com%"));
+    assert.equal(queries[0].table, "scan_log_visible");  // example, demo and own sites are hidden
   });
   await t("admin: users with plan and credits", async () => {
     const d = (await call(admin, mkReq({ url: "/api/admin?do=users" }))).json();

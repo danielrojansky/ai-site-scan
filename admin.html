@@ -6,7 +6,7 @@
 <title>Admin | AI Site Scan</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=4.4.1">
+<link rel="stylesheet" href="/assets/site.css?v=4.4.2">
 <style>
 /* Admin panel (v4.4). Only the owner's account gets data from /api/admin. This page holds no data itself. */
 main{padding:22px 0 60px}
@@ -73,7 +73,7 @@ td a{text-decoration:none}
         <div class="card"><h2>Top sites</h2><div class="wrap" style="max-height:360px"><table id="topT"></table></div></div>
         <div class="card"><h2>Countries</h2><div class="wrap" style="max-height:360px"><table id="ctyT"></table></div></div>
       </div>
-      <p class="note">Logging started with version 4.4.0 (2 Dec 2026). Older scans are not in these numbers. "Visitors" counts unique networks (a salted hash of the IP; the IP is not stored).</p>
+      <p class="note">Live logging started with version 4.4.0 (2 Dec 2026, 21:15). Fresh scans from 1 Dec 05:00 to then were copied in from the server logs (Source: "Server log"); repeat scans from the cache in that time are not known. Hidden: example.com and other test domains, the demo sites react.dev, anthropic.com and excalidraw.com, and getaisitescan.com. "Visitors" counts unique networks (a salted hash of the IP; the IP is not stored).</p>
     </section>
 
     <section data-pane="sites" class="hide">
@@ -131,7 +131,7 @@ function gate(html){ $("#gate").innerHTML = html; $("#gate").classList.remove("h
 /* ---------- tables: sortable, filterable, CSV ---------- */
 const COLS = {
   sites: [["host", "Site", "link"], ["scans", "Scans", "n"], ["last_score", "Last score", "n"], ["last_at", "Last scan", "t"]],
-  scans: [["created_at", "Time", "t"], ["host", "Site", "link"], ["score", "Score", "n"], ["status", "Status", "status"], ["cached", "Cached", "b"], ["fresh", "Rescan", "b"], ["country", "Country"], ["email", "Logged-in user"], ["visitor", "Visitor"], ["duration_ms", "ms", "n"]],
+  scans: [["created_at", "Time", "t"], ["host", "Site", "link"], ["score", "Score", "n"], ["status", "Status", "status"], ["cached", "Cached", "b"], ["fresh", "Rescan", "b"], ["country", "Country"], ["email", "Logged-in user"], ["visitor", "Visitor"], ["duration_ms", "ms", "n"], ["source", "Source", "src"]],
   leads: [["email", "Email", "mail"], ["host", "Site", "link"], ["score", "Score", "n"], ["marketing", "Marketing OK", "mkt"], ["marketing_at", "Consent time", "t"], ["reminder", "Reminder", "b"], ["requests", "Requests", "n"], ["country", "Country"], ["created_at", "First", "t"], ["last_at", "Last", "t"], ["", "", "unsub"]],
   users: [["email", "Email", "mail"], ["name", "Name"], ["provider", "Login"], ["plan", "Plan"], ["orders", "Orders", "n"], ["refunded", "Refunded", "n"], ["credits_used", "Credits used", "n"], ["credits_total", "Credits", "n"], ["reports", "Reports", "n"], ["sites", "Sites"], ["created_at", "Signed up", "t"], ["last_sign_in_at", "Last login", "t"]],
 };
@@ -141,6 +141,7 @@ function cell(kind, v, row){
   if(kind === "n") return `<td class="n">${v == null ? "" : esc(v)}</td>`;
   if(kind === "b") return `<td class="${v ? "yes" : "no"}">${v ? "Yes" : "No"}</td>`;
   if(kind === "mkt") return `<td class="${v && !row.unsubscribed_at ? "yes" : "no"}">${row.unsubscribed_at ? "Unsubscribed" : v ? "Yes" : "No"}</td>`;
+  if(kind === "src") return `<td class="no">${v === "backfill" ? "Server log (before 4.4)" : "Live"}</td>`;
   if(kind === "status") return `<td class="${v === 200 ? "" : "bad"}">${esc(v)}</td>`;
   if(kind === "link") return `<td><a href="/?url=${encodeURIComponent(v)}" target="_blank" rel="noopener">${esc(v)}</a></td>`;
   if(kind === "mail") return `<td><a href="mailto:${esc(v)}">${esc(v)}</a></td>`;

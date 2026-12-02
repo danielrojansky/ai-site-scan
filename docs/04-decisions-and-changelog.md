@@ -334,6 +334,14 @@ All times Asia/Jerusalem.
 | Decorative motion removed: confetti (the `burst` function returns at once), the pulse rings on the logo, the scan button and critical chips, the floating and bobbing robot, and the sheen on buttons and the progress bar. Loaders, the scan line, the error shake and row entrances stay |
 | Inner pages (`tools/pages.py`): the date and author line moved from above the title to under the lead, in grey |
 
+### 2 Dec 2026, version 4.4.2
+
+| Change |
+|---|
+| The panel hides test domains (example.com/.org/.net, `*.example`, `*.test`, `*.invalid`, `*.localhost`), the home page demo sites (react.dev, anthropic.com, excalidraw.com) and getaisitescan.com. SQL function `admin_hidden_host`, view `scan_log_visible`, `admin_stats` uses the same rule. The rows stay in `scan_log` |
+| Backfill: the 13 fresh scans from 1 Dec 05:03 to 2 Dec 16:50 (Israel time), before live logging, were copied into `scan_log` with `source = 'backfill'`, from the Vercel runtime logs (`scan host=... score=...`), with country from PostHog `scan_done` where it had one, and the user from `reports` for unlocked scans. The daily self-checks of our own site were left out. Cached repeat scans in that time left no record. New column `scan_log.source` ('live' or 'backfill'), shown in the Scans table |
+| Migration `20261202d_admin_backfill_hidden.sql` |
+
 ### 2 Dec 2026, version 4.4.1
 
 | Change |

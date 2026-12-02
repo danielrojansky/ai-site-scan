@@ -3,6 +3,8 @@
 // Everyone else gets 401 (not logged in) or 403 (another account). The browser never reads these tables itself.
 //   GET  stats        ?days=30   totals, scans per day, top sites, countries (SQL function admin_stats)
 //   GET  scans        ?days=30&host=   latest scans (max 1000), with the user's email when logged in
+// Stats and scans leave out example.com and other test domains, the demo sites react.dev, anthropic.com and
+// excalidraw.com, and getaisitescan.com (SQL function admin_hidden_host). The rows stay in scan_log.
 //   GET  leads                   emails from the "Email me this report" form, with the marketing opt-in
 //   GET  users                   accounts (email code or Google), with plan, credits used and reports
 //   POST unsubscribe  {email}    stop marketing to this email (all its sites)
@@ -36,7 +38,8 @@ async function stats(q) {
 
 async function scans(q) {
   const since = new Date(Date.now() - days(q) * DAY).toISOString();
-  let s = db().from("scan_log").select("created_at,host,url,status,score,cached,fresh,country,visitor,user_id,duration_ms")
+  // scan_log_visible: scan_log without test domains, the home page's demo sites and our own site (admin_hidden_host)
+  let s = db().from("scan_log_visible").select("created_at,host,url,status,score,cached,fresh,country,visitor,user_id,duration_ms,source")
     .gte("created_at", since).order("created_at", { ascending: false }).limit(1000);
   const host = String(q.get("host") || "").trim().toLowerCase();
   if (host) s = s.ilike("host", "%" + host.replace(/[%_\\]/g, "") + "%");

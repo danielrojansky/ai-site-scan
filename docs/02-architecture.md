@@ -331,6 +331,10 @@ The owner's view of scans, sites and emails, to see usage and to find customers 
 - `leads`: one row per email and site, from `POST /api/email` after the email is sent. Score, reminder, country, request count, first and last time. `marketing` is true only when the visitor ticked "Also send me AI readiness tips and offers from AI Site Scan. I can unsubscribe at any time." `marketing_at` and `consent_text` (the server's own copy of the box text, not text from the request) are the proof of opt-in. A later request without the tick keeps an earlier consent. Unsubscribe (button in the panel) sets `marketing` false and `unsubscribed_at`.
 - Accounts and buyers come from Supabase Auth and `grants` / `reports` (no new table).
 
+**Hidden sites.** The panel leaves out test domains (example.com/.org/.net, `*.example`, `*.test`, `*.invalid`, `*.localhost`), the home page demo sites (react.dev, anthropic.com, excalidraw.com) and getaisitescan.com: SQL function `admin_hidden_host(host)`, used by the view `scan_log_visible` (the `scans` action) and by `admin_stats`. To change the list, replace that function. The rows stay in `scan_log`.
+
+**Backfill.** Rows with `source = 'backfill'` were copied on 2 Dec 2026 from the Vercel runtime logs and PostHog, for fresh scans from 1 Dec 05:03 (Israel) until live logging started at 21:15.
+
 **API** (`/api/admin?do=`): `stats` (SQL function `admin_stats(days)`: totals, scans per day in Israel days, top 100 sites, countries), `scans` (latest 1000, optional `host` filter, with the user's email), `leads` (5000), `users` (plan: pro, single, tester, refunded or free; orders, credits, reports, sites), `POST unsubscribe {email}`.
 
 **Page.** Period (1 to 365 days), tabs Overview, Sites, Scans, Emails (leads), Accounts and buyers. Tables sort by column and filter; each has a CSV export (UTF-8 with BOM, for Excel). "Marketing OK only" filters the leads you may email.
