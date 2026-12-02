@@ -90,9 +90,65 @@ class Basics(unittest.TestCase):
 
     def test_search_for_agents_is_optional(self):
         self.assertEqual(run("searchForAgents", search=probe("# Search results for: ai", ctype="text/markdown"))[0], "pass")
-        self.assertEqual(run("searchForAgents", search=probe("x", ctype="text/html", headers={"Accept-Query": "text/plain"}))[0], "pass")
+        self.assertEqual(run("searchForAgents", search=probe("x", ctype="text/plain", headers={"Accept-Query": "text/plain"}))[0], "pass")
+        self.assertEqual(run("searchForAgents", search=probe("<html></html>", ctype="text/html", headers={"Accept-Query": "text/plain"}))[0], "neutral")  # a web page is not an endpoint
         self.assertEqual(run("searchForAgents", search=gone())[0], "neutral")  # never a failure
         self.assertEqual(run("searchForAgents", search=probe("<html></html>", ctype="text/html"))[0], "neutral")
+        self.assertEqual(run("searchForAgents", search=down())[0], "unable")
+
+    HEAD = '<html><head><meta name="agent:instructions" content="Search here"><meta name="agent:endpoint" content="https://x.test/.well-known/search?q={query}"><meta name="agent:method" content="GET"></head></html>'
+    FRONT = '---\nagent:\n  instructions: "Search here"\n  endpoint: "https://x.test/find?q={query}"\n  method: "GET"\n---\n\n# Page'
+
+    def test_search_advertisement_parsers(self):
+        self.assertEqual(A.parse_agent_meta(self.HEAD)["endpoint"], "https://x.test/.well-known/search?q={query}")
+        self.assertEqual(A.parse_agent_meta('<meta content="/s?q={query}" name="agent:endpoint">')["endpoint"], "/s?q={query}")  # either attribute order
+        self.assertEqual(A.parse_agent_meta('<meta name="description" content="x">'), {})
+        fm = A.parse_agent_front_matter(self.FRONT)
+        self.assertEqual((fm["endpoint"], fm["method"]), ("https://x.test/find?q={query}", "GET"))
+        self.assertEqual(A.parse_agent_front_matter("# no front matter"), {})
+        self.assertEqual(A.parse_agent_front_matter("---\ntitle: a\n---\nagent:\n  endpoint: x"), {})  # only inside the front matter
+
+    def test_search_endpoint_url_stays_on_the_site(self):
+        o = "https://x.test"
+        self.assertEqual(A.search_endpoint_url({"endpoint": "https://x.test/.well-known/search?q={query}"}, o), "https://x.test/.well-known/search?q=ai")
+        self.assertEqual(A.search_endpoint_url({"endpoint": "/s?q={query}"}, o), "https://x.test/s?q=ai")
+        self.assertEqual(A.search_endpoint_url({"endpoint": "https://www.x.test/s?q={query}"}, o), "https://www.x.test/s?q=ai")
+        self.assertIsNone(A.search_endpoint_url({"endpoint": "https://evil.test/s?q={query}"}, o))  # never follow it to another host
+        self.assertIsNone(A.search_endpoint_url({"endpoint": "http://169.254.169.254/"}, o))
+        self.assertIsNone(A.search_endpoint_url({"endpoint": "javascript:alert(1)"}, o))
+        self.assertIsNone(A.search_endpoint_url({}, o))
+
+    def test_search_for_agents_advertised(self):
+        md = probe("# Search results", ctype="text/markdown", headers={"Accept-Query": "text/plain, application/json"})
+        home = probe(self.HEAD, ctype="text/html")
+        full = run("searchForAgents", search=md, home=home)
+        self.assertEqual(full[0], "pass")
+        self.assertIn("QUERY", full[1])
+        self.assertIn("page meta tags", full[1])
+        bare = run("searchForAgents", search=probe("# r", ctype="text/markdown"), home=probe("<html></html>", ctype="text/html"))
+        self.assertEqual(bare[0], "pass")
+        self.assertIn("no page advertises it", bare[1])
+        # an endpoint at another path, advertised in front matter, found by the second request
+        fm = run("searchForAgents", search=gone(), search_adv=probe("# r", ctype="text/markdown"), page_md=probe(self.FRONT, ctype="text/markdown"))
+        self.assertEqual(fm[0], "pass")
+        self.assertIn("Markdown front matter", fm[1])
+        # advertised but dead
+        dead = run("searchForAgents", search=gone(), search_adv=gone(), home=home)
+        self.assertEqual(dead[0], "neutral")
+        self.assertIn("did not answer", dead[1])
+        self.assertEqual(run("searchForAgents", search=gone(), search_adv=down(), home=home)[0], "unable")
+
+    def test_search_cta_when_missing(self):
+        def cta(home, search):
+            c = {x["id"]: x for x in A.evaluate({"home": home, "search": search, "dns": {}})["checks"]}["searchForAgents"]
+            return c.get("cta")
+        elsewhere = cta(probe("<html></html>", ctype="text/html"), gone())
+        self.assertFalse(elsewhere["on_cloudflare"])
+        self.assertTrue(elsewhere["url"].startswith("https://developers.cloudflare.com/"))
+        on_cf = cta(probe("<html></html>", ctype="text/html", headers={"Server": "cloudflare", "CF-RAY": "abc"}), gone())
+        self.assertTrue(on_cf["on_cloudflare"])
+        self.assertNotEqual(on_cf["label"], elsewhere["label"])
+        self.assertIsNone(cta(probe("<html></html>", ctype="text/html"), probe("# r", ctype="text/markdown")))  # no offer when it already works
 
 
 class Bots(unittest.TestCase):
@@ -330,7 +386,7 @@ class Whole(unittest.TestCase):
         self.assertEqual(len(A.AI_CRAWLERS), 20)
 
     def test_every_file_a_check_reads_is_fetched(self):
-        known = set(A.PROBES) | set(A.DNS_PROBES) | {"page_md", "sitemap_declared", "ard_alt", "poppy_issuer", "scripts"}
+        known = set(A.PROBES) | set(A.DNS_PROBES) | {"page_md", "sitemap_declared", "ard_alt", "poppy_issuer", "scripts", "search_adv"}
         for cid, names in A.EVIDENCE.items():
             for n in names:
                 self.assertIn(n, known | {"dns_index", "dns_a2a", "dns_mcp", "dns_x402"}, (cid, n))
