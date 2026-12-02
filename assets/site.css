@@ -55,7 +55,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,[
 
 /* ---------- title band: the dark band of the home page ---------- */
 .pband{background:var(--ink);color:var(--onink2);padding:52px 0 60px}
-.pband .kick{color:#9fe8f2;font-size:15px;margin:0 0 14px}
+.pband .kick{color:#a9b6cf;font-size:15px;margin:14px 0 0}
 .pband h1{color:#fff;font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.03em;font-weight:800;max-width:880px}
 .pband .lead{font-size:19px;line-height:1.5;max-width:680px;margin:18px 0 0}
 .pband .lead a{color:#9fe8f2}

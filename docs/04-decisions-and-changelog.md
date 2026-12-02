@@ -321,6 +321,17 @@ All times Asia/Jerusalem.
 | The redeem answer uses `pass_status` (the page put the HTTP status over `status`, so PostHog showed "200"). The PostHog event `pass_redeemed` now has `result` |
 | New browser test `tests/ui_pass.py` (real Chrome, fake accounts): a tester sees no prices and no checkout, the ticker counts 1 and 2 of 50, a reload and a Google login start no scan, a Google login in the middle of an unlock opens the saved result, and a bad link shows the prices |
 
+### 2 Dec 2026, version 4.3.4, cook design pass
+
+| Change |
+|---|
+| Design pass with the rules of the cook skill (github.com/Leonxlnx/cook): no purple, no eyebrow labels, no numbered counters, no glow, no decorative particles, no pulsing rings, no uppercase labels |
+| Purple removed from the old color layer, the mascot antenna and the confetti colors. Purple-tinted card grounds (fix call-out, highlighted plan) are flat `accent-soft` |
+| Home: the "AI Site Scan" label above the headline is gone. The five steps (Get in, Read, Understand, Trust, Find more) are cards with icons, not numbers 1 to 5, and the long line above them is gone |
+| The scan line and the progress laser are solid bars with no glow. Small section labels are in sentence case |
+| Decorative motion removed: confetti (the `burst` function returns at once), the pulse rings on the logo, the scan button and critical chips, the floating and bobbing robot, and the sheen on buttons and the progress bar. Loaders, the scan line, the error shake and row entrances stay |
+| Inner pages (`tools/pages.py`): the date and author line moved from above the title to under the lead, in grey |
+
 ### 2 Dec 2026, documentation and sync (no app version)
 
 | Change |

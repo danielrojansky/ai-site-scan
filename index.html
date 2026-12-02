@@ -48,9 +48,9 @@ button:hover{border-color:#c0c7d2;box-shadow:var(--shadow)}
 button:active{transform:scale(.97)}
 button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
 button.primary{background:var(--grad);color:var(--accent-ink);border-color:transparent;font-weight:600;position:relative;overflow:hidden}
-button.primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .6s var(--ease)}
+
 button.primary:hover{box-shadow:0 6px 18px rgba(59,91,219,.35);border-color:transparent}
-button.primary:hover::after{left:130%}
+
 button.primary:disabled{opacity:.7;cursor:wait}
 button.ghost{background:transparent;border-color:transparent}
 button.small{min-height:34px;padding:4px 12px;font-size:14px}
@@ -88,7 +88,7 @@ button.small{min-height:34px;padding:4px 12px;font-size:14px}
 .brand{color:inherit;text-decoration:none;display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.01em;cursor:pointer;margin-right:auto;white-space:nowrap;user-select:none}
 .brand .dot{width:26px;height:26px;border-radius:9px;background:var(--grad);display:grid;place-items:center;position:relative;transition:transform .3s var(--spring)}
 .brand .dot::before{content:"";width:9px;height:9px;border:2.5px solid #fff;border-radius:50%}
-.brand .dot::after{content:"";position:absolute;inset:0;border-radius:9px;box-shadow:0 0 0 0 rgba(59,91,219,.45);animation:ping 2.8s ease-out infinite}
+.brand .dot::after{content:"";position:absolute;inset:0;border-radius:9px;box-shadow:0 0 0 0 rgba(59,91,219,.45);}
 .brand:hover .dot{transform:rotate(-12deg) scale(1.12)}
 .nav{display:flex;gap:4px;background:#e9ecf1;padding:3px;border-radius:11px;position:relative}
 .nav .ind{position:absolute;top:3px;bottom:3px;left:0;width:0;background:var(--card);border-radius:8px;box-shadow:var(--shadow);transition:transform .35s var(--ease),width .35s var(--ease)}
@@ -100,8 +100,8 @@ button.small{min-height:34px;padding:4px 12px;font-size:14px}
 /* ---------- mascot ---------- */
 .bot{--ex:0px;--ey:0px;width:72px;height:72px;display:block;position:relative}
 .bot svg{width:100%;height:100%;overflow:visible}
-.bot .antdot{transform-origin:48px 11px;animation:antpulse 2s ease-in-out infinite}
-.bot .head{animation:bob 3.4s ease-in-out infinite;transform-origin:48px 50px}
+.bot .antdot{transform-origin:48px 11px;}
+.bot .head{transform-origin:48px 50px}
 .bot .eyes{transform-origin:48px 48px;animation:blink 5s infinite}
 .bot .pupil{transform:translate(var(--ex),var(--ey));transition:transform .12s linear}
 .bot .m{opacity:0}
@@ -136,7 +136,7 @@ form.scan button.primary .gi{display:grid;place-items:center}
 form.scan button.primary .gi svg{width:18px;height:18px;display:block;transition:transform .5s var(--ease)}
 form.scan button.primary:hover .gi svg{transform:rotate(180deg)}
 form.scan button.primary:disabled .gi{display:none}
-form.scan button.primary.nudge{animation:nudge 1.7s ease-out infinite}
+form.scan button.primary.nudge{}
 form.scan.shake{animation:shake .45s}
 .examples{margin:14px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--muted)}
 .chip{border-radius:99px;padding:4px 14px;min-height:34px;font-size:14px}
@@ -160,7 +160,7 @@ form.scan.shake{animation:shake .45s}
 .quip{margin-top:2px;color:var(--muted);min-height:24px;font-size:15px}
 .pbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
 .pbar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .45s var(--ease);position:relative;overflow:hidden}
-.pbar i::after{content:"";position:absolute;top:0;left:-60%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:sheen 1.3s linear infinite}
+
 @media(max-width:420px){.progress{flex-direction:column;text-align:center}.sw{width:100%}}
 
 /* ---------- score card ---------- */
@@ -209,7 +209,7 @@ form.scan.shake{animation:shake .45s}
 .journey .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--low-soft);color:var(--low)}
 .journey .ok .dot{background:var(--ok);color:#fff}
 .journey .warn .dot{background:var(--med-soft);color:var(--med);box-shadow:inset 0 0 0 2px #e0a800}
-.journey .fail .dot{background:var(--crit);color:#fff;animation:pillpulse 2.6s ease-out infinite}
+.journey .fail .dot{background:var(--crit);color:#fff;}
 .journey .skipped{opacity:.55}
 .journey .lbl{font-size:13px;font-weight:700;line-height:1.1}
 .journey .ct{font-size:12px;color:var(--muted);line-height:1.1}
@@ -279,7 +279,7 @@ form.scan.shake{animation:shake .45s}
 .p-critical{background:var(--crit-soft);color:var(--crit)}.p-high{background:var(--high-soft);color:var(--high)}
 .p-medium{background:var(--med-soft);color:var(--med)}.p-low{background:var(--low-soft);color:var(--low)}
 .p-ok{background:var(--ok-soft);color:var(--ok)}
-.pill.p-critical{animation:pillpulse 2.6s ease-out infinite}
+.pill.p-critical{}
 .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s var(--ease)}
 .acc.open>.fold{grid-template-rows:1fr}
 .foldin{overflow:hidden;min-height:0}
@@ -430,7 +430,7 @@ form.scan.shake{animation:shake .45s}
 .hitem .acts{display:flex;gap:2px}
 .hs svg{display:block}.hs polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.hs circle{fill:var(--accent)}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);background:var(--card);border:1px dashed #cfd5df;border-radius:var(--r)}
-.empty .bot{margin:0 auto 10px;animation:float 3.5s ease-in-out infinite}
+.empty .bot{margin:0 auto 10px;}
 .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
 
 /* ---------- overlays + footer ---------- */
@@ -535,7 +535,7 @@ body{font-family:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-ser
 code,pre,kbd,.mono{font-family:var(--mono)}
 button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 button.primary{background:var(--accent);box-shadow:none}
-button.primary::after{display:none}
+
 button.primary:hover{background:var(--accent2);box-shadow:none}
 .pbar i{background:var(--accent)}
 
@@ -1018,7 +1018,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
     </div>
   </div>
 
-  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.3.3</span></footer>
+  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.3.4</span></footer>
 </div>
 <div class="ubar hide" id="ubar" role="region" aria-label="Unlock the full report"><div class="col"><span class="ut" id="ubarText"></span><button type="button" class="ulink" data-act="buy">Pro, $29 a month for 10 reports</button><button type="button" class="primary" data-act="buy" id="ubarBtn">Unlock every fix, $19</button></div></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top">↑</button>
@@ -1052,7 +1052,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
 
 <script>
 "use strict";
-const APP_VERSION = "4.3.3"; /* keep in step with APP_VERSION in api/scan.py */
+const APP_VERSION = "4.3.4"; /* keep in step with APP_VERSION in api/scan.py */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1088,6 +1088,7 @@ function tween(dur, fn, done){
   })(t0);
 }
 function burst(x, y, n = 48){
+  return; /* cook: no decorative particles */
   if(REDUCED) return;
   const box = document.createElement("div"); box.className = "confetti";
   const colors = ["#3b5bdb", "#2b8a3e", "#f59f00", "#e8590c", "#15aabf"];

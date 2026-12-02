@@ -210,8 +210,8 @@ def build(page, version):
 <main id="content">
 <section class="pband" aria-labelledby="pageH">
   <div class="col">
-    <p class="kick">{d["kick"]}</p>
-    <h1 id="pageH">{d["h1"]}</h1>{lead_html}{stats_html}
+    <h1 id="pageH">{d["h1"]}</h1>{lead_html}
+    <p class="kick">{d["kick"]}</p>{stats_html}
   </div>
 </section>
 {main_inner}
