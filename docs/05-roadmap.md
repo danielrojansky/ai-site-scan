@@ -1,6 +1,6 @@
 # AI Site Scan: known limits and roadmap
 
-Last updated: 29 Nov 2026 (version 4.2.1).
+Last updated: 2 Dec 2026 (version 4.3.3).
 
 ## Known limits
 
@@ -18,6 +18,8 @@ Last updated: 29 Nov 2026 (version 4.2.1).
 12. **Google login shows the Supabase address** (`rhbhkeuvftqwjjoyzseh.supabase.co`) on Google's screen. Showing getaisitescan.com needs Supabase's paid custom domain.
 13. **Pro was not bought live.** Polar asks for a card on the subscription even with a 100% code. Its credit rules are covered by `tests/test_accounts.js`.
 14. **Previews have no paywall.** The secrets are set for Production only.
+15. **The tester link was not tested with a real Google login by an automatic test.** `tests/ui_pass.py` uses a fake login. On the live site, one tester used the link with 1 scan on 2 Dec 2026.
+16. **The tester code `testing` is easy to guess.** The limit of 20 testers protects it.
 
 ## Next steps (29 Nov 2026)
 

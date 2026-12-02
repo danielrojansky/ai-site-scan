@@ -321,6 +321,14 @@ All times Asia/Jerusalem.
 | The redeem answer uses `pass_status` (the page put the HTTP status over `status`, so PostHog showed "200"). The PostHog event `pass_redeemed` now has `result` |
 | New browser test `tests/ui_pass.py` (real Chrome, fake accounts): a tester sees no prices and no checkout, the ticker counts 1 and 2 of 50, a reload and a Google login start no scan, a Google login in the middle of an unlock opens the saved result, and a bad link shows the prices |
 
+### 2 Dec 2026, documentation and sync (no app version)
+
+| Change |
+|---|
+| Docs: the tester link is in the overview, the architecture ("Tester link"), the operations guide ("Tester links", with the SQL to add, stop and list links) and the roadmap limits |
+| The migration `scan_scores_benchmark` was in the database but not in the repo. It is now `supabase/migrations/20261128b_scan_scores_benchmark.sql`. Repo and database have the same 4 migrations |
+| Checked on 2 Dec 2026, 11:30: `main` = production on Vercel (4.3.3), all version numbers equal, 4 of 4 migrations applied, link `testing` active (1 tester, 1 scan used) |
+
 ### 29 Nov 2026, housekeeping (no app version)
 
 | Change |

@@ -23,6 +23,7 @@ Full docs are in [`docs/`](docs/): overview, architecture, operations, decisions
 - **Agent readiness** (a closed Details panel): 23 checks for the standards AI agents look for. They are the same ones isitagentready.com (Cloudflare) tests: robots.txt, sitemap, Link headers, DNS-AID, Markdown for agents, Search for Agents, AI bot rules, Content Signals, Web Bot Auth, API catalog, OAuth and OIDC metadata, Auth.md, MCP server card, A2A agent card, Agent Skills, WebMCP, ARD, Poppy, and the payment protocols x402, MPP, UCP and ACP. Each row shows what we asked, why it matters and how to fix it. The result is a level from 0 (Not Ready) to 5 (Agent-Native). It does not change the score.
 - **How AI sees this page** (v3.2): three tabs for agents that read the page (accessibility tree), agents that look at the screen (screenshot with covering layers marked) and search crawlers, plus 14 agent usability checks with an A to F grade. Not part of the score.
 - **Full report (paid)**: the first 3 fixes are free. Buyers log in (email code or Google), pay on Polar ($19 once for 1 site with 1 rescan, or Pro at $29 a month for 10 reports), and the report is emailed and saved in "My sites".
+- **Tester link**: `/?pass=CODE` gives a tester full reports with no checkout (login still needed, so reports are emailed and saved). A bar on top counts the scans used. Links are rows in the Supabase table `passes`. See `docs/03-operations.md`.
 - **Public pages** with the same look as the home page: sample report, compare tools, how we test, pricing, about, contact and the legal pages (shared shell from `tools/pages.py`).
 - Calm, playful interface: a small mascot, a count-up score ring, smooth open and close, confetti only for a great score with no critical issue. It respects "reduce motion".
 
@@ -41,6 +42,7 @@ Full docs are in [`docs/`](docs/): overview, architecture, operations, decisions
 - `api/webmcp.js`: a Node function that opens the page in headless Chrome with a stand-in for the WebMCP API and lists the tools the page registers. The page calls it only when the Agent readiness panel is opened.
 - `api/shot.js`: a Node function that opens the page in headless Chrome (`@sparticuz/chromium` + `puppeteer-core`) and returns a JPEG. It blocks private addresses and caches each image at the Vercel edge for 10 minutes.
 - `api/agentux.js`: a Node function that opens the page in headless Chrome like a browser agent and returns the accessibility tree, the covering layers, a screenshot and the agent usability checks (`api/_agentux.js`).
+- Database changes: `supabase/migrations/` (4 files, applied to the Supabase project).
 - Accounts and payments: `api/account.js`, `api/polar-webhook.js`, `api/config.js`, `api/email.js`, `api/cron-selfcheck.js` (Supabase, Polar, Resend, PostHog). See `docs/02-architecture.md`.
 
 ## Run locally
