@@ -58,7 +58,7 @@ from geo_optimizer.models.results import CdnAiCrawlerResult  # noqa: E402
 from geo_optimizer.utils.http_async import fetch_url_async  # noqa: E402
 from geo_optimizer.utils.validators import normalize_url_scheme, validate_public_url  # noqa: E402
 
-APP_VERSION = "4.4.2"  # keep in step with the footer in index.html
+APP_VERSION = "4.4.3"  # keep in step with the footer in index.html
 
 # ---------------------------------------------------------------------------
 # Basic rate limit and cache (per function instance, best effort)
@@ -230,6 +230,10 @@ def _clean_rec(text: str, base_url: str) -> str:
     text = re.sub(r"\s+—\s+(?=https?://)", ": ", text)
     text = re.sub(r"\s+—\s+", ". ", text).replace("—", ", ")
     text = text.replace("/about or /chi-siamo link", "/about link").replace(" or /chi-siamo", "")
+    # The engine calls any word over about 4% of the text "keyword stuffing". For the site's own topic
+    # ("payment" on a payments site) that is normal, so say what was measured and let the reader judge.
+    text = re.sub(r"^Keyword stuffing detected: '([^']+)' at ([\d.]+)% density\.?\s*diversify vocabulary\.?$",
+                  r"The word '\1' is \2% of the page text. This is normal if it is your main topic. If it is not, use more varied words.", text, flags=re.I)
     return _clean_ws(text)
 
 
@@ -303,6 +307,12 @@ def build_actions(audit: dict, ai: dict, site: dict | None) -> list[dict]:
         sc = breakdown.get(cat)
         gain = (mx - sc) if isinstance(mx, int) and isinstance(sc, int) else None
         items = [_clean_rec(r, audit.get("url", "")) for r in recs]
+        # the same image count as the "what AI missed" list (the engine also counts 1 x 1 pixels)
+        im = (ai or {}).get("images") or {}
+        if im.get("total") and "empty_alt" in im:
+            blind = (im.get("missing_alt") or 0) + (im.get("empty_alt") or 0)
+            items = [re.sub(r"^\d+ of \d+ images lack descriptive alt text\b.*$",
+                            f"{blind} of {im['total']} images have no alt text. AI tools read images through their alt text.", it) for it in items]
         if have & {"access", "status"}:
             items = [i for i in items if not re.match(r"Site returned HTTP \d+", i)]
         if "access" in have or "access_other" in have:
