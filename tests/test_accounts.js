@@ -66,6 +66,9 @@ const call = async (h, req) => { const r = mkRes(); await h(req, r); return r; }
     const r = await call(acct, mkReq({ url: "/api/account?do=me" })); const d = r.json();
     assert.equal(r.statusCode, 200); assert.equal(d.email, USER.email); assert.equal(d.credits.single, 1); assert.equal(d.subscribed, false);
   });
+  await t("account: me has no tester block without a pass grant", async () => {
+    const r = await call(acct, mkReq({ url: "/api/account?do=me" })); assert.equal(r.json().tester, null);
+  });
   await t("checkout: Polar session for this user, success URL with the checkout ID", async () => {
     const r = await call(acct, mkReq({ method: "POST", url: "/api/account?do=checkout", body: { plan: "pro", url: "https://www.a.com/x" } }));
     assert.equal(r.statusCode, 200); assert.match(r.json().url, /polar\.sh\/checkout/);

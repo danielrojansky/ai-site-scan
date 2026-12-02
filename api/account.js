@@ -20,13 +20,16 @@ const PRO_REPORTS = () => Number(env("PRO_REPORTS_PER_MONTH", "10")) || 10;
 async function me(user) {
   const now = Date.now();
   const [g, u, r] = await Promise.all([
-    db().from("grants").select("plan,reports_total,reports_used,valid_until,revoked_at,created_at").eq("user_id", user.id),
+    db().from("grants").select("plan,reports_total,reports_used,valid_until,revoked_at,created_at,polar_order_id").eq("user_id", user.id),
     db().from("unlocks").select("host,rescans_left,rescans_until,grant_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false }),
     db().from("reports").select("id,host,url,kind,score,created_at,emailed_at,scan_key").eq("user_id", user.id).not("guide_md", "is", null).order("created_at", { ascending: false }).limit(200),
   ]);
   const live = (g.data || []).filter((x) => !x.revoked_at && (!x.valid_until || Date.parse(x.valid_until) > now));
   const left = (plan) => live.filter((x) => x.plan === plan).reduce((n, x) => n + Math.max(0, x.reports_total - x.reports_used), 0);
   const pro = live.filter((x) => x.plan === "pro").sort((a, b) => Date.parse(b.valid_until) - Date.parse(a.valid_until))[0];
+  // tester pass grants (order ID "pass:<code>:<user>"): scans used and total, for the ticker on the page
+  const pass = live.filter((x) => String(x.polar_order_id || "").startsWith("pass:"));
+  const tester = pass.length ? { total: pass.reduce((n, x) => n + x.reports_total, 0), used: pass.reduce((n, x) => n + Math.min(x.reports_used, x.reports_total), 0) } : null;
   const sites = {};
   for (const x of u.data || []) {
     const open = Date.parse(x.rescans_until) > now && (x.rescans_left === null || x.rescans_left > 0);
@@ -42,6 +45,7 @@ async function me(user) {
     email: user.email,
     credits: { single: left("single"), pro: left("pro"), pro_until: pro ? pro.valid_until : null },
     subscribed: !!pro,
+    tester,
     sites: Object.values(sites),
     reports: r.data || [],
   };
