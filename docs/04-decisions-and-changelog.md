@@ -303,6 +303,16 @@ All times Asia/Jerusalem.
 | PostHog events: `pass_link_opened`, `pass_redeemed` (status), and `paywall_seen` has `pass: true` |
 | Tests: redeem gives credits with no checkout; a full or bad pass is refused (account tests) |
 
+### 2 Dec 2026, version 4.3.2
+
+| Change |
+|---|
+| Bug fix: a login no longer starts a scan. Before, after a Google login the page scanned the last site kept for a purchase (for example react.dev from an old session). Now the page only shows the saved result of the unlock the visitor was in, and only when that unlock started less than 20 minutes ago |
+| Tester link is now `https://getaisitescan.com/?pass=testing`: 50 scans for each tester, 20 testers, ends 1 Jan 2027. The first link (`4gz3zIjCCt5u`) is revoked. The word is easy to guess, so `max_users` is the real limit |
+| Tester ticker: a green bar on top of the page shows "Tester access, N of 50 scans used". `me` returns `tester: {total, used}` from the pass grants |
+| A logged-in tester never sees the pay dialog: each new scan unlocks by itself and uses 1 scan. The first time, the tester clicks unlock once and logs in |
+| Database (`20261202b_pass_scans.sql`): a pass grant gives no free rescan, so the count is exact. The same grant can unlock the same site again (before, this broke the unique rule on `unlocks`) |
+
 ### 29 Nov 2026, housekeeping (no app version)
 
 | Change |
