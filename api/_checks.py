@@ -18,6 +18,7 @@ from bs4.dammit import UnicodeDammit
 from geo_optimizer.core.audit_cdn import classify_block_pattern
 from geo_optimizer.models.results import CdnAiCrawlerResult
 
+import _buyer as BUY  # price, reviews, returns and warranty for shopping agents (same folder)
 import _location as LOC  # where the page says the business is (same folder)
 
 # ---------------------------------------------------------------------------
@@ -479,12 +480,14 @@ def analyze_html(html: str, final_url: str) -> dict:
                           if not s.get("src") and (s.get("type") or "").lower() not in ("application/ld+json", "application/json"))
     jsonld_types: list[str] = []
     ld_nodes: list[dict] = []
+    ld_blocks: list = []
     jsonld_invalid = 0
     for s in soup.find_all("script", type=lambda t: t and "ld+json" in t.lower()):
         try:
             data = json.loads(s.get_text() or "")
             _jsonld_types(data, jsonld_types)
             LOC.collect_nodes(data, ld_nodes)
+            ld_blocks.append(data)
         except Exception:
             jsonld_invalid += 1
 
@@ -512,6 +515,10 @@ def analyze_html(html: str, final_url: str) -> dict:
     for t in body.find_all(["script", "style", "template", "noscript"]):
         t.decompose()
     visible_text = _clean(body.get_text(" "))
+    try:
+        buyer = BUY.buyer_facts(soup, visible_text, ld_blocks, lang)
+    except Exception:  # same rule: the report must not break
+        buyer = None
     words = len(visible_text.split())
     main_words = len(_clean(main.get_text(" ")).split()) if main else None
 
@@ -550,6 +557,7 @@ def analyze_html(html: str, final_url: str) -> dict:
         "images": image_facts(soup),
         "lang_note": language_mismatch(lang, visible_text),
         "location": location,
+        "buyer": buyer,
         "markdown": md[:MAX_MD_CHARS],
         "markdown_truncated": len(md) > MAX_MD_CHARS,
         "markdown_chars": len(md),
@@ -894,6 +902,19 @@ def check_location(loc: dict | None) -> dict | None:
     return action
 
 
+def _buyer_gaps(ai: dict) -> list[dict]:
+    """Skipped when the AI got almost no text: then the missing text is the problem, not the missing price."""
+    return [] if ai.get("js_risk") == "high" or ai.get("thin") else BUY.buyer_gaps(ai.get("buyer"))
+
+
+def check_buyer(ai: dict) -> dict | None:
+    """A page that sells must show the facts shopping agents compare."""
+    gaps = _buyer_gaps(ai or {})
+    if not gaps:
+        return None
+    return _action("buyer", "Show the facts AI shoppers compare", _worst(*(g["impact"] for g in gaps)), [g["fix"] for g in gaps])
+
+
 def trust_summary(ts: dict | None) -> dict | None:
     if not ts or not ts.get("checked"):
         return None
@@ -927,6 +948,12 @@ def build_wins(ai: dict, audit: dict, rows: dict[str, dict], sitemap: dict | Non
     if (loc.get("local") or {}).get("level") in ("strong", "likely") and (loc.get("visible") or {}).get("status") == "ok":
         place = ((loc["visible"].get("places") or [])[:1] or [""])[0]
         wins.append("The page says where the business is" + (f" ({place})" if place else "") + ".")
+    b = ai.get("buyer") or {}
+    if b.get("kind") and not any(g["impact"] != "low" for g in _buyer_gaps(ai)) and ai.get("js_risk") != "high" and not ai.get("thin"):
+        have = [label for label, ok in (("price", (b.get("price") or {}).get("text")), ("reviews", any((b.get("reviews") or {}).values())),
+                                        ("return or cancellation terms", b.get("returns") != "none")) if ok]
+        if len(have) >= 2:
+            wins.append("AI shoppers can find your " + ", ".join(have[:-1]) + " and " + have[-1] + ".")
     rb = (checks.get("robots_txt") or {}).get("details") or {}
     if rb.get("found") and rb.get("citation_bots_ok") and not rb.get("bots_blocked"):
         wins.append("robots.txt lets AI crawlers in.")
@@ -972,6 +999,7 @@ FIX_FOR = {
     "no_lang": "signals", "wrong_lang": "language", "brand": "brand_entity", "location": "location", "geo_empty": "location",
     "no_author": "google_ai", "no_date": "google_ai", "no_profiles": "brand_entity", "few_profiles": "brand_entity",
     "no_contact": "brand_entity", "no_about": "brand_entity", "no_https": "trust",
+    "buy_price": "buyer", "buy_intro": "buyer", "buy_returns": "buyer", "buy_reviews": "buyer", "buy_warranty": "buyer",
     "links": "google_ai", "sitemap": "sitemap", "no_sitemap": "robots", "nofollow": "crawl",
 }
 
@@ -1228,6 +1256,9 @@ def build_missed(ai: dict, audit: dict, rows: dict, files: dict, score, actions:
             add(_it("trust", "no_about", "low", "Found no About page", "There is no visible link to an About page."))
     if (ai.get("final_url") or "").startswith("http://"):
         add(_it("trust", "no_https", "high", "The page is not secure", "It is served over plain HTTP, which browsers and AI tools trust less."))
+
+    for g in _buyer_gaps(ai):
+        add(_it("trust", g["id"], g["impact"], g["title"], g["detail"]))
 
     # ---- Find more --------------------------------------------------------
     lk = _google_check(audit, "G-LINKS")

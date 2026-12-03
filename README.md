@@ -6,7 +6,7 @@ A small web app. Enter a URL and get a score and a to-do list in seconds. The re
 2. **One list of issues**, severe first. Each issue shows once: what the AI saw, why it matters and how to fix it. Tick issues off as you fix them. This is the free teaser for the full report and the fix guide.
 3. **Details, closed until you open them**: how AI sees your page (the page without JavaScript next to a screenshot), the bot access test (14 crawlers and AI assistants tested at once), agent readiness (23 standards that AI agents look for, with a level from 0 to 5), AI platforms, key facts and the score breakdown.
 
-Current version: **4.4.3** (shown in the page footer). Live at https://getaisitescan.com.
+Current version: **4.5.0** (shown in the page footer). Live at https://getaisitescan.com.
 
 ## Documentation
 
@@ -36,6 +36,7 @@ Full docs are in [`docs/`](docs/): overview, architecture, operations, decisions
   - The engine's one-by-one CDN check is fed from our parallel probes (same rules), so the score is unchanged and nothing is fetched twice.
   - `api/_checks.py` holds our own checks (pure functions, tested offline): bot access, server speed and size, heading structure, link text, language, sitemap, soft 404 and more.
   - `api/_location.py` decides whether the page says where the business is (visible text and structured data) and whether the business depends on a place.
+  - `api/_buyer.py` decides whether the page sells something, and whether an AI shopping agent can find the price, reviews, return terms, warranty and the price after an intro offer.
   - Uses the engine's SSRF protection (public addresses only, DNS pinning, every redirect checked).
   - Basic rate limit (10 scans per IP per 10 minutes, per function instance) and a 10 minute result cache.
 - `api/agent.py`: a Python function. `GET /api/agent?url=...` runs the agent readiness checks: about 25 small requests to the site (6 at a time) and DNS lookups over HTTPS. The page asks for it after the scan, so the scan stays fast. `api/_agentready.py` holds the rules as pure functions (tested offline).

@@ -1020,7 +1020,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
     </div>
   </div>
 
-  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.4.3</span></footer>
+  <footer><nav class="flinks" aria-label="Site links"><a href="/sample">Sample report</a> · <a href="/compare">Compare tools</a> · <a href="/how-we-test">How we test</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds and delivery</a> · <a href="/llms-txt">llms.txt checker</a> · <a href="/ai-robots-txt">AI robots.txt checker</a></nav><p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a> · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.<span class="ver" id="appv">v4.5.0</span></footer>
 </div>
 <div class="ubar hide" id="ubar" role="region" aria-label="Unlock the full report"><div class="col"><span class="ut" id="ubarText"></span><button type="button" class="ulink" data-act="buy">Pro, $29 a month for 10 reports</button><button type="button" class="primary" data-act="buy" id="ubarBtn">Unlock every fix, $19</button></div></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top">↑</button>
@@ -1054,7 +1054,7 @@ textbox ""  <span class="bad">no label</span></pre><p class="src">Source: <a hre
 
 <script>
 "use strict";
-const APP_VERSION = "4.4.3"; /* keep in step with APP_VERSION in api/scan.py */
+const APP_VERSION = "4.5.0"; /* keep in step with APP_VERSION in api/scan.py */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1404,6 +1404,7 @@ const WHY = {
   bot_content: "If bots get a different page than visitors, AI may quote text your visitors never see.",
   trust: "Browsers and AI tools trust secure pages more.",
   location: "AI tools answer \"where\" questions from the page text. A business that never says where it is can be skipped for local questions, or placed in the wrong city or country.",
+  buyer: "AI shopping agents compare price, reviews, return terms and warranty, and add up the full cost, before they pick a seller. A fact they cannot find cannot count for you.",
 };
 
 /* ---------- one list of issues: what the AI saw, and how to fix it ---------- */
@@ -1919,7 +1920,7 @@ function buildFixGuide(d){
   const name = cleanName(ai.og_title || ai.title || host);
   const desc = ai.description || ai.og_description || "";
   const lang = ai.lang || "en";
-  const allText = acts.filter(a => a.category !== "location").flatMap(a => a.items).join("\n").toLowerCase();  /* the location step has its own text */
+  const allText = acts.filter(a => a.category !== "location" && a.category !== "buyer").flatMap(a => a.items).join("\n").toLowerCase();  /* these two steps have their own text */
   const has = re => re.test(allText);
   const cats = new Set(acts.map(a => a.category));
   const links = internalLinks(ai.markdown || "", origin).slice(0, 12);
@@ -2027,6 +2028,23 @@ function buildFixGuide(d){
       ...(has(/brand name|consistent/) ? ["Use the same brand name in the `<title>`, `og:title`, the `<h1>` and the JSON-LD `name`.", ""] : []),
       "Optional, if the page has questions and answers: add a `FAQPage` block with the same questions and answers that are visible on the page.",
     ], "paste the homepage URL in https://validator.schema.org/ and fix any errors.");
+  }
+
+  if(cats.has("buyer")){
+    const b = ai.buyer || {}, svc = b.kind === "service", one = b.kind === "product", fixes = acts.find(a => a.category === "buyer").items;
+    const offer = {"@type": "Offer", "price": "TODO: the price as a number, for example 49.00", "priceCurrency": "TODO: for example USD",
+      ...(svc ? {} : {"availability": "TODO: https://schema.org/InStock or https://schema.org/OutOfStock",
+        "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "applicableCountry": "TODO: two-letter country code", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": "TODO: number of days", "returnMethod": "TODO: for example https://schema.org/ReturnByMail", "returnFees": "TODO: https://schema.org/FreeReturn if returns are free"}}),
+      ...(one && !b.digital ? {"warranty": {"@type": "WarrantyPromise", "durationOfWarranty": {"@type": "QuantitativeValue", "value": "TODO: number of years", "unitCode": "ANN"}}} : {})};
+    const ld = {"@context": "https://schema.org", "@type": svc ? "Service" : "Product", "name": svc ? "TODO: service or plan name" : "TODO: product name", "offers": offer,
+      ...(one ? {"aggregateRating": {"@type": "AggregateRating", "ratingValue": "TODO: average rating", "reviewCount": "TODO: number of reviews"}} : {})};
+    step("Show the facts AI shoppers compare", WHY.buyer, [
+      "**1. Put these facts in the visible page text:**", "", ...fixes.map(x => `- ${x}`), "",
+      `**2. Repeat them in structured data** ${b.kind === "shop" ? "on each product page" : "on this page"}. If the page already has a ${ld["@type"]} block, add the missing fields to it. Do not add a second block:`, "",
+      F + "html", '<script type="application/ld+json">', JSON.stringify(ld, null, 2), "<\/script>", F, "",
+      "Use only true values that a visitor can see on the page. Remove every field that does not apply" + (svc ? "." : ": for example the return policy if you do not take returns" + (one ? ", the warranty if there is none, and the rating if you have no reviews." : ".")),
+      ...(svc ? [] : ["", "The allowed values for the return policy are at https://schema.org/MerchantReturnPolicy."]),
+    ], `open the page source and search for the price and the ${svc ? "cancellation" : "return"} terms. Then paste the page URL in https://validator.schema.org/.`);
   }
 
   if(cats.has("llms") || has(/llms\.txt/)){

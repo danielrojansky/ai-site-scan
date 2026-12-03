@@ -44,6 +44,7 @@ Hosting is on Vercel. Accounts, credits and saved reports are in Supabase (Postg
 | `api/scan.py` | Scan API (Python 3.12 on Vercel): handler, rate limit, cache, parallel scan, action ranking |
 | `api/_checks.py` | Our checks as pure functions (no network): bot judging, page analysis, findings. The underscore keeps Vercel from making it an endpoint |
 | `api/_location.py` | The local-business check as pure functions: does the page say where the business is, and does the business depend on a place? Place lists in Hebrew and English. Imported by `_checks.py` |
+| `api/_buyer.py` | The shopping-agent check as pure functions: does the page sell something, and does it show the price, reviews, return terms, warranty and later price? Imported by `_checks.py` |
 | `api/agent.py` | Agent readiness API (Python): fetches the files and records, handler, rate limit, cache |
 | `api/_agentready.py` | The 23 agent readiness checks and the level rules as pure functions (no network) |
 | `api/webmcp.js` | WebMCP API (Node): opens the page in headless Chrome and lists the tools it registers |
@@ -69,6 +70,7 @@ Hosting is on Vercel. Accounts, credits and saved reports are in Supabase (Postg
 | `tests/test_accounts.js`, `tests/ui_flow.py`, `tests/devserver.py` | Account, webhook, email and self-check tests with fakes; browser test of the paid flow and its local server |
 | `tests/ui_pass.py`, `tests/ui_flow_fakes.py` | Browser test of the tester link, and the fake Supabase client that the browser tests share |
 | `tests/test_checks.py` | Offline tests for `_checks.py` and `_location.py` (`python -m unittest discover -s tests`) |
+| `tests/test_buyer.py` | Offline tests for `_buyer.py` and how the report uses it |
 | `tests/test_agentready.py` | Offline tests for `_agentready.py` |
 | `tests/test_agentux.js`, `tests/fixtures/` | Agent usability tests and the test pages for real Chrome |
 | `requirements.txt` | `geo-optimizer-skill[async]==4.28.0` (the async extra adds httpx) |
@@ -148,13 +150,21 @@ Built in `api/_location.py` while the page is parsed, before scripts are removed
 
 Severity (`location_impact`): strong and status `none` or `hidden` is **critical**; likely and `none` or `hidden` is **high**; strong and `area` or `mention` is **medium**; everything else is not flagged. The check is not in the score. It also adds the optional extra "empty map pin" (`geo_empty`, low) and a win ("The page says where the business is").
 
+### Facts AI shoppers compare (`ai_view.buyer`)
+
+Built in `api/_buyer.py` from the visible text, the JSON-LD, microdata and product meta tags. Source for the choice of facts: [a16z and The Prompting Company](https://a16z.com/welcome-to-the-b2a-economy-how-agents-buy/), 11,307 agent tests, 22 Oct to 8 Nov 2026.
+- **`kind`**: `product` (one item for sale), `shop` (several products, or a cart and a price), `service` (Service or software data, or a recurring price with plans or sign-up links) or null (sells nothing: never flagged). Articles, job ads and free tools are null. "Checkout" alone is not a sign of a shop (Stripe Checkout).
+- **`price`** (in the text, in the data, currency), **`reviews`** (text, data), **`returns`** (`terms` in the text, `data`, `link` only, or `none`), **`warranty`**, **`intro`** (an intro price with no later price on the page, else null). Related products and review subjects in the JSON-LD are ignored on a product page.
+
+`buyer_gaps` turns the facts into gaps. Highest impact: no price on a product page is **high**. No return policy, no reviews on a product page, a price only in hidden code and an unknown later price are **medium**. The rest is low. Warranty is asked only on a page for one product that is not software or a subscription. Skipped when the page has almost no text without JavaScript. Not in the score. Return, review and warranty wording is recognised in English and Hebrew only (`wording`). On a page in another language only the price notes are shown, because "not found" would prove nothing.
+
 ### What the AI agent missed (`build_missed`)
 
 Built in `api/_checks.py` from the same data as the actions, told from the agent's side. Only measured facts are listed. Each item has a stage, an impact (critical, high, medium, low), a title in the agent's voice ("Could not tell who you are") and a plain detail.
 - **Get in:** page not found, server error or bot check page (then nothing else is listed, `usable` is false), AI crawlers refused, robots.txt blocks, long crawl delay, noindex or noai, slow server, huge page.
 - **Read:** almost empty page (JavaScript) or very little text, text blocked by `data-nosnippet`, images without alt text, video without captions, cookie notice first, bots get a different page.
 - **Understand:** no title, summary or H1, no sections, little text, no or broken or incomplete structured data (Organization, WebSite, FAQ), no canonical, language missing or wrong, no preview tags, different brand names, no numbers, key facts too late, **could not tell where the business is** (local businesses only, critical when nothing says where), empty map pin.
-- **Trust:** no author (articles only), no date, no official profile links, no contact details, no About link, plain HTTP.
+- **Trust:** no author (articles only), no date, no official profile links, no contact details, no About link, plain HTTP. On pages that sell: no price, reviews, return terms or warranty, unknown price after an intro offer.
 - **Find more:** links that are not real links, sitemap missing, broken or not listed, nofollow.
 - **Optional (listed apart, never counted):** llms.txt, news feed, AI files, Content Signals (a `Content-Signal` line in robots.txt). They are new, unproven conventions.
 
@@ -166,7 +176,7 @@ Own checks first, then the engine's recommendations by category, then more own c
 - `access`: the site blocked the scan (critical); or core AI bots refused: critical from 4 of 8, else high. Googlebot, Bingbot and Applebot are not reported as a problem (many sites refuse imitations of them on purpose). The bot cards show them.
 - `rendering` (critical or high) or `thin` (high); `structure` (no `<main>`, low).
 - Engine categories: `gain` = category max minus category score. Priority: high if gain 8 or more, medium if 3 to 7, low otherwise. Critical if the text mentions noindex or noai. The engine's "blockers" category is high. Clean-up: remove `[G-XXX]` codes and warning emoji, replace CLI hints with plain text, remove long dashes, drop duplicates of our own checks (JavaScript items, the CDN block note, "no Sitemap: directive").
-- Extra checks (no score, `source: "extra"`): `bot_content` (bots get a different page), `performance` (median answer time, HTML size, no compression), `language` (text script does not match `lang`), `headings` (empty H1, several H1, skipped levels), `links` (vague or empty links), `title_desc` (too long, or description too short), `crawl` (nofollow), `cookie` (a cookie banner is the first text), `sitemap` (declared but broken, or not declared), `trust` (page served over HTTP), `location` (a local business whose page text does not say where it is: critical, high or medium, see above).
+- Extra checks (no score, `source: "extra"`): `bot_content` (bots get a different page), `performance` (median answer time, HTML size, no compression), `language` (text script does not match `lang`), `headings` (empty H1, several H1, skipped levels), `links` (vague or empty links), `title_desc` (too long, or description too short), `crawl` (nofollow), `cookie` (a cookie banner is the first text), `sitemap` (declared but broken, or not declared), `trust` (page served over HTTP), `location` (a local business whose page text does not say where it is: critical, high or medium, see above), `buyer` (a page that sells without the facts AI shoppers compare: high, medium or low, see above).
 - Sort: critical, high, medium, low. Inside one priority the `location` fix goes first, then the biggest gain.
 
 ## Agent readiness API: `GET /api/agent?url=<address>`
@@ -295,6 +305,7 @@ Runs in the browser. It builds a Markdown file `ai-fix-guide-<host>.md` with:
    - Put content in the HTML (Next.js, Nuxt or generic advice, based on the detected framework).
    - JSON-LD Organization + WebSite, filled with name, URL, description and language. Adds `sameAs` and `contactPoint` only when the scan asks for them.
    - Say where your business is (comes first when found): a visible address block, a one-sentence template in the page language (Hebrew or English), title and heading advice, LocalBusiness JSON-LD filled from the site's own structured data, and a Google Business Profile note.
+   - Show the facts AI shoppers compare: the missing facts as a list, and a Product or Service JSON-LD template with Offer, return policy, warranty and rating. Every value is a TODO.
    - `/llms.txt` template with the site's own internal links (from the AI view).
    - Head tags: canonical, viewport, Open Graph, description, RSS, modified time, author, `lang`.
    - robots.txt and sitemap with AI bots, plus the "search yes, training no" option and any sitemap findings.
