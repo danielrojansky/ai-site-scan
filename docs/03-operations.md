@@ -105,7 +105,7 @@ Notes for local tests:
 - The engine refuses private addresses, so local test pages on 127.0.0.1 need the IP check patched in a test script only. Never ship that patch.
 - For the screenshot and WebMCP functions outside Vercel, set `CHROME_PATH` to a local Chrome (they are plain handlers: a small Node server can call them).
 - A browser test with Playwright can mock `/api/scan` and `/api/shot` and run the whole UI flow (scan, export, history, reopen, new scan).
-- Offline tests for the checks: `python -m unittest discover -s tests` (109 tests, under a second, no network).
+- Offline tests for the checks: `python -m unittest discover -s tests` (144 tests, under a second, no network).
 - Agent usability tests: `node tests/test_agentux.js` (11 unit tests; with `CHROME_PATH` set and `python3 -m http.server 8765` running in the repo, 3 more in real Chrome on `tests/fixtures/`). The UI test server (`devserver.py`) does not serve the fixtures, so do not run both on port 8765 at once.
 - Account, payment and email tests: `node tests/test_accounts.js` (22 tests with a fake Supabase, Polar, Resend and PostHog).
 - Admin and lead tests: `node tests/test_admin.js` (10 tests). Scan log: `python3 tests/test_scanlog.py`. Admin page in real Chrome: `CHROME_PATH=/usr/bin/google-chrome python3 tests/ui_admin.py` (own server, mocked API).

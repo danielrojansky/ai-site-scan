@@ -1,6 +1,6 @@
 # AI Site Scan: overview
 
-Last updated: 3 Dec 2026, 08:44 (Asia/Jerusalem). App version 4.5.0
+Last updated: 3 Dec 2026, 14:33 (Asia/Jerusalem). App version 4.5.0
 Owner: Daniel Rojansky
 
 ## What it is
