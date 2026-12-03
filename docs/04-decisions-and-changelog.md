@@ -352,7 +352,16 @@ All times Asia/Jerusalem.
 | The engine's "Keyword stuffing detected" line is reworded: "The word 'payment' is 4.2% of the page text. This is normal if it is your main topic. If it is not, use more varied words." The engine flags any word over about 4%, which is a false alarm for a site's own topic. The score is not changed |
 | Not a bug: on 2 Dec a report read through a scraping tool showed "Wrap the main page content in a  element". The API sends the `<main>` tag correctly. The scraping tool removed it |
 | Housekeeping: the old pull request 9 (PostHog wizard) is closed. The 37 branches of merged pull requests are still on GitHub: Claude's session cannot delete branches. Daniel can delete them on the GitHub Branches page, or turn on "Automatically delete head branches" in the repository settings |
-| Tests: 116 offline tests (2 new for the image count) |
+| Tests: 115 offline tests (2 new for the image count) |
+
+
+### 3 Dec 2026, documentation and sync (no app version)
+
+| Change |
+|---|
+| Daniel's local folder (`~/Claude/Projects/ai-site-scan`) was at 4.3.0 (commit `88cb80c`, 2 Dec 08:15) with no changes of its own. It is now a copy of `main`. The folder is not a git clone, so it does not update by itself |
+| Docs: the offline test count is 115, the roadmap date and version are current, and `06-google-ads.md` has the funnel numbers of 3 Dec |
+| Open and not merged: pull request 43, "4.5.0: check the facts AI shoppers compare" (branch `release/v4.5.0`) |
 
 ### 2 Dec 2026, version 4.4.1
 

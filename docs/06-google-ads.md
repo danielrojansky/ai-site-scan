@@ -56,6 +56,25 @@ First data (PostHog, 29 to 30 Nov): 9 ad visitors, all from "ai bot checker", al
 - Mobile bid adjustment: -90% (the connector does not allow -100%).
 - Maximum CPC limit raised from ₪8 to ₪12 (campaign setting, all groups). Reason: it covers most of the llms.txt bid range. The "AI visibility checker" keywords start at ₪27 to ₪46 for the top of the page, which is too much for a ₪295 test and a $19 product.
 
+## Status on 3 Dec 2026 (from PostHog, not from the ad account)
+
+Visitors from Google Ads since 29 Nov, without visits from Israel and without internal visits:
+
+| Step | People |
+|---|---|
+| Landed | 26 |
+| Started a scan | 12 |
+| Finished a scan | 10 |
+| Saw the locked fixes | 3 |
+| Started checkout | 0 |
+| Bought | 0 |
+
+- About 4 of 10 ad visitors finish a scan. This step works.
+- No ad visitor started a checkout. The sample is small (26), so this does not prove the price is wrong.
+- Spend, clicks and search terms were not read on 3 Dec: the Adspirer plan has no calls left until 29 Dec. Read them in Google Ads.
+- Still open from 30 Nov: the negative keyword "text" (it can stop "llms text" searches), and phones at -90%, not -100%.
+- The campaign ends on 7 Dec 2026.
+
 ## Decision points
 
 - About ₪130 spent: stop search terms that cost money and bring no scans; move effort to the best ad group.
