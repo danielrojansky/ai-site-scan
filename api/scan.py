@@ -58,7 +58,7 @@ from geo_optimizer.models.results import CdnAiCrawlerResult  # noqa: E402
 from geo_optimizer.utils.http_async import fetch_url_async  # noqa: E402
 from geo_optimizer.utils.validators import normalize_url_scheme, validate_public_url  # noqa: E402
 
-APP_VERSION = "4.4.3"  # keep in step with the footer in index.html
+APP_VERSION = "4.5.0"  # keep in step with the footer in index.html
 
 # ---------------------------------------------------------------------------
 # Basic rate limit and cache (per function instance, best effort)
@@ -288,6 +288,7 @@ def build_actions(audit: dict, ai: dict, site: dict | None) -> list[dict]:
         sitemap_action = C.check_sitemap(files.get("sitemap"), files.get("declared") or [])
         extra = [
             C.check_location(ai.get("location")),
+            C.check_buyer(ai),
             C.check_https(ai.get("final_url") or ""),
             C.check_bot_content(rows),
             C.check_performance((site or {}).get("ms") or [], ai.get("html_bytes", 0), ai.get("content_encoding")),

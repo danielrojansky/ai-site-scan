@@ -35,6 +35,7 @@
 | Paid traffic test (Nov 2026) | Google Search only, US, UK, Canada, Australia, a campaign total budget of ₪295 (about $100) for 9 days, Maximize clicks with an ₪8 limit, phrase and exact keywords | A daily budget (Google can spend 2 times it on one day); broad match; Display and Search partners | A fixed total cannot be passed. Only a campaign created with a total budget can have one, so the first campaign was rebuilt |
 | Admin panel (v4.4) | Own page `/admin` and `api/admin.js`, data in Supabase (`scan_log`, `leads`), access by one owner email checked on the server | PostHog dashboards only; Supabase Table Editor; a password page | PostHog does not keep the emails, and the Table Editor has no counts or CSV for leads. The owner email check reuses the existing login, with no new secret |
 | Leads for marketing (v4.4) | Save every report email, but mark "Marketing OK" only with an unticked opt-in box, with time and text | Treat every report email as a lead | The form promised "No other emails", and Israeli anti-spam law needs prior opt-in for advertising email |
+| Facts AI shoppers compare (v4.5) | A check on pages that sell: price, reviews, return or cancellation terms, warranty, and the price after an intro offer. A fact in the text or in the structured data counts. Shown in the free report under Trust, outside the score | Structured data only; paid report only; add it to the score | Agents read both text and data, so asking for data only would raise false alarms. The findings are free like every other finding. The score stays the engine's |
 
 ## Changelog
 
@@ -343,6 +344,17 @@ All times Asia/Jerusalem.
 | Migration `20261202d_admin_backfill_hidden.sql` |
 
 
+### 3 Dec 2026, version 4.5.0
+
+| Change |
+|---|
+| New check for pages that sell: "Show the facts AI shoppers compare". It looks for five facts: price (with currency), reviews, return or cancellation terms, warranty, and what an intro price becomes later. A page that sells nothing is never flagged. Not in the score |
+| Why: a LinkedIn post Daniel shared about [a16z's agent shopping study](https://a16z.com/welcome-to-the-b2a-economy-how-agents-buy/) (11,307 runs). Read at the source: agents pick mainly on price and reviews, and with equal prices they chose the better return policy in 86% of tests |
+| New file `api/_buyer.py`, new field `ai_view.buyer`, new action `buyer`, new missed items `buy_price`, `buy_intro`, `buy_returns`, `buy_reviews`, `buy_warranty`, one new win |
+| The fix guide has a new step with a Product or Service JSON-LD template. The "How we test" page explains the check and its source |
+| Checked on about 20 live pages. Fixed on the way: Stripe looked like a shop (a product called "Checkout"), and the Allbirds home page did not (its cart is an icon button) |
+| Tests: 144 offline tests (new file `tests/test_buyer.py`) |
+
 ### 3 Dec 2026, version 4.4.3
 
 | Change |
@@ -361,7 +373,7 @@ All times Asia/Jerusalem.
 |---|
 | Daniel's local folder (`~/Claude/Projects/ai-site-scan`) was at 4.3.0 (commit `88cb80c`, 2 Dec 08:15) with no changes of its own. It is now a copy of `main`. The folder is not a git clone, so it does not update by itself |
 | Docs: the offline test count is 115, the roadmap date and version are current, and `06-google-ads.md` has the funnel numbers of 3 Dec |
-| Open and not merged: pull request 43, "4.5.0: check the facts AI shoppers compare" (branch `release/v4.5.0`) |
+| Open at the time of this check, released later the same day: pull request 43, "4.5.0: check the facts AI shoppers compare" |
 
 ### 2 Dec 2026, version 4.4.1
 
