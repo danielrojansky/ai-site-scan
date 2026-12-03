@@ -2039,8 +2039,8 @@ function buildFixGuide(d){
     const ld = {"@context": "https://schema.org", "@type": svc ? "Service" : "Product", "name": svc ? "TODO: service or plan name" : "TODO: product name", "offers": offer,
       ...(one ? {"aggregateRating": {"@type": "AggregateRating", "ratingValue": "TODO: average rating", "reviewCount": "TODO: number of reviews"}} : {})};
     step("Show the facts AI shoppers compare", WHY.buyer, [
-      "**1. Put these facts in the visible page text:**", "", ...fixes.map(x => `- ${x}`), "",
-      `**2. Repeat them in structured data** ${b.kind === "shop" ? "on each product page" : "on this page"}. If the page already has a ${ld["@type"]} block, add the missing fields to it. Do not add a second block:`, "",
+      "**1. Fix what was missing:**", "", ...fixes.map(x => `- ${x}`), "",
+      `**2. Use this structured data** ${b.kind === "shop" ? "on each product page" : "on this page"}. If the page already has a ${ld["@type"]} block, add the missing fields to it. Do not add a second block:`, "",
       F + "html", '<script type="application/ld+json">', JSON.stringify(ld, null, 2), "<\/script>", F, "",
       "Use only true values that a visitor can see on the page. Remove every field that does not apply" + (svc ? "." : ": for example the return policy if you do not take returns" + (one ? ", the warranty if there is none, and the rating if you have no reviews." : ".")),
       ...(svc ? [] : ["", "The allowed values for the return policy are at https://schema.org/MerchantReturnPolicy."]),
