@@ -137,10 +137,10 @@ with sync_playwright() as p:
     assert STATE.get("syncs", 0) == syncs + 1, STATE
     assert "Rescans" in page.locator("#acctPlan").inner_text()
     page.screenshot(path=SHOTS + "/account.png", full_page=True)
-    page.click("#acctReports [data-open]"); page.wait_for_selector("#guideDlg[open]")
-    assert "saved" in page.locator("#guideText").inner_text()
+    page.click("#acctReports [data-open]"); page.wait_for_selector("#viewReport:not(.hide)")
+    assert "saved" in page.locator("#repDoc").inner_text()
     ok("workspace: report listed and opens, paid orders re-read once")
-    page.keyboard.press("Escape")
+    page.click("#repBack"); page.wait_for_selector("#viewAcct:not(.hide)")
 
     before = STATE["unlocks"]
     def later_scan(route, request):  # a scan in the same minute counts as the same result; make this one new

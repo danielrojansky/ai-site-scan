@@ -6,7 +6,7 @@
     },
     {
       "question": "Is the scan free?",
-      "answer": "Yes. The scan, the score, the AI view, the bot test and the top 3 fixes are free and need no login. The full report costs $19 once for one site, or $29 a month for Pro with 10 reports."
+      "answer": "Yes. The scan, the score, the AI view, the bot test and the top 3 fixes are free and need no login. The full report, with every fix and ready-to-paste code, is free with a login. Paid plans are paused."
     },
     {
       "question": "How long does a scan take?",
@@ -21,16 +21,8 @@
       "answer": "AI Site Scan checks 9 areas for a total of 100 points. Its extra checks, such as the bot test and agent readiness, do not change the score."
     },
     {
-      "question": "How do I get the full report after I pay?",
-      "answer": "Right away. You log in with your email or Google, pay on Polar's secure checkout and come back to AI Site Scan. Every fix opens on screen, and the report is emailed to you and saved in your account."
-    },
-    {
-      "question": "Is it a subscription?",
-      "answer": "The Full report ($19) is a one-time payment for one site with 1 rescan within 30 days. Pro ($29 a month) is a subscription with 10 reports a month that renews until you cancel."
-    },
-    {
-      "question": "Can I get a refund?",
-      "answer": "Yes. Email support@getaisitescan.com within 7 days of buying a Full report for a full refund. For Pro, see https://getaisitescan.com/refund."
+      "question": "How do I get the full report?",
+      "answer": "Log in with your email or Google. There is no password and no payment. Every fix opens on screen as a formatted report, you can download it as a Markdown file, and it is emailed to you and saved in your account."
     }
   ]
 }

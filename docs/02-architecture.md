@@ -25,6 +25,7 @@ Browser (index.html, one file, no build step)
   |       |-- sync: read this user's paid Polar orders (if the webhook is late)
   |       |-- redeem: tester pass (?pass=CODE) -> redeem_pass() gives this user free scans, once
   |       |-- unlock: claim_report() uses a credit or a rescan for the scan on screen
+  |       |-- unlock, free mode (the default): saves the report for this user, no credit
   |       '-- save: stores the fix guide, emails it with the guide attached (Resend)
   |-- /api/email               -> Node: free report email + llms.txt, one reminder 2 days later
   '-- localStorage: scan history (last 30), fixes ticked off
@@ -312,7 +313,26 @@ Runs in the browser. It builds a Markdown file `ai-fix-guide-<host>.md` with:
    - Content structure (including heading findings), smaller improvements, optional agent readiness basics (Content Signals, a Link header and Markdown for agents, only when the Agent readiness result is loaded and the check failed; and a Search for Agents block when no search endpoint was found, with the Cloudflare steps for a site on Cloudflare or the add-the-site steps and `agent:` meta tags for one that is not), optional AI discovery files, and other findings with their "why".
 5. Full findings list and "after you deploy" steps.
 
+## Free full report (v4.6, the default)
+
+Paid plans are off unless `PAYMENTS=on`. Three helpers in `api/_db.js` decide: `paymentsWanted()` (the setting), `paymentsOn()` (setting, database and product) and `freeOn()` (database, and payments off). `/api/config` sends `free_report` and `paywall`; the page has `freeOn()`, `payOn()` and `gateOn()`.
+
+1. Logged out: the first 3 fixes are open. The others show "Log in to open, free". The bottom bar and the buttons say the same. No price is in the page text.
+2. The button opens the same dialog as before with only the login (`openFree`). After the login `freeUnlock` calls `unlock`, then `save`. It also sends the Google Ads "lead" conversion.
+3. `unlock` in free mode (`freeClaim` in `account.js`): finds or inserts the `reports` row for this user, site and scan result. `FREE_REPORTS_PER_DAY` limits new rows.
+4. `save` emails the report once per site per day in free mode. A result opened from History, or after a reload, is saved with no email.
+5. Logged in: every scan opens by itself (`autoFree`), with no dialog and no toast.
+6. `me` has `free: true`. My sites shows every site with a saved report as "Full report".
+7. PostHog: `paywall_seen` (with `free: true`), `report_unlocked` (`plan: free`, `auto`), `full_report_opened`, `guide_downloaded` (`from`), `guide_copied`. The lead email links to `/?url=...&full=1`, which opens the login dialog after the scan.
+
+### The report page (`#viewReport`)
+
+"Open the full report" shows the fix guide as a page, for the scan on screen (`openFull`) or a saved report (`openReport`). `mdHtml` is a small Markdown reader for our own guide (headings, lists, tables, code blocks, bold, code, links). All text is escaped first, so code from the guide stays text. The page has a contents list from the `##` headings, a number badge on each step, a Copy button on each code block, "Download Markdown", "Copy for a coding agent" and Print (print styles hide the header and the buttons). The old plain-text dialog (`#guideDlg`) is gone.
+
 ## Tester link (`?pass=CODE`)
+
+Tester links work only with `PAYMENTS=on`. While the full report is free, the tester bar is hidden and no pass is redeemed.
+
 
 A tester link gives the full report with no checkout. The rest of the page works the same.
 

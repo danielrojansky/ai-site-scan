@@ -25,14 +25,14 @@ PAGES = {
     "sample": ("/sample", False, None),
     "about": ("/about", False, None),
     "contact": ("/contact", False, None),
-    "terms": ("/terms", True, "The rules for using AI Site Scan, your account and the reports you buy."),
+    "terms": ("/terms", True, "The rules for using AI Site Scan, your account and your reports."),
     "privacy": ("/privacy", True, "What data we collect and why, who processes it, how long we keep it, and your rights."),
-    "refund": ("/refund", True, "How reports are delivered, how to cancel Pro, and how refunds work."),
+    "refund": ("/refund", True, "For purchases made before 4 December 2026: delivery, cancelling Pro and refunds."),
 }
-TOPLINKS = [("/sample", "Sample report"), ("/compare", "Compare"), ("/pricing", "Pricing")]
-FLINKS = [("/sample", "Sample report"), ("/compare", "Compare tools"), ("/how-we-test", "How we test"), ("/pricing", "Pricing"),
+TOPLINKS = [("/sample", "Sample report"), ("/compare", "Compare"), ("/how-we-test", "How we test")]
+FLINKS = [("/sample", "Sample report"), ("/compare", "Compare tools"), ("/how-we-test", "How we test"),
           ("/about", "About"), ("/contact", "Contact"), ("/terms", "Terms"), ("/privacy", "Privacy"),
-          ("/refund", "Refunds and delivery"), ("/llms-txt", "llms.txt checker"), ("/ai-robots-txt", "AI robots.txt checker")]
+          ("/llms-txt", "llms.txt checker"), ("/ai-robots-txt", "AI robots.txt checker")]
 EXAMPLES = ["react.dev", "anthropic.com", "excalidraw.com"]
 GLOBE = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
          '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>')
@@ -59,8 +59,8 @@ def header(here):
       <div class="amenu hide" id="acctMenu" role="menu" aria-label="Account">
         <div class="amhead"><b id="amName"></b><span id="amEmail"></span><div class="ambadges" id="amBadges"></div></div>
         <a role="menuitem" href="/?view=reports">My sites</a>
-        <a role="menuitem" href="/?view=receipts">Receipts and subscription</a>
-        <a role="menuitem" href="/pricing" class="ampro" id="amPro">Upgrade to Pro, $29 a month</a>
+        <a role="menuitem" href="/?view=receipts" class="hide" id="amPortal">Receipts and subscription</a>
+        <a role="menuitem" href="/pricing" class="ampro hide" id="amPro">Upgrade to Pro</a>
         <a role="menuitem" href="/admin" class="hide" id="amAdmin">Admin panel</a>
         <a role="menuitem" href="/?logout=1" class="amout">Log out</a>
       </div>
@@ -95,7 +95,7 @@ def footer(here, version, notes):
     extra = "".join(f'<p class="fnote">{n}</p>' for n in notes)
     return (f'<footer><nav class="flinks" aria-label="Site links">{links}</nav>'
             '<p class="fbiz">© 2026 Daniel Rojansky (Daniel Consulting), Israel · <a href="mailto:support@getaisitescan.com">support@getaisitescan.com</a>'
-            ' · Payments by Polar, our merchant of record</p>A higher score means AI finds your site easier to read. It does not promise citations.'
+            '</p>A higher score means AI finds your site easier to read. It does not promise citations.'
             f'<span class="ver">v{version}</span>{extra}</footer>')
 
 

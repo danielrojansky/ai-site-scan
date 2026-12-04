@@ -34,6 +34,8 @@ Version 3 settings. Each feature stays off until its settings exist. Add them in
 | `POLAR_WEBHOOK_SECRET` | polar-webhook | Secret of the webhook endpoint (events order.paid, order.refunded) |
 | `POLAR_SERVER` | all Polar calls | `sandbox` for tests, empty for production |
 | `POLAR_API_VERSION` | all Polar calls | Optional, default `2026-10` |
+| `PAYMENTS` | config, account, email, self-check | Not set (the default): the full report is free with a login, no checkout. `on`: paid plans are back (also needs the two product IDs). See "Free full report and paid plans" |
+| `FREE_REPORTS_PER_DAY` | account | Optional, default 40. New free full reports per user per day, per function instance |
 | `PRICE_SINGLE`, `PRICE_PRO`, `PRO_REPORTS_PER_MONTH` | config, webhook | Optional, default 19, 29 and 10. Must match Polar |
 | `LOGIN_GOOGLE` | config | `1` after Google login is set up in Supabase |
 | `RESEND_API_KEY`, `EMAIL_FROM` | email, webhook, cron | Resend key and a sender on a verified domain |
@@ -55,6 +57,17 @@ Version 3 settings. Each feature stays off until its settings exist. Add them in
 - "Scan again" in My sites uses the site's included rescan in one click (the page remembers the request for 2 minutes).
 - Analytics across the checkout: the page sends its PostHog ID and first-visit `utm_*` tags with the checkout; Polar keeps them in the order metadata, and the webhook uses them for the PostHog purchase event and the sale email.
 - Support: Polar expects a reply within 48 hours when it loops us into a customer thread.
+
+## Free full report and paid plans (v4.6)
+
+The default is free: `/api/config` answers `free_report: true` and `paywall: false`. A visitor sees the first 3 fixes, logs in, and every fix opens. `unlock` saves a row in `reports` with no credit (`kind` full, `unlock_id` null). No database change was needed.
+
+To sell again:
+1. Set `PAYMENTS=on` in Vercel (Production) and redeploy. The checkout, the prices in the dialog, the tester links and the paywall self-check come back.
+2. Put the prices back in the public pages. They were removed in 4.6.0. The paid wording is in git at version 4.5.0 (commit `f82debf`), for example `git show f82debf:pricing.html`. Edit `index.html` (the "Free, with the full report" section, the questions and the JSON-LD), `pricing.html`, `refund.html`, `terms.html`, `compare.html`, `sample.html`, `about.html`, `llms.txt`, `llms-full.txt`, `index.md`, `ai/*.json`, `sitemap.xml` and the links in `tools/pages.py`, then run `python3 tools/pages.py`.
+3. Reports saved while it was free stay in the accounts.
+
+While it is free: earlier buyers keep their reports and see "Receipts and subscription". The daily self-check alerts when `free_report` is off (missing `SUPABASE_SECRET_KEY`).
 
 ## Tester links
 

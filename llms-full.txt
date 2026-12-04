@@ -17,24 +17,19 @@ AI tools such as ChatGPT, Claude, Perplexity and Google's AI Overviews answer qu
 - **Understand.** Titles, headings, structured data (JSON-LD), brand signals and, for local businesses, whether the page says where you are.
 - **Trust and find more.** Contact details, dates, the sitemap, llms.txt and 23 agent-readiness standards, rated as a level from 0 to 5.
 
-### Pricing
+### Free, with the full report
 
-#### Free check
+#### Scan
 
-A score from 0 to 100, the AI view, the bot test, every issue with what the AI saw, and the top 3 fixes in full. No login.
+$0, no login. A score from 0 to 100, the AI view, the bot test, every issue with what the AI saw, and the top 3 fixes in full.
 
 #### Full report
 
-Every fix with steps and ready-to-paste code, filled in for your site, plus 1 rescan within 30 days. Emailed to you and saved in your account.
+$0, with a login. Every fix with steps and ready-to-paste code, filled in for your site. Read it on the site as a formatted page, or download the Markdown file for your coding agent.
 
-#### Pro
-
-10 full reports a month for any sites, with rescans. For freelancers and agencies. Cancel anytime.
-
-- **Log in with your email or Google** when you buy. No password.
-- **Instant delivery.** After you pay, every fix opens here. We email you the report and save it in your account.
-- **Secure checkout by Polar**, our merchant of record. We never see your card details.
-- **7-day refund** on the Full report. Pro renews monthly until you cancel. [Pricing details](https://getaisitescan.com/pricing) · [Refunds and delivery](https://getaisitescan.com/refund)
+- **Log in with your email or Google.** No password, no card.
+- **Saved for you.** We email you the report and keep it in My sites, so you can open it again.
+- **Made for coding agents.** Give the Markdown file to Claude Code, Cursor or your developer.
 - **Self-serve.** The report tells you or your developer what to change. We do not log in to your site.
 
 ### Questions
@@ -43,27 +38,25 @@ Every fix with steps and ready-to-paste code, filled in for your site, plus 1 re
 
 **Where does the score come from?** We check 9 areas, such as robots.txt, structured data, content and brand signals, for a total of 100 points. Our extra checks, such as the bot test and agent readiness, do not change the score.
 
-**Do you store my results?** Free scans: your history stays in your own browser, and logging out removes it. Our server keeps a full result for 10 minutes, so a repeat check is fast. Reports you buy are saved in your account, so you can open them again. To compare sites, we keep the site address, the date and the score. We also log each check (site, score, time, country) to run the service. See the privacy policy.
+**Do you store my results?** Scans without a login: your history stays in your own browser, and logging out removes it. Our server keeps a full result for 10 minutes, so a repeat check is fast. Full reports are saved in your account, so you can open them again. To compare sites, we keep the site address, the date and the score. We also log each check (site, score, time, country) to run the service. See the privacy policy.
 
-**What is in the full fix guide?** Every fix for your site, ranked, with the steps and ready-to-paste code filled in for your pages: JSON-LD, llms.txt, robots.txt and head tags. It is one Markdown file you can hand to a developer or an AI coding tool.
+**What is in the full report?** Every fix for your site, ranked, with the steps and ready-to-paste code filled in for your pages: JSON-LD, llms.txt, robots.txt and head tags. You read it on the site as a formatted page, and you can download it as one Markdown file to hand to a developer or an AI coding tool.
 
-**How do I get the report after I pay?** Right away. You log in with your email or Google, pay on Polar's secure checkout and come back here. Every fix opens on screen, and we email you the report and save it in your account.
+**How do I get the full report?** Log in with your email or Google. There is no password and no payment. Every fix opens on screen, and we email you the report and save it in your account.
 
-**Is it a subscription?** The Full report ($19) is a one-time payment. Pro ($29 a month, 10 reports) is a subscription that renews monthly until you cancel it in your account.
+**Is it really free?** Yes. The scan needs no login. The full report, with every fix and ready-to-paste code, is free with a login. Paid plans are paused for now.
 
-**Can I get a refund?** Yes. Email us within 7 days of buying a Full report for a full refund, no reason needed. For Pro, see the refund policy.
-
-Made by [Daniel Rojansky](https://getaisitescan.com/about) in Israel. Updated Nov 28, 2026. Also see the [llms.txt checker](https://getaisitescan.com/llms-txt) and the [AI robots.txt checker](https://getaisitescan.com/ai-robots-txt).
+Made by [Daniel Rojansky](https://getaisitescan.com/about) in Israel. Updated Dec 4, 2026. Also see the [llms.txt checker](https://getaisitescan.com/llms-txt) and the [AI robots.txt checker](https://getaisitescan.com/ai-robots-txt).
 
 ## Pricing
 
 URL: https://getaisitescan.com/pricing
 
-The check is free. You pay only for the full report: every fix, with steps and ready-to-paste code. Prices are in US dollars.
+AI Site Scan is free. The scan needs no login. The full report, with every fix and ready-to-paste code, is free with a login.
 
-### Free check
+### Scan
 
-$0no login, no card
+$0, no login, no card
 
 - AI readiness score from 0 to 100
 - Your page as AI tools read it, next to a browser screenshot
@@ -73,56 +66,33 @@ $0no login, no card
 
 ### Full report
 
-$19one-time payment, 1 site
+$0, with a login, no card
 
 - Every fix for your site, ranked by impact, with step-by-step instructions
 - Ready-to-paste code filled in for your pages: JSON-LD, llms.txt, robots.txt and head tags
-- 1 rescan within 30 days, to check your fixes and get an updated report
-- Emailed to you as a Markdown file and saved in your account
-
-### Pro
-
-$29per month, cancel anytime
-
-- 10 full reports every month, for any sites
-- Rescans of those sites during the month are included
-- Every report emailed and saved in your account
-- For freelancers and agencies who check client sites
-
-### What counts as one report
-
-One report is one site, by host name, such as example.com. www.example.com is the same site. blog.example.com is a different site. Unused Pro reports do not carry over to the next month.
+- A formatted report page on the site, with a Copy button on every code block
+- One Markdown file to download for Claude Code, Cursor or your developer
+- Emailed to you and saved in your account
 
 ### How you get it
 
-1. Check your site for free.
-1. Log in with your email (we send you a 6-digit code) or with Google. There is no password.
-1. Choose a plan and pay on Polar's secure checkout.
-1. You come back to AI Site Scan, and every fix opens right away. We email you the report and save it in your account. Log in later to open it again.
+1. Scan your site.
+1. Log in with your email (we send you a 6-digit code) or with Google. There is no password and no card.
+1. Every fix opens right away. We email you the report and save it in your account. Log in later to open it again.
 
-Delivery is instant and digital. Nothing is shipped. See [Refunds and delivery](https://getaisitescan.com/refund).
+### Paid plans are paused
 
-### Pro renews every month
-
-Pro is a subscription. Polar charges $29 every month on the same day until you cancel. Cancel anytime in your account under "Receipts and subscription". After you cancel, Pro stays active until the end of the month you paid for, and nothing more is charged.
-
-### Payment and tax
-
-Checkout runs on Polar (polar.sh), our merchant of record. Polar is the seller on your receipt. It takes the payment and adds sales tax or VAT where the law requires it. You see the final price before you pay. We never see or store your card details.
-
-### Refunds
-
-Full report: email support@getaisitescan.com within 7 days of your purchase for a full refund, no reason needed. Pro: see the [refund policy](https://getaisitescan.com/refund).
+Until 4 December 2026 we sold the full report ($19 for 1 site) and Pro ($29 a month). Both are off sale. If you bought one, your reports stay in your account, and the [refund and delivery rules](https://getaisitescan.com/refund) still apply to your purchase.
 
 ### Questions
 
 **Why do I need to log in?** So we can email you the report and keep it in your account. You log in with a one-time code or with Google. There is no password to remember.
 
-**Can I use the report for a client's site?** Yes. Check the client's site, unlock its report, and use the guide and its code on that site.
+**Can I use the report for a client's site?** Yes. Scan the client's site, open its report, and use the guide and its code on that site.
 
-**Do you make the changes for me?** No. The report is a self-serve digital product. You, your developer or your AI coding tool make the changes. We never log in to your site.
+**Do you make the changes for me?** No. The report is self-serve. You, your developer or your AI coding tool make the changes. We never log in to your site.
 
-**Which payment methods can I use?** Cards, and the other methods that Polar's checkout shows for your country.
+**Will it stay free?** For now, yes. If paid plans come back, reports already in your account stay there.
 
 ## AI Site Scan vs other AI visibility checkers
 
@@ -143,14 +113,14 @@ Updated 2026-11-28. Facts come from each tool's own public page on that date. "N
 | Rescan to confirm your fixes | 1 rescan included, rescans included on Pro | Not stated | You can run it again (3 checks a day) | Not stated | Not stated | Ongoing monitoring |
 | Report emailed and saved in an account | Yes, Markdown file and My reports | Not stated | Not stated | Not stated | Not stated | Not stated |
 | Tracks how AI answers mention your brand over time | No | One snapshot of brand sentiment and share of voice | Runs 15 ChatGPT prompts once | Not stated | Not stated | Yes, its main product |
-| Paid price | $19 once for 1 site, or $29 a month for 10 reports | HubSpot AEO $50 a month | Semrush One, price not listed | Upsells Hostinger products | No price shown | From €29 a month (Lite, 16 prompts) |
+| Paid price | None. The full report is free with a login | HubSpot AEO $50 a month | Semrush One, price not listed | Upsells Hostinger products | No price shown | From €29 a month (Lite, 16 prompts) |
 
 Why sites pick AI Site Scan:
 
 - It tests, not guesses: requests as 14 AI bots show what your server and firewall really answer.
 - You see what AI sees: the page without JavaScript next to a browser screenshot.
 - Code, not homework: ready-to-paste JSON-LD, llms.txt, robots.txt and head tags, filled in for your site.
-- Pay once: $19 for one site with 1 rescan, or $29 a month for 10 reports.
+- Free: the scan needs no login, and the full report with every fix is free with a login.
 
 When another tool is a better fit: Otterly.AI for ongoing tracking of brand mentions in AI answers; HubSpot AI Search Grader for a free one-time view of brand sentiment in AI answers.
 
@@ -222,13 +192,13 @@ AI Site Scan is made and run by Daniel Rojansky, an independent product and tech
 - The checks are rules in code. The fix guide is built from your results by the same rules. No AI model writes it.
 - A higher score means AI tools find the page easier to read. It does not promise citations or rankings.
 
-### How we make money
+### What it costs
 
-The check is free. We sell the full report in two ways: $19 once for 1 site, or Pro at $29 a month for 10 reports a month. There are no ads on the site, and we do not sell data. See [Pricing](https://getaisitescan.com/pricing).
+The check is free, and so is the full report: you log in with your email or Google to open it. Paid plans are paused for now. There are no ads on the site, and we do not sell data.
 
 ### What the scan keeps
 
-For free scans, your history stays in your own browser, and logging out removes it. Our server keeps a result for 10 minutes so a repeat check is fast, and short-term logs. Reports you buy are saved in your account. See the [privacy policy](https://getaisitescan.com/privacy) for details.
+For free scans, your history stays in your own browser, and logging out removes it. Our server keeps a result for 10 minutes so a repeat check is fast, and short-term logs. Full reports are saved in your account. See the [privacy policy](https://getaisitescan.com/privacy) for details.
 
 ### Contact
 
@@ -237,6 +207,8 @@ Email support@getaisitescan.com.
 ## Refunds, cancellation and delivery
 
 URL: https://getaisitescan.com/refund
+
+**Paid plans are paused.** Since 4 December 2026 the full report is free with a login, and nothing is on sale. This page applies to purchases made before that date.
 
 - **Instant digital delivery.** The report opens on screen, arrives by email and stays in your account. Nothing is shipped.
 - **Full report ($19):** one-time payment. Full refund within 7 days, no reason needed.
@@ -286,13 +258,13 @@ AI Site Scan (getaisitescan.com) is run by Daniel Rojansky, a sole trader regist
 
 ### 2. The service
 
-The check is free. It tests public web pages and shows how AI tools can reach, read and understand them. The full report is a paid digital product. It lists every fix for a site, with steps and ready-to-paste code.
+The check is free. It tests public web pages and shows how AI tools can reach, read and understand them. The full report lists every fix for a site, with steps and ready-to-paste code. Since 4 December 2026 it is free for visitors who log in.
 
 To test access for AI tools, the scanner requests the page you enter with the user agent names that those tools publish. It also reads public files such as robots.txt, sitemap.xml and llms.txt. It reads only public pages. It does not log in, and it does not get past paywalls or other access controls.
 
 ### 3. Your account
 
-To buy, you create an account with your email address (we send you a one-time code) or with Google. Keep access to that email safe. Your reports are saved in your account. You can ask us to delete the account and its reports at any time.
+To open or buy a full report, you create an account with your email address (we send you a one-time code) or with Google. Keep access to that email safe. Your reports are saved in your account. You can ask us to delete the account and its reports at any time.
 
 ### 4. Fair use
 
@@ -300,7 +272,9 @@ Check your own sites, or sites you have permission to test. Do not use the scann
 
 ### 5. Plans, prices and payment
 
-Prices are on the [pricing page](https://getaisitescan.com/pricing), in US dollars. The Full report is a one-time payment for 1 site, with 1 rescan within 30 days. Pro is a monthly subscription with 10 reports a month. Unused Pro reports do not carry over.
+Since 4 December 2026 the full report is free and no paid plan is on sale. Sections 5, 6, 7 and 9 apply to purchases made before that date, and to paid plans if we offer them again.
+
+Prices are in US dollars. The Full report was a one-time payment for 1 site, with 1 rescan within 30 days. Pro was a monthly subscription with 10 reports a month. Unused Pro reports do not carry over.
 
 Polar Software, Inc. ("Polar") is our merchant of record and authorized reseller. When you buy, you buy from Polar, and Polar's [Buyer Terms](https://polar.sh/legal/checkout-buyer-terms) also apply. Polar takes the payment, adds sales tax or VAT where it applies, and sends your receipt. Your right to use the reports comes from these terms. We never see or store your card details.
 
@@ -310,7 +284,7 @@ Pro renews automatically every month and Polar charges your payment method until
 
 ### 7. Delivery
 
-Delivery is digital and instant. After payment, the report opens on the site, is emailed to you and is saved in your account. Details are on the [Refunds and delivery](https://getaisitescan.com/refund) page.
+Delivery is digital and instant. After you log in (or, for a paid plan, after payment), the report opens on the site, is emailed to you and is saved in your account. Details are on the [Refunds and delivery](https://getaisitescan.com/refund) page.
 
 ### 8. Using the reports
 

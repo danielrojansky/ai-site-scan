@@ -1,11 +1,11 @@
 // Daily self-check: GET /api/cron-selfcheck (Vercel cron, 05:00 UTC = 07:00 in Israel in winter).
 // Scans our own site with a fresh scan, checks /api/config and the database, and deletes scan_log rows older than 24 months. Emails OWNER_EMAIL when
-// the score drops below SELFCHECK_MIN_SCORE (default 90), something does not answer, or a paid
-// feature is off (paywall, Pro, email): a missing setting must not stop sales without anyone noticing.
+// the score drops below SELFCHECK_MIN_SCORE (default 90), something does not answer, or a
+// feature is off (the free full report, email; with PAYMENTS=on also the paywall and Pro): a missing setting must not go unnoticed.
 // Settings: CRON_SECRET (Vercel sends it as "Authorization: Bearer ..."), OWNER_EMAIL, SITE_URL.
 
 const { env, send, limited, clientIp, hostOf, originOf, siteUrl, esc, fetchScan, sendEmail } = require("./_lib");
-const { db, dbReady } = require("./_db");
+const { db, dbReady, paymentsWanted } = require("./_db");
 
 module.exports = async (req, res) => {
   const secret = env("CRON_SECRET");
@@ -27,8 +27,10 @@ module.exports = async (req, res) => {
     if (!c.ok) problems.push(`/api/config answered HTTP ${c.status}.`);
     else {
       const cfg = await c.json().catch(() => ({}));
-      if (!cfg.paywall) problems.push("The paywall is off: check SUPABASE_SECRET_KEY and POLAR_PRODUCT_SINGLE in Vercel.");
-      else if (!cfg.pro) problems.push("Pro is off: check POLAR_PRODUCT_PRO in Vercel.");
+      if (paymentsWanted()) {
+        if (!cfg.paywall) problems.push("The paywall is off: check SUPABASE_SECRET_KEY and POLAR_PRODUCT_SINGLE in Vercel.");
+        else if (!cfg.pro) problems.push("Pro is off: check POLAR_PRODUCT_PRO in Vercel.");
+      } else if (!cfg.free_report) problems.push("The free full report is off: check SUPABASE_SECRET_KEY in Vercel.");
       if (!cfg.email) problems.push("Email is off: check RESEND_API_KEY and EMAIL_FROM in Vercel.");
     }
   } catch {

@@ -3,11 +3,11 @@
 // Sends one email now. With reminder=true it also schedules one reminder 2 days later (Resend scheduled send).
 // The content comes only from our own scan of the site, so this cannot be used to send any other text.
 // Settings: RESEND_API_KEY, EMAIL_FROM (for example "AI Site Scan <support@getaisitescan.com>"),
-//           SUPPORT_EMAIL (reply-to), SITE_URL. The "full fix guide" link shows when the paywall is on
-//           (the same rule as /api/config: accounts + the Full report product).
+//           SUPPORT_EMAIL (reply-to), SITE_URL. The email links to the free full report
+//           (login needed), or to the paid fix guide when PAYMENTS=on (the same rule as /api/config).
 
 const { env, send, readJson, limited, clientIp, hostOf, originOf, siteUrl, esc, emailReady, sendEmail, fetchScan, buildLlms, topActions } = require("./_lib");
-const { db, dbReady, productId } = require("./_db");
+const { db, dbReady, paymentsOn, freeOn } = require("./_db");
 
 // Save the email for the admin panel (leads table). Marketing consent is kept only when the box was ticked,
 // with its exact text and time, as proof of opt-in. Fails quietly: the email still goes out.
@@ -51,6 +51,7 @@ ${score != null ? `<p style="font-size:28px;font-weight:800;margin:6px 0 2px">${
 ${acts.length ? `<p style="margin:12px 0 4px;font-weight:600">Fix these first:</p>${list}` : ""}
 <p style="margin:14px 0">${button(links.report, "Open your full report")}</p>
 ${links.buy ? `<p style="margin:0 0 14px">Want every fix with ready-to-paste code? <a href="${esc(links.buy)}">Get the full fix guide</a>.</p>` : ""}
+${links.free ? `<p style="margin:0 0 14px">Want every fix with ready-to-paste code? <a href="${esc(links.free)}">Log in and open the full report</a>. It is free.</p>` : ""}
 ${llms ? `<p style="margin:16px 0 4px;font-weight:600">Your llms.txt</p>
 <p style="margin:0 0 6px;color:#5d6673">Save this as llms.txt in the root of your site (${esc(host)}/llms.txt). Replace each TODO with a short description.</p>
 <pre style="background:#0f1720;color:#d6e2f0;border-radius:10px;padding:12px;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(llms)}</pre>` : ""}`;
@@ -61,6 +62,7 @@ ${llms ? `<p style="margin:16px 0 4px;font-weight:600">Your llms.txt</p>
     acts.length ? "Fix these first:\n" + acts.map((a, i) => `${i + 1}. ${a.label} (${SEV[a.priority] || a.priority})`).join("\n") : "",
     `Full report: ${links.report}`,
     links.buy ? `Full fix guide: ${links.buy}` : "",
+    links.free ? `Every fix with code, free with a login: ${links.free}` : "",
     llms ? `Your llms.txt (save it as ${host}/llms.txt):\n\n${llms}` : "",
     `You get this email because you asked for your report. ${withReminder ? "We will send one reminder in 2 days. " : ""}${marketing ? "You also asked for tips and offers. Reply \"unsubscribe\" at any time to stop them. " : ""}Reply to ask a question or to have your email deleted.`,
   ].filter(Boolean).join("\n\n");
@@ -74,13 +76,15 @@ function reminderEmail(d, host, links) {
 ${acts.length ? `<ol style="padding-left:20px;margin:6px 0 14px">${acts.map((a) => `<li>${esc(a.label)}</li>`).join("")}</ol>` : ""}
 <p style="margin:0 0 14px">Did you fix them? Check again to see your new score.</p>
 <p style="margin:14px 0">${button(links.report, "Check " + host + " again")}</p>
-${links.buy ? `<p style="margin:0">Prefer the shortcut? The <a href="${esc(links.buy)}">full fix guide</a> has every fix with ready-to-paste code, filled in for your site. 7-day refund. If you already bought it, thank you, and ignore this part.</p>` : ""}`;
+${links.buy ? `<p style="margin:0">Prefer the shortcut? The <a href="${esc(links.buy)}">full fix guide</a> has every fix with ready-to-paste code, filled in for your site. 7-day refund. If you already bought it, thank you, and ignore this part.</p>` : ""}
+${links.free ? `<p style="margin:0">Prefer the shortcut? The <a href="${esc(links.free)}">full report</a> has every fix with ready-to-paste code, filled in for your site. It is free with a login.</p>` : ""}`;
   const footer = "This is the only reminder. You get it because you ticked the box when you asked for your report. Reply to have your email deleted.";
   const text = [
     `2 days ago you checked ${host}. It scored ${d.score} of 100, with ${open} fixes to do.`,
     acts.map((a, i) => `${i + 1}. ${a.label}`).join("\n"),
     `Check again: ${links.report}`,
     links.buy ? `Full fix guide: ${links.buy}` : "",
+    links.free ? `Every fix with code, free with a login: ${links.free}` : "",
     "This is the only reminder. Reply to have your email deleted.",
   ].filter(Boolean).join("\n\n");
   return { subject: `${host}: ${open} AI readiness fix${open === 1 ? "" : "es"} still open?`, html: layout(inner, footer), text };
@@ -107,11 +111,12 @@ module.exports = async (req, res) => {
   const scan = await fetchScan(host, { origin: originOf(req) });
   const d = scan.ok ? scan.data : null;
   const site = siteUrl();
-  const paywall = !!(dbReady() && productId("single"));
+  const paywall = paymentsOn();
   const links = {
     site,
     report: `${site}/?url=${encodeURIComponent(host)}&utm_source=email&utm_medium=email&utm_campaign=report`,
     buy: paywall ? `${site}/?url=${encodeURIComponent(host)}&buy=1&utm_source=email&utm_medium=email&utm_campaign=report` : "",
+    free: freeOn() ? `${site}/?url=${encodeURIComponent(host)}&full=1&utm_source=email&utm_medium=email&utm_campaign=report` : "",
   };
   const wantReminder = body.reminder === true && !!d;
   const marketing = body.marketing === true;
@@ -132,6 +137,7 @@ module.exports = async (req, res) => {
       ...links,
       report: links.report.replace("campaign=report", "campaign=reminder"),
       buy: links.buy ? links.buy.replace("campaign=report", "campaign=reminder") : "",
+      free: links.free ? links.free.replace("campaign=report", "campaign=reminder") : "",
     };
     const second = reminderEmail(d, host, remindLinks);
     const at = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();

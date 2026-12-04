@@ -7,18 +7,14 @@
     "Test of 14 AI crawlers and assistants",
     "23 agent-readiness checks",
     "llms.txt check and generator",
-    "Full fix guide with ready-to-paste code"
+    "Full report with ready-to-paste code, as a formatted page and a Markdown file"
   ],
   "pricing": {
-    "scan": "free",
-    "full_report_one_site_usd": 19,
-    "full_report_includes": "1 site, 1 rescan within 30 days, one-time payment",
-    "pro_monthly_usd": 29,
-    "pro_reports_per_month": 10,
+    "scan": "free, no login",
+    "full_report": "free, with a login (email code or Google)",
     "currency": "USD",
-    "refund": "7 days on the full report; see refund page for Pro",
-    "delivery": "instant, digital, emailed and saved in the account",
-    "merchant_of_record": "Polar Software, Inc. (polar.sh)",
+    "paid_plans": "paused since 2026-12-04",
+    "delivery": "instant, digital, shown on the site, emailed and saved in the account",
     "pricing_page": "https://getaisitescan.com/pricing"
   },
   "contact": {

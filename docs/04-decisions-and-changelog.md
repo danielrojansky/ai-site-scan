@@ -417,6 +417,23 @@ All times Asia/Jerusalem.
 | Search campaign "AI Site Scan - Search $100 test": campaign total budget ₪295 (about $100), 29 Nov to 7 Dec 2026, built through the Adspirer connector. Details in `06-google-ads.md` |
 | A daily read-only check (a scheduled task, 08:36 Israel time) reports spend, clicks, conversions and bad search terms |
 
+### 4 Dec 2026, version 4.6.0, the full report is free
+
+Decision (Daniel): after 5 days of the Google Ads test (₪140 spent, 13 scans, 3 visitors at the paywall, 0 checkouts), remove the paywall. The full report needs only a login. Paid plans are switched off, and the code stays.
+
+| Change |
+|---|
+| `PAYMENTS` setting. Not set: free full report with a login (`free_report` in `/api/config`). `on`: the Polar checkout as before |
+| `unlock` in free mode saves the report with no credit. `save` emails once per site per day. No database change |
+| The page: locked fixes say "Log in to open, free", the dialog has only the login, a logged-in visitor's scans open by themselves |
+| New report page: the fix guide formatted on the site (contents, numbered steps, code blocks with Copy, Print), "Download Markdown" and "Copy for a coding agent". Saved reports open on the same page |
+| Our prices left the page HTML: the plans in the dialog are built by the script only when payments are on |
+| Copy: home page (section, questions, JSON-LD offers), pricing (now "free", out of the menus), refund and terms (apply to earlier purchases), compare, sample, about, llms.txt, llms-full.txt, index.md, ai/*.json, sitemap, feed |
+| The daily self-check alerts on `free_report` off, and on the paywall only with `PAYMENTS=on` |
+| Tests: `tests/ui_free.py` (new), 8 new cases in `tests/test_accounts.js`. The paid and tester browser tests still pass with a paid config |
+
+Open points: the Google Ads conversions "Begin checkout" and "Purchase" no longer fire. "Submit lead form" now also counts a login that opens a report. The saved PostHog funnel still has the checkout and purchase steps.
+
 ## Test results at launch
 
 | Site | Score | Notes |

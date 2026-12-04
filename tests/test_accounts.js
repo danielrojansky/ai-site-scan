@@ -4,6 +4,7 @@ const crypto = require("node:crypto");
 const path = require("node:path");
 const ROOT = process.argv[2] || path.join(__dirname, "..");
 process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
+process.env.PAYMENTS = "on";  // the paid tests come first; the free full report (the default) is tested at the end
 process.env.POLAR_ACCESS_TOKEN = "polar_oat_test";
 process.env.POLAR_PRODUCT_SINGLE = "11111111-1111-4111-8111-000000000001";
 process.env.POLAR_PRODUCT_PRO = "11111111-1111-4111-8111-000000000002";
@@ -14,16 +15,20 @@ const seenEvents = new Set();
 let FAKE_CFG = { paywall: true, pro: true, email: true };
 
 const USER = { id: "22222222-2222-4222-8222-222222222222", email: "buyer@example.com" };
-let rpcCalls = [], updates = [], rpcResult = {};
+let rpcCalls = [], updates = [], rpcResult = {}, inserts = [], freeRows = [], emailedBefore = false;
 function q(table) {
   const st = { table, filters: [], data: null };
   const p = {
-    select() { return p; }, delete() { st.del = true; return p; }, lt() { return p; }, eq(k, v) { st.filters.push([k, v]); return p; }, order() { return p; }, not() { return p; }, limit() { return p; },
+    select() { return p; }, insert(v) { inserts.push({ table, v }); st.insert = v; return p; }, gt(k) { st.gt = k; return p; },
+    maybeSingle() { const f = Object.fromEntries(st.filters); return Promise.resolve({ data: freeRows.find((r) => r.host === f.host && r.scan_key === f.scan_key) || null, error: null }); },
+    delete() { st.del = true; return p; }, lt() { return p; }, eq(k, v) { st.filters.push([k, v]); return p; }, order() { return p; }, not() { return p; }, limit() { return p; },
     update(v) { updates.push({ table, v }); st.update = v; return p; },
     upsert(v) { st.upsert = v; return p; },
-    single() { return Promise.resolve(st.update ? { data: { id: st.filters.find((f) => f[0] === "id")[1], host: "a.com", score: 80, emailed_at: null }, error: null } : { data: null }); },
+    single() { if (st.insert) { const row = { id: "55555555-5555-4555-8555-00000000000" + (freeRows.length + 1), kind: st.insert.kind, host: st.insert.host, scan_key: st.insert.scan_key }; freeRows.push(row); return Promise.resolve({ data: row, error: null }); }
+      return Promise.resolve(st.update ? { data: { id: st.filters.find((f) => f[0] === "id")[1], host: "a.com", score: 80, emailed_at: null }, error: null } : { data: null }); },
     then(res) {
       if (table === "webhook_events") { const k = st.upsert.id; const first = !seenEvents.has(k); seenEvents.add(k); return res({ data: first ? [{ id: k }] : [], error: null }); }
+      if (table === "reports" && st.gt === "emailed_at") return res({ data: emailedBefore ? [{ id: "x" }] : [], error: null });
       res({ data: table === "grants" ? [{ plan: "single", reports_total: 1, reports_used: 0, valid_until: null, revoked_at: null }] : [], error: null }); },
   };
   return p;
@@ -201,6 +206,58 @@ const call = async (h, req) => { const r = mkRes(); await h(req, r); return r; }
     const r = mkRes(); cfg({ method: "GET" }, r); const d = JSON.parse(r.b);
     assert.equal(d.paywall, true); assert.equal(d.pro, true); assert.equal(d.prices.pro, 29); assert.match(d.supabase.key, /^sb_publishable_/);
     assert.ok(!r.b.includes("sb_secret") && !r.b.includes("polar_oat"));
+  });
+
+  // ---- paid plans switched off (the default): the full report is free with a login
+  delete process.env.PAYMENTS;
+  await t("config: free full report by default, no paywall, public keys only", async () => {
+    const r = mkRes(); cfg({ method: "GET" }, r); const d = JSON.parse(r.b);
+    assert.equal(d.free_report, true); assert.equal(d.paywall, false); assert.equal(d.pro, false);
+    assert.ok(!r.b.includes("sb_secret") && !r.b.includes("polar_oat"));
+  });
+  await t("free: me says free", async () => {
+    const r = await call(acct, mkReq({ url: "/api/account?do=me" })); assert.equal(r.json().free, true);
+  });
+  await t("free: unlock saves a report with no credit; the same scan gives the same report", async () => {
+    inserts = []; freeRows = [];
+    const body = { url: "https://www.a.com/x", scan_key: "a.com|2026-12-04 10:00 UTC" };
+    const a = await call(acct, mkReq({ method: "POST", url: "/api/account?do=unlock", body }));
+    assert.equal(a.statusCode, 200, a.b); assert.equal(a.json().plan, "free"); assert.equal(a.json().kind, "full"); assert.match(a.json().report_id, /^5{8}-/);
+    assert.equal(rpcCalls.length, 0, "no credit function in free mode");
+    assert.deepEqual(inserts[0].v, { user_id: USER.id, host: "a.com", url: "https://www.a.com/x", scan_key: body.scan_key, kind: "full" });
+    const b = await call(acct, mkReq({ method: "POST", url: "/api/account?do=unlock", body }));
+    assert.equal(b.json().report_id, a.json().report_id); assert.equal(inserts.length, 1);
+  });
+  await t("free: unlock needs a login and a scan", async () => {
+    let r = await call(acct, mkReq({ method: "POST", url: "/api/account?do=unlock", auth: "", body: { url: "a.com", scan_key: "k" } })); assert.equal(r.statusCode, 401);
+    r = await call(acct, mkReq({ method: "POST", url: "/api/account?do=unlock", body: { url: "", scan_key: "" } })); assert.equal(r.statusCode, 400);
+  });
+  await t("free: the report is emailed once per site per day", async () => {
+    const body = { report_id: "33333333-3333-4333-8333-333333333333", score: 80, guide_md: "# Guide\n" };
+    emailedBefore = false;
+    let r = await call(acct, mkReq({ method: "POST", url: "/api/account?do=save", body })); assert.equal(r.json().emailed, true);
+    assert.equal(fetches.filter((f) => f.url.includes("resend")).length, 1);
+    emailedBefore = true; fetches = [];
+    r = await call(acct, mkReq({ method: "POST", url: "/api/account?do=save", body })); assert.equal(r.statusCode, 200); assert.equal(r.json().emailed, false);
+    assert.equal(fetches.filter((f) => f.url.includes("resend")).length, 0);
+    emailedBefore = false;
+  });
+  await t("free: no checkout", async () => {
+    const r = await call(acct, mkReq({ method: "POST", url: "/api/account?do=checkout", body: { plan: "single", url: "a.com" } }));
+    assert.equal(r.statusCode, 503); assert.ok(!fetches.some((f) => f.path === "/v1/checkouts/"));
+  });
+  await t("free: the lead email links to the free full report, with no buy link", async () => {
+    const r = await call(mail, mkReq({ method: "POST", url: "/api/email", auth: "", body: { email: "lead2@example.com", url: "example.com" } }));
+    assert.equal(r.statusCode, 200, r.b);
+    const sent = fetches.find((f) => f.url.includes("resend.com"));
+    assert.ok(sent.body.html.includes("full=1") && !sent.body.html.includes("buy=1")); assert.match(sent.body.html, /It is free/);
+  });
+  await t("free: self-check is quiet without a paywall, and alerts when accounts are off", async () => {
+    FAKE_CFG = { free_report: true, paywall: false, pro: false, email: true };
+    let r = await call(cron, mkReq({ url: "/api/cron-selfcheck", auth: "" })); assert.equal(r.json().ok, true, r.b);
+    FAKE_CFG = { free_report: false, paywall: false, pro: false, email: true };
+    r = await call(cron, mkReq({ url: "/api/cron-selfcheck", auth: "" }));
+    assert.ok(r.json().problems.some((p) => p.includes("free full report is off")), r.b);
   });
   console.log(`\n${n} account tests passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

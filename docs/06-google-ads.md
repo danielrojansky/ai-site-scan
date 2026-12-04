@@ -75,6 +75,10 @@ Visitors from Google Ads since 29 Nov, without visits from Israel and without in
 - Still open from 30 Nov: the negative keyword "text" (it can stop "llms text" searches), and phones at -90%, not -100%.
 - The campaign ends on 7 Dec 2026.
 
+## 4 Dec 2026: the paywall was removed
+
+Version 4.6.0 makes the full report free with a login. "Begin checkout" and "Purchase" can no longer happen, so the decision points below (1 sale or 3 checkouts) no longer fit. The signal to watch is `report_unlocked` in PostHog (a login that opens a full report). The page sends it to Google Ads as "Submit lead form". Nothing was changed in the Google Ads account.
+
 ## Decision points
 
 - About ₪130 spent: stop search terms that cost money and bring no scans; move effort to the best ad group.

@@ -3,7 +3,8 @@
 //   GET  me        account, credits, unlocked sites, saved reports (no report text)
 //   GET  report    one saved report with its guide (?id=)
 //   POST checkout  {plan: "single" | "pro", url}      -> {url} of a Polar checkout for this user
-//   POST unlock    {url, scan_key}                     -> uses 1 credit (or a rescan) for this scan result
+//   POST unlock    {url, scan_key}                     -> opens the full report for this scan result:
+//                                                          free with a login (the default), or 1 credit or a rescan when PAYMENTS=on
 //   POST save      {report_id, score, summary, guide_md} -> stores the report and emails it (once)
 //   POST portal    -> {url} of the Polar customer portal (receipts, cancel the subscription)
 //   POST redeem    {code}                              -> tester pass: free credits for this user, once (no checkout)
@@ -13,7 +14,7 @@
 //           POLAR_PRODUCT_SINGLE, POLAR_PRODUCT_PRO, RESEND_API_KEY + EMAIL_FROM.
 
 const { env, send, readJson, limited, clientIp, hostOf, siteUrl, esc, polar, sendEmail, emailReady } = require("./_lib");
-const { db, dbReady, userFrom, grantFromOrder, productId, UUID } = require("./_db");
+const { db, dbReady, userFrom, grantFromOrder, productId, paymentsOn, freeOn, UUID } = require("./_db");
 
 const PRO_REPORTS = () => Number(env("PRO_REPORTS_PER_MONTH", "10")) || 10;
 
@@ -45,6 +46,7 @@ async function me(user) {
     email: user.email,
     credits: { single: left("single"), pro: left("pro"), pro_until: pro ? pro.valid_until : null },
     subscribed: !!pro,
+    free: freeOn(),
     tester,
     sites: Object.values(sites),
     reports: r.data || [],
@@ -53,7 +55,7 @@ async function me(user) {
 
 async function checkout(user, body) {
   const plan = body.plan === "pro" ? "pro" : "single";
-  const product = productId(plan === "pro" ? "pro" : "single");
+  const product = paymentsOn() ? productId(plan === "pro" ? "pro" : "single") : "";
   if (!product) return [503, { error: "This plan is not on sale yet." }];
   const host = hostOf(body.url) || "";
   // The visitor's PostHog ID and first-visit campaign tags ride along, so the webhook's purchase event
@@ -81,9 +83,26 @@ async function checkout(user, body) {
   return [200, { ok: true, url: r.data.url }];
 }
 
+// Free mode: the full report of a scan is saved for the logged-in user with no credit.
+// The same scan result returns the same report. FREE_REPORTS_PER_DAY (default 40) limits new reports per user.
+async function freeClaim(user, host, url, key) {
+  const find = () => db().from("reports").select("id,kind").eq("user_id", user.id).eq("host", host).eq("scan_key", key).maybeSingle();
+  let { data: row } = await find();
+  if (!row) {
+    if (limited("free:" + user.id, Number(env("FREE_REPORTS_PER_DAY", "40")) || 40, 24 * 60 * 60 * 1000)) return [429, { error: "You reached today's limit of full reports. Try again tomorrow." }];
+    const ins = await db().from("reports").insert({ user_id: user.id, host, url, scan_key: key, kind: "full" }).select("id,kind").single();
+    row = ins.data;
+    if (!row) ({ data: row } = await find());  // two tabs saved the same scan at once
+    if (!row) { console.error("free report failed:", ins.error && ins.error.message); return [502, { error: "Could not open the report. Try again in a minute." }]; }
+  }
+  console.log(`unlock host=${host} kind=${row.kind} plan=free`);
+  return [200, { ok: true, report_id: row.id, kind: row.kind, plan: "free", host }];
+}
+
 async function unlock(user, body) {
   const host = hostOf(body.url), key = String(body.scan_key || "").slice(0, 120);
   if (!host || !key) return [400, { error: "Scan a site first." }];
+  if (freeOn()) return freeClaim(user, host, String(body.url).slice(0, 2048), key);
   const { data, error } = await db().rpc("claim_report", { p_user: user.id, p_host: host, p_url: String(body.url).slice(0, 2048), p_scan_key: key });
   if (error) { console.error("claim_report failed:", error.message); return [502, { error: "Could not unlock. Try again in a minute." }]; }
   const row = Array.isArray(data) ? data[0] : data;
@@ -117,7 +136,14 @@ async function save(user, body) {
     .eq("id", id).eq("user_id", user.id).select("id,host,score,emailed_at").single();
   if (error || !rep) return [404, { error: "Report not found." }];
   let emailed = !!rep.emailed_at;
-  if (!emailed && emailReady() && body.email !== false) {
+  // Free mode: one report email per site per day. Later scans of the same site are saved, not emailed.
+  let recent = false;
+  if (!emailed && freeOn()) {
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { data: sent } = await db().from("reports").select("id").eq("user_id", user.id).eq("host", rep.host).gt("emailed_at", since).limit(1);
+    recent = !!(sent && sent.length);
+  }
+  if (!emailed && !recent && emailReady() && body.email !== false) {
     const r = await sendEmail(reportEmail(user, rep, guide));
     if (r.ok) { emailed = true; await db().from("reports").update({ emailed_at: new Date().toISOString() }).eq("id", id); }
     else console.error(`report email failed: ${r.error}`);

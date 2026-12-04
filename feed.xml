@@ -6,7 +6,14 @@
     <atom:link href="https://getaisitescan.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>New checks and changes in AI Site Scan, the free AI readiness scan for websites.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 28 Nov 2026 22:00:00 +0200</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 14:00:00 +0200</lastBuildDate>
+    <item>
+      <title>Version 4.6: the full report is free</title>
+      <link>https://getaisitescan.com/</link>
+      <guid isPermaLink="false">ai-site-scan-4.6.0</guid>
+      <pubDate>Fri, 04 Dec 2026 14:00:00 +0200</pubDate>
+      <description>The full report is now free: log in with your email or Google to open every fix with ready-to-paste code. The report opens on the site as a formatted page with a Copy button on each code block, and you can download it as one Markdown file for Claude Code, Cursor or another coding agent. Paid plans are paused.</description>
+    </item>
     <item>
       <title>Version 4.1: one look on every page</title>
       <link>https://getaisitescan.com/pricing</link>

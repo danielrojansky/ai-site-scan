@@ -1,12 +1,12 @@
 # AI Site Scan
 
-A small web app. Enter a URL and get a score and a to-do list in seconds. The report is built in layers, and only the first is open:
+A small web app. Enter a URL and get a score and a to-do list in seconds. The report is built in layers. The full report is free and needs a login (paid plans are switched off, see `docs/03-operations.md`):
 
 1. **The score card**: an AI readiness score (0 to 100), a one-line verdict, how many issues are critical, high, medium or low, and the main button for the fix guide. Under it, the AI agent's journey in five steps (get in, read, understand, trust, find more). Tap a step to see only its issues.
 2. **One list of issues**, severe first. Each issue shows once: what the AI saw, why it matters and how to fix it. Tick issues off as you fix them. This is the free teaser for the full report and the fix guide.
 3. **Details, closed until you open them**: how AI sees your page (the page without JavaScript next to a screenshot), the bot access test (14 crawlers and AI assistants tested at once), agent readiness (23 standards that AI agents look for, with a level from 0 to 5), AI platforms, key facts and the score breakdown.
 
-Current version: **4.5.0** (shown in the page footer). Live at https://getaisitescan.com.
+Current version: **4.6.0** (shown in the page footer). Live at https://getaisitescan.com.
 
 ## Documentation
 
@@ -22,8 +22,9 @@ Full docs are in [`docs/`](docs/): overview, architecture, operations, decisions
 - **Where is the business?** A shop, clinic, restaurant or delivery business must say where it is in the page text. If the address is missing, or only in hidden structured data, the report shows a red alert under the score, a critical fix at the top and a ready-to-paste fix (an address block and LocalBusiness JSON-LD filled from the site's own data). Software and media sites are never flagged.
 - **Agent readiness** (a closed Details panel): 23 checks for the standards AI agents look for. They are the same ones isitagentready.com (Cloudflare) tests: robots.txt, sitemap, Link headers, DNS-AID, Markdown for agents, Search for Agents, AI bot rules, Content Signals, Web Bot Auth, API catalog, OAuth and OIDC metadata, Auth.md, MCP server card, A2A agent card, Agent Skills, WebMCP, ARD, Poppy, and the payment protocols x402, MPP, UCP and ACP. Each row shows what we asked, why it matters and how to fix it. The result is a level from 0 (Not Ready) to 5 (Agent-Native). It does not change the score.
 - **How AI sees this page** (v3.2): three tabs for agents that read the page (accessibility tree), agents that look at the screen (screenshot with covering layers marked) and search crawlers, plus 14 agent usability checks with an A to F grade. Not part of the score.
-- **Full report (paid)**: the first 3 fixes are free. Buyers log in (email code or Google), pay on Polar ($19 once for 1 site with 1 rescan, or Pro at $29 a month for 10 reports), and the report is emailed and saved in "My sites".
-- **Tester link**: `/?pass=CODE` gives a tester full reports with no checkout (login still needed, so reports are emailed and saved). A bar on top counts the scans used. Links are rows in the Supabase table `passes`. See `docs/03-operations.md`.
+- **Full report (free with a login)**: the first 3 fixes are open to everyone. A visitor logs in (email code or Google) and every fix opens, with no payment. The report is saved in "My sites" and emailed (once per site per day). "Open the full report" shows it as a formatted page: contents, numbered steps, code blocks with a Copy button, Print, "Download Markdown" and "Copy for a coding agent". A logged-in visitor's scans open by themselves.
+- **Paid plans (switched off)**: the Polar checkout ($19 once for 1 site, Pro at $29 a month) is kept in the code. `PAYMENTS=on` in Vercel brings it back.
+- **Tester link** (only with `PAYMENTS=on`): `/?pass=CODE` gives a tester full reports with no checkout (login still needed, so reports are emailed and saved). A bar on top counts the scans used. Links are rows in the Supabase table `passes`. See `docs/03-operations.md`.
 - **Public pages** with the same look as the home page: sample report, compare tools, how we test, pricing, about, contact and the legal pages (shared shell from `tools/pages.py`).
 - Calm, playful interface: a small mascot, a count-up score ring, smooth open and close, confetti only for a great score with no critical issue. It respects "reduce motion".
 
@@ -65,6 +66,7 @@ node tests/test_agentux.js              # agent usability checks; with CHROME_PA
 # browser flow: add "127.0.0.1 local.aisitescan.test" to /etc/hosts, then
 python3 tests/devserver.py . 8765 &
 python3 tests/ui_flow.py                # needs Playwright with Chromium
+python3 tests/ui_free.py                # free full report: login gate, report page, Markdown download
 python3 tests/ui_pass.py                # tester link: no checkout, ticker, no scan after login
 python3 tests/ui_conversion.py          # consent mode, internal flag, events, landing examples
 ```

@@ -55,4 +55,10 @@ function productId(plan){
   return env(plan === "pro" ? "POLAR_PRODUCT_PRO" : "POLAR_PRODUCT_SINGLE");
 }
 
-module.exports = { productId, db, dbReady, userFrom, grantFromOrder, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, UUID };
+// Paid plans are switched off by default: the full report is free with a login.
+// PAYMENTS=on in Vercel brings the checkout back (it also needs the database and the Full report product).
+const paymentsWanted = () => env("PAYMENTS", "").toLowerCase() === "on";
+const paymentsOn = () => paymentsWanted() && dbReady() && !!productId("single");
+const freeOn = () => dbReady() && !paymentsOn();
+
+module.exports = { paymentsWanted, paymentsOn, freeOn, productId, db, dbReady, userFrom, grantFromOrder, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, UUID };
