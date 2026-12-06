@@ -38,7 +38,7 @@ AI Site Scan is a web app. You enter a website address. The app tells you how we
 
 - Live at getaisitescan.com. Version 5.0.0: no paywall, no pricing page, no payments. The full report is free with Google or an email address.
 - The Google Ads test (29 Nov to 6 Dec) ended with 20 free scans and 0 checkouts. The campaign is paused. Its ads still say "$19": rewrite them before any restart. See `06-google-ads.md`.
-- Vercel can go back to the free Hobby plan: the site no longer takes payments (Hobby is for non-commercial use only).
+- Vercel: back on the free Hobby plan since 6 Dec 2026 (the site no longer takes payments).
 - Admin panel (4.4.0): https://getaisitescan.com/admin, only for daniel.rojansky@gmail.com (also linked from the account menu when that account is logged in). Scans, sites, emails (leads) with marketing opt-in, accounts and buyers, CSV export. Logging started on 2 Dec 2026. See `02-architecture.md`, "Admin panel".
 - Tested end to end on the live site on 28 Nov 2026: email code login, Google login, a $0 Full report order with a 100% discount code (webhook, credit, unlock, report email with the guide attached, My sites, the included rescan). The live Pro subscription was not bought, because Polar asks for a card even at $0.
 - Own scan: home page 96, agent grade A on all 10 pages. 100 needs 3 sameAs links (see the roadmap).
