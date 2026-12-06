@@ -5,8 +5,8 @@ import sys
 from playwright.sync_api import sync_playwright
 
 BASE = "http://local.aisitescan.test:8765"
-CFG = {"site": BASE + "/", "paywall": False, "posthog": None, "email": False,
-       "ads": {"id": "AW-1", "scan": "S", "purchase": "P", "checkout": "C", "lead": "L"}}
+CFG = {"site": BASE + "/", "gate": False, "posthog": None, "email": False,
+       "ads": {"id": "AW-1", "scan": "S", "lead": "L"}}
 errors = []
 ok = lambda m: print("ok", m)
 
@@ -42,19 +42,19 @@ with sync_playwright() as p:
     assert page.evaluate("() => localStorage.getItem('aiSiteScan.internal.v1')") is None
     ok("internal flag: set and cleared from the address, no Ads conversion while set")
 
-    # Sales from sync go to Google Ads once per Polar order, with the order ID
-    page.evaluate("() => { window.dataLayer.length = 0; localStorage.removeItem('aiSiteScan.adsales.v1'); sendSales({sales: [{id: 'ord-9', value: 19}]}); sendSales({sales: [{id: 'ord-9', value: 19}]}); }")
-    conv = page.evaluate("() => window.dataLayer.filter(a => a[0] === 'event' && a[1] === 'conversion').map(a => [a[2].send_to, a[2].value, a[2].transaction_id])")
-    assert conv == [["AW-1/P", 19, "ord-9"]], conv
-    ok("sales: one Google Ads purchase per order, with the order ID")
+    # A request for the full report is a Google Ads lead
+    page.evaluate("() => { window.dataLayer.length = 0; adConv('lead'); }")
+    conv = page.evaluate("() => window.dataLayer.filter(a => a[0] === 'event' && a[1] === 'conversion').map(a => a[2].send_to)")
+    assert conv == ["AW-1/L"], conv
+    ok("lead: one Google Ads lead conversion")
 
-    # Funnel events: typing in the address box and reaching the pricing section, each once per page
+    # Funnel events: typing in the address box and reaching the "free" section, each once per page
     page.evaluate("() => { window.__ev = []; const t = track; window.track = (e, p) => { window.__ev.push(e); t(e, p); }; }")
     page.fill("#u", "exa"); page.fill("#u", "example.com")
-    page.locator("#pricing").scroll_into_view_if_needed(); page.wait_for_timeout(600)
+    page.locator("#free").scroll_into_view_if_needed(); page.wait_for_timeout(600)
     evs = page.evaluate("() => window.__ev")
-    assert evs.count("scan_typing") == 1 and evs.count("pricing_seen") == 1, evs
-    ok("events: scan_typing and pricing_seen, once each")
+    assert evs.count("scan_typing") == 1 and evs.count("free_seen") == 1, evs
+    ok("events: scan_typing and free_seen, once each")
 
     # Landing pages show an example that matches the ad, with the mascot kept
     for path, want in [("/llms-txt", "404 Not Found"), ("/ai-robots-txt", "GPTBot")]:

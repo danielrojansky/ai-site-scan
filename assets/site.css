@@ -124,18 +124,6 @@ details p{margin:8px 0 0;color:var(--muted)}
 .wins p,.kinds p{font-size:15.5px;line-height:1.55;margin:6px 0 0}
 .kinds .who{color:var(--accent);font-size:14px;margin:0 0 8px;font-weight:600}
 
-/* pricing */
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:0 0 8px}
-.plan{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px}
-.plan.hl{border:2px solid var(--accent);background:var(--accent-soft)}
-.prose .plan h2{font-size:20px;margin:0;letter-spacing:-.01em}
-.prose .plan .price{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:10px 0 16px;color:var(--ink)}
-.prose .plan .price span{display:block;font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:6px}
-.plan ul{padding-left:20px;margin:0}
-.prose .plan li{font-size:15.5px;line-height:1.5}
-.plansnote{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:var(--onink2);border-radius:16px;padding:16px 16px 16px 22px;margin:16px 0 0}
-.prose .plansnote p{color:var(--onink2);margin:0}.prose .plansnote b{color:#fff}
-
 /* compare */
 .pg-compare table.cmp{min-width:900px;font-size:14px}
 .pg-compare .cmp th,.pg-compare .cmp td{padding:10px 12px}

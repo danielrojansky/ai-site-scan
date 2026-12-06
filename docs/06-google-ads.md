@@ -1,6 +1,8 @@
 # Google Ads
 
-Paid search test for AI Site Scan. Set up 28 Nov 2026, live from 29 Nov 2026.
+Paid search test for AI Site Scan. Set up 28 Nov 2026, live from 29 Nov 2026, paused on 6 Dec 2026.
+
+**Status (6 Dec 2026):** the campaign "AI Site Scan - Search $100 test" is paused. Result: ₪213.81 spent (about $72), 666 impressions, 44 clicks, average CPC ₪4.86, 20 "Free scan done" conversions, no lead, checkout or purchase. PostHog: 45 ad visits, 19 typed an address, 15 scans, 3 saw the locked fixes, 0 checkouts. Best ad group: llms.txt (₪8.29 per scan). Since 5.0.0 the site is free, so before any restart: rewrite every ad and sitelink that says "$19" or "Pro", and use "Submit lead form" (a Google login or an email for the full report) as the main conversion. The purchase and checkout labels are no longer sent.
 
 ## Conversion tracking
 
@@ -9,12 +11,10 @@ The page loads the Google tag on every visit with Google Consent Mode v2 (`loadA
 | Variable | Conversion action | Fires |
 |---|---|---|
 | `GADS_ID` | AW-18601350810 | tag ID |
-| `GADS_PURCHASE_LABEL` | Purchase (count: every, value in USD, transaction ID = Polar checkout ID) | return from Polar with `?paid=` |
-| `GADS_CHECKOUT_LABEL` | Begin checkout (count: one) | checkout started |
-| `GADS_LEAD_LABEL` | Submit lead form (count: one) | "Email me this report" |
+| `GADS_LEAD_LABEL` | Submit lead form (count: one) | a request for the full report: Google login or email (5.0) |
 | `GADS_SCAN_LABEL` | Free scan done (Page view category, count: one) | every finished scan |
 
-A purchase is sent once per Polar order (transaction ID = order ID): on the return from checkout and whenever the buyer opens My sites within 30 days (the page reads the paid orders through `sync`). A buyer who never comes back is not counted; that needs the Google Ads API (offline conversion import), which needs an approved developer token.
+Until 5.0.0 the page also sent Purchase and Begin checkout conversions (Polar). They are gone; the conversion actions can be removed in Google Ads.
 
 Results in PostHog: the saved funnel "Google Ads test funnel (from 29 Nov 2026)" (https://us.posthog.com/project/772825/insights/z302VoIz).
 

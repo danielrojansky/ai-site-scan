@@ -37,6 +37,7 @@
 | Leads for marketing (v4.4) | Save every report email, but mark "Marketing OK" only with an unticked opt-in box, with time and text | Treat every report email as a lead | The form promised "No other emails", and Israeli anti-spam law needs prior opt-in for advertising email |
 | Facts AI shoppers compare (v4.5) | A check on pages that sell: price, reviews, return or cancellation terms, warranty, and the price after an intro offer. A fact in the text or in the structured data counts. Shown in the free report under Trust, outside the score | Structured data only; paid report only; add it to the score | Agents read both text and data, so asking for data only would raise false alarms. The findings are free like every other finding. The score stays the engine's |
 
+| Free full report (5.0) | Google login or an email with a signed 30-day link; fixes stay closed until one of them is done | Open everything with no gate; email code login only; unlock on screen right after an email is typed | Daniel wants the emails to follow who uses the site. A link in the email proves the address works. Google is one click and keeps the reports in My sites |
 ## Changelog
 
 All times Asia/Jerusalem, 24 Nov 2026.
@@ -343,6 +344,20 @@ All times Asia/Jerusalem.
 | Backfill: the 13 fresh scans from 1 Dec 05:03 to 2 Dec 16:50 (Israel time), before live logging, were copied into `scan_log` with `source = 'backfill'`, from the Vercel runtime logs (`scan host=... score=...`), with country from PostHog `scan_done` where it had one, and the user from `reports` for unlocked scans. The daily self-checks of our own site were left out. Cached repeat scans in that time left no record. New column `scan_log.source` ('live' or 'backfill'), shown in the Scans table |
 | Migration `20261202d_admin_backfill_hidden.sql` |
 
+
+### 6 Dec 2026, version 5.0.0, the full report is free
+
+| Change |
+|---|
+| The paywall is gone. The full report (every fix with code, the agent fix code and the fix guide) is free with a Google login or an email address. The first 3 fixes stay open to everyone |
+| One dialog, "Get the full report, free": Continue with Google (every fix opens at once, the guide is emailed and saved in My sites) or Send it to my email (an email with a signed link, valid 30 days, that opens every fix on the site) |
+| `/api/email` signs the report link (`signLink`, HMAC-SHA256, no email in the token) and checks it on `GET ?r=`. The form under the fixes uses the same email |
+| A logged-in visitor sees every fix of each new scan at once, saved in My sites without another email. Google logins are added to `leads`, so the admin panel lists everyone who asked for a report |
+| Removed: Polar checkout, customer portal, order sync, the Polar webhook (`api/polar-webhook.js`), the tester link, prices, the Pro plan, "Receipts and subscription", the Pro nudge, Google Ads purchase and checkout conversions. `account.js` keeps me, report, unlock and save |
+| Pages: `/pricing` and `/refund` deleted (redirects to `/` and `/terms`). Home, about, compare, contact, sample, terms and privacy say the report is free. JSON-LD offers, llms.txt, llms-full.txt, index.md, ai/*.json, sitemap and feed updated |
+| Self-check: warns when Google login or email is off (was: paywall and Pro) |
+| Tests: `test_accounts.js` rewritten (15 tests), `ui_flow.py` rewritten for the gate, the email link and the Google return (16 checks), `ui_conversion.py` updated, `ui_pass.py` removed. All suites pass |
+| Why: the Google Ads test (29 Nov to 6 Dec, ₪214) brought 20 free scans and no checkout. Daniel chose to collect emails instead of selling, and to move Vercel back to the free Hobby plan, whose terms do not allow commercial use |
 
 ### 3 Dec 2026, version 4.5.0
 

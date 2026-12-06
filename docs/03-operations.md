@@ -21,77 +21,35 @@ Environment variables (optional):
 - `RATE_MAX`: scans per IP per 10 minutes (default 10).
 - `AGENT_RATE_MAX`: agent readiness checks per IP per 10 minutes (default 20).
 
-Version 3 settings. Each feature stays off until its settings exist. Add them in Vercel > Project > Settings > Environment Variables, then redeploy. The secrets are set for Production only, so previews have no paywall.
+Settings. Each feature stays off until its settings exist. Add them in Vercel > Project > Settings > Environment Variables, then redeploy. The secrets are set for Production only, so previews show the whole report with no gate.
 
 | Variable | Used by | Value |
 |---|---|---|
 | `SITE_URL` | all | `https://getaisitescan.com` |
-| `SUPPORT_EMAIL` | config | `support@getaisitescan.com` |
-| `SUPABASE_SECRET_KEY` | account, webhook, config | Supabase secret key (project ai-site-scan). Turns accounts and the paywall on |
+| `SUPPORT_EMAIL` | config, email | `support@getaisitescan.com` |
+| `SUPABASE_SECRET_KEY` | account, admin, email, config, scan | Supabase secret key (project ai-site-scan). Turns accounts, leads and the scan log on |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | account, config | Optional: defaults point to the ai-site-scan project |
-| `POLAR_PRODUCT_SINGLE`, `POLAR_PRODUCT_PRO` | account, webhook, email, config | Product IDs of "Full report" ($19 once, `af3b2092-7a79-4eec-a833-3c7884af041c`) and "Pro" ($29 a month, `dfb0dc4a-8115-4be4-b36c-6779d4340f36`) |
-| `POLAR_ACCESS_TOKEN` | account | Organization token with scopes `checkouts:write`, `customer_sessions:write`, `orders:read` |
-| `POLAR_WEBHOOK_SECRET` | polar-webhook | Secret of the webhook endpoint (events order.paid, order.refunded) |
-| `POLAR_SERVER` | all Polar calls | `sandbox` for tests, empty for production |
-| `POLAR_API_VERSION` | all Polar calls | Optional, default `2026-10` |
-| `PRICE_SINGLE`, `PRICE_PRO`, `PRO_REPORTS_PER_MONTH` | config, webhook | Optional, default 19, 29 and 10. Must match Polar |
-| `LOGIN_GOOGLE` | config | `1` after Google login is set up in Supabase |
-| `RESEND_API_KEY`, `EMAIL_FROM` | email, webhook, cron | Resend key and a sender on a verified domain |
-| `OWNER_EMAIL` | webhook, cron | Where sale and self-check emails go |
+| `LOGIN_GOOGLE` | config | `1` after Google login is set up in Supabase. Turns on "Continue with Google" |
+| `RESEND_API_KEY`, `EMAIL_FROM` | email, account, cron | Resend key and a sender on a verified domain. Turns on "Send it to my email" |
+| `REPORT_LINK_SECRET` | email | Optional. Signs the report links in emails. Without it, a key is derived from the Supabase and Resend secrets (changing those then ends old links) |
+| `OWNER_EMAIL` | cron | Where self-check emails go |
 | `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST` | config | PostHog project key and host |
-| `GADS_ID`, `GADS_PURCHASE_LABEL`, `GADS_CHECKOUT_LABEL`, `GADS_LEAD_LABEL`, `GADS_SCAN_LABEL` | config | Google Ads tag and conversion labels (plain, Production and Preview). See `06-google-ads.md` |
+| `GADS_ID`, `GADS_LEAD_LABEL`, `GADS_SCAN_LABEL` | config | Google Ads tag and conversion labels. See `06-google-ads.md` |
 | `CRON_SECRET` | cron-selfcheck | Random string. Vercel sends it to the cron call. Not set yet: without it anyone can start the self-check (3 runs per hour per address) |
 | `SELFCHECK_MIN_SCORE` | cron-selfcheck | Optional, default 90 |
 
-## Accounts and payments (v3)
+Not used since 5.0.0 and safe to delete in Vercel: `POLAR_PRODUCT_SINGLE`, `POLAR_PRODUCT_PRO`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_SERVER`, `POLAR_API_VERSION`, `POLAR_ORG_ID`, `PRICE_SINGLE`, `PRICE_PRO`, `PRO_REPORTS_PER_MONTH`, `GADS_PURCHASE_LABEL`, `GADS_CHECKOUT_LABEL`.
 
-- Login: Supabase Auth, a 6-digit email code and Google. The page loads supabase-js only when needed, from our own copy `/vendor/supabase-js-2.119.2.js` with an integrity hash (cached for 1 year). Supabase sends its emails through Resend (custom SMTP). The templates "Confirm sign up" and "Magic link or OTP" both show `{{ .Token }}`.
-- Database (Supabase project `ai-site-scan`, us-east-1): `grants` (credits from Polar orders), `unlocks` (a site unlocked by one credit, with its rescans), `reports` (saved reports). Row security: users read only their own rows. The server writes through `grant_order`, `revoke_order` and `claim_report` (see `supabase/migrations/`).
-- Products in Polar: "Full report" $19 one-time (1 credit; the site gets 1 rescan within 30 days) and "Pro" $29 a month (10 credits per paid month, valid until the period end + 3 days; rescans of its sites are included). No benefits needed.
-- Flow: log in > `/api/account?do=checkout` creates a Polar checkout for this user (`external_customer_id` = user id, email filled in) > success URL `/?paid=<plan>&checkout_id={CHECKOUT_ID}` > the page calls `sync` (reads this user's paid orders, in case the webhook is late) and `me` until a credit shows > `unlock` uses it for the scan on screen > `save` stores the guide and emails it with the guide attached.
-- Webhook `order.paid` gives credits (a database error answers 500 so Polar retries). `order.refunded` (full) removes the order's credits and sites.
-- If a webhook is missed: the return from checkout reads the buyer's paid orders (`sync`), and so does opening My sites (once per visit).
-- Test with the 100% discount code `F53KRI8C` (shown as REVIEW100 in Polar). Never test with a real card. Polar asks for a card on the Pro subscription even at $0, so Pro cannot be tested this way.
-- "Scan again" in My sites uses the site's included rescan in one click (the page remembers the request for 2 minutes).
-- Analytics across the checkout: the page sends its PostHog ID and first-visit `utm_*` tags with the checkout; Polar keeps them in the order metadata, and the webhook uses them for the PostHog purchase event and the sale email.
-- Support: Polar expects a reply within 48 hours when it loops us into a customer thread.
+## Accounts and the free full report (5.0)
+
+- Login: Supabase Auth, Google (in the full report dialog and on My sites) and a 6-digit email code (on My sites, for people who used it before). The page loads supabase-js only when needed, from our own copy `/vendor/supabase-js-2.119.2.js` with an integrity hash (cached for 1 year). Supabase sends its emails through Resend (custom SMTP).
+- Database (Supabase project `ai-site-scan`, us-east-1): `reports` (one row per user and scan result; `unlock_id` stays empty since 5.0), `leads` (every address that asked for a full report, by email or Google, with the marketing opt-in), `scan_log`, `scan_scores`. `grants`, `unlocks`, `webhook_events` and `passes` keep the paid-era data and are no longer written. No migration was needed for 5.0.
+- How it works: `02-architecture.md`, "The full report (5.0)".
+- Polar: the account stays open for the old orders and any refund question. Archive the two products in Polar and delete its webhook endpoint (it now points to a route that no longer exists).
 
 ## Tester links
 
-A tester link lets a person get full reports with no checkout. How it works: `02-architecture.md`, "Tester link".
-
-Current links (2 Dec 2026):
-
-| Link | Scans for each tester | Testers | Ends | State |
-|---|---|---|---|---|
-| `https://getaisitescan.com/?pass=testing` | 50 | 20 | 1 Jan 2027, 10:55 Israel time | Active |
-| `https://getaisitescan.com/?pass=4gz3zIjCCt5u` | 1 | 20 | | Revoked on 2 Dec 2026, never used |
-
-All changes are one row in the Supabase table `passes` (SQL Editor). No deployment is needed.
-
-```sql
--- a new link: https://getaisitescan.com/?pass=MyCode2027
-insert into public.passes (code, label, reports_per_user, max_users, expires_at)
-values ('MyCode2027', 'Agency testers', 50, 20, now() + interval '30 days');
-
--- stop a link
-update public.passes set revoked_at = now() where code = 'testing';
-
--- more testers, or a later end (more scans only applies to testers who join after the change)
-update public.passes set max_users = 40, expires_at = now() + interval '60 days' where code = 'testing';
-
--- who used a link, and how many scans
-select u.email, g.reports_used, g.reports_total, g.created_at
-from public.grants g join auth.users u on u.id = g.user_id
-where g.polar_order_id like 'pass:testing:%' order by g.created_at;
-```
-
-Notes:
-- The word `testing` is easy to guess. `max_users` is the real limit, so keep it low.
-- A tester gets one email for each full report (up to 50).
-- A tester who already has paid credits uses the credits in the order of `claim_report` (the one that ends first). This does not matter for testers with a new account.
-- When a tester sees prices: look for a red bar on top of the page. It means the code in the link is not valid, expired or full. On 2 Dec 2026 this happened because the revoked first link was opened.
-- Check a link after a change: open it in a private window, scan a site, unlock, log in. The bar must show "1 of 50".
+Removed in 5.0.0: everyone gets the full report free. The `passes` table stays for the record.
 
 ## Run and test locally
 
@@ -107,24 +65,23 @@ Notes for local tests:
 - A browser test with Playwright can mock `/api/scan` and `/api/shot` and run the whole UI flow (scan, export, history, reopen, new scan).
 - Offline tests for the checks: `python -m unittest discover -s tests` (144 tests, under a second, no network).
 - Agent usability tests: `node tests/test_agentux.js` (11 unit tests; with `CHROME_PATH` set and `python3 -m http.server 8765` running in the repo, 3 more in real Chrome on `tests/fixtures/`). The UI test server (`devserver.py`) does not serve the fixtures, so do not run both on port 8765 at once.
-- Account, payment and email tests: `node tests/test_accounts.js` (22 tests with a fake Supabase, Polar, Resend and PostHog).
+- Account, report link and email tests: `node tests/test_accounts.js` (15 tests with a fake Supabase and Resend).
 - Admin and lead tests: `node tests/test_admin.js` (10 tests). Scan log: `python3 tests/test_scanlog.py`. Admin page in real Chrome: `CHROME_PATH=/usr/bin/google-chrome python3 tests/ui_admin.py` (own server, mocked API).
-- Browser test of the tester link: `python3 tests/ui_pass.py` (same server and hosts line as the paid flow test; 8 checks).
 - Browser test of consent mode, the internal flag, the new events and the landing examples: `python3 tests/ui_conversion.py` (same server as below).
-- Browser test of the paid flow: add `127.0.0.1 local.aisitescan.test` to `/etc/hosts`, run `python3 tests/devserver.py . 8765`, then `python3 tests/ui_flow.py` (Playwright with Chromium).
+- Browser test of the free full report (gate, email link, Google login, My sites, log out): add `127.0.0.1 local.aisitescan.test` to `/etc/hosts`, run `python3 tests/devserver.py . 8765`, then `python3 tests/ui_flow.py` (Playwright with Chromium).
 - A small dev server (a `ThreadingHTTPServer` that serves `index.html` and routes `/api/scan` to `api/scan.handler`) is the quickest way to test the real scan and the page together, without `vercel dev`. Set `RATE_MAX=1000` for it.
 - To compare engine speed or scores, call `scan.scan(url)` in a Python shell. `scan.scan` runs the parallel path.
 
 ## Monitoring
 
 - Vercel dashboard: Project `ai-site-scan` > Logs. Python errors are printed with a traceback to stderr. The Pro plan keeps 1 day of runtime logs.
-- Each scan logs one access line. Payments log `order.paid id=... product=... credits=...` (a $0 order ends with `test`).
-- Daily self-check at 05:00 UTC (`/api/cron-selfcheck`): a fresh scan of our own site, `/api/config` and the database. It emails `OWNER_EMAIL` when the score is under 90, something does not answer, or the paywall, Pro or email is off.
-- PostHog (US): page views, typing in the address box (`scan_typing`), scans, pricing seen (`pricing_seen`), paywall views, logins, checkouts and purchases. A $0 order sends no purchase event. Session recordings are on (inputs masked).
+- Each scan logs one access line. Report requests log `unlock host=...` and `email host=...`.
+- Daily self-check at 05:00 UTC (`/api/cron-selfcheck`): a fresh scan of our own site, `/api/config` and the database. It emails `OWNER_EMAIL` when the score is under 90, something does not answer, or Google login or email is off.
+- PostHog (US): page views, typing in the address box (`scan_typing`), scans, the "free" section seen (`free_seen`), the full report dialog (`gate_seen`), report requests by Google or email (`report_requested`), report links opened (`report_link_opened`) and logins. Session recordings are on (inputs masked).
 - Own visits: open `https://getaisitescan.com/?internal=1` once in each browser and phone you use (`?internal=0` undoes it). The project's test-account filter (on by default) removes these visits, bots and other host names from reports.
 - Google Ads: a scheduled task "AI Site Scan ads daily check" (08:36 Israel time, on Daniel's computer with Chrome open) reads spend, clicks, conversions and search terms and sends a short summary. It changes nothing.
-- Admin panel: https://getaisitescan.com/admin (log in on the home page first with daniel.rojansky@gmail.com). Scans per day, sites, emails with marketing opt-in, accounts and buyers, CSV export.
-- Polar: orders, customers, refunds. Supabase: Authentication > Users, Table Editor (`grants`, `unlocks`, `reports`, `webhook_events`, `passes`, `scan_log`, `leads`).
+- Admin panel: https://getaisitescan.com/admin (log in on the home page first with daniel.rojansky@gmail.com). Scans per day, sites, emails with marketing opt-in, accounts, CSV export. The leads list holds everyone who asked for a full report.
+- Supabase: Authentication > Users (Google and email-code logins), Table Editor (`reports`, `leads`, `scan_log`, `scan_scores`). Polar: only the old orders.
 
 ## Troubleshooting (problems already seen and fixed)
 
@@ -153,4 +110,4 @@ Notes for local tests:
 
 ## Costs
 
-- Vercel Pro plan (since 28 Nov 2026), so commercial use is allowed. A Vercel Firewall rule limits each IP to 60 requests a minute on `/api/*` (the Polar webhook is excluded). Supabase, Resend, PostHog and Google Cloud run on free tiers. Polar takes its fee per sale. The screenshot function is the heaviest part (Chrome, 2 GB, a few seconds per image). Edge caching limits repeat cost.
+- Vercel: Pro plan from 28 Nov 2026, needed while the site took payments. From 5.0.0 the site sells nothing, so the free Hobby plan fits its terms (non-commercial use). The project fits Hobby: 10 functions (limit 12), one daily cron, every function at most 60 seconds and 2 GB. Before the downgrade, check that the Firewall rate-limit rule on `/api/*` (60 requests a minute per IP) is still allowed on Hobby. Supabase, Resend, PostHog and Google Cloud run on free tiers. The screenshot function is the heaviest part (Chrome, 2 GB, a few seconds per image). Edge caching limits repeat cost.

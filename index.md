@@ -21,14 +21,13 @@ Most AI tools read your raw HTML and skip what scripts draw. AI Site Scan tests 
 
 Rules and sources: https://getaisitescan.com/how-we-test
 
-## Pricing
+## Free, the full report too
 
-- Free check: $0, no login. Score, AI view, bot test, every issue and the top 3 fixes in full.
-- Full report: $19 once for 1 site. Every fix with steps and ready-to-paste code for the site, plus 1 rescan within 30 days.
-- Pro: $29 a month for 10 full reports, with rescans.
+- Free check, no login: score, AI view, bot test, every issue and the top 3 fixes in full.
+- Full report, free: every fix with steps and ready-to-paste code for the site, and the fix guide to download. Continue with Google, or enter your email and get a link that opens it for 30 days.
 
-Details: https://getaisitescan.com/pricing. Sample report: https://getaisitescan.com/sample. Comparison with other tools: https://getaisitescan.com/compare.
+Sample report: https://getaisitescan.com/sample. Comparison with other tools: https://getaisitescan.com/compare.
 
 ## Contact
 
-AI Site Scan is made by Daniel Rojansky (Daniel Consulting), Israel. Email: support@getaisitescan.com. Payments by Polar, the merchant of record.
+AI Site Scan is made by Daniel Rojansky (Daniel Consulting), Israel. Email: support@getaisitescan.com.

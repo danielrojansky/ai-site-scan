@@ -11,15 +11,10 @@
   ],
   "pricing": {
     "scan": "free",
-    "full_report_one_site_usd": 19,
-    "full_report_includes": "1 site, 1 rescan within 30 days, one-time payment",
-    "pro_monthly_usd": 29,
-    "pro_reports_per_month": 10,
+    "full_report": "free",
+    "full_report_access": "Google login (opens at once, emailed, saved in the account) or an email address (a link that opens it for 30 days)",
     "currency": "USD",
-    "refund": "7 days on the full report; see refund page for Pro",
-    "delivery": "instant, digital, emailed and saved in the account",
-    "merchant_of_record": "Polar Software, Inc. (polar.sh)",
-    "pricing_page": "https://getaisitescan.com/pricing"
+    "delivery": "instant, digital"
   },
   "contact": {
     "email": "support@getaisitescan.com",

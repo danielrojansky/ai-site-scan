@@ -1,7 +1,7 @@
 // Daily self-check: GET /api/cron-selfcheck (Vercel cron, 05:00 UTC = 07:00 in Israel in winter).
 // Scans our own site with a fresh scan, checks /api/config and the database, and deletes scan_log rows older than 24 months. Emails OWNER_EMAIL when
-// the score drops below SELFCHECK_MIN_SCORE (default 90), something does not answer, or a paid
-// feature is off (paywall, Pro, email): a missing setting must not stop sales without anyone noticing.
+// the score drops below SELFCHECK_MIN_SCORE (default 90), something does not answer, or a way to get
+// the full report is off (Google login, email): a missing setting must not stop leads without anyone noticing.
 // Settings: CRON_SECRET (Vercel sends it as "Authorization: Bearer ..."), OWNER_EMAIL, SITE_URL.
 
 const { env, send, limited, clientIp, hostOf, originOf, siteUrl, esc, fetchScan, sendEmail } = require("./_lib");
@@ -27,9 +27,8 @@ module.exports = async (req, res) => {
     if (!c.ok) problems.push(`/api/config answered HTTP ${c.status}.`);
     else {
       const cfg = await c.json().catch(() => ({}));
-      if (!cfg.paywall) problems.push("The paywall is off: check SUPABASE_SECRET_KEY and POLAR_PRODUCT_SINGLE in Vercel.");
-      else if (!cfg.pro) problems.push("Pro is off: check POLAR_PRODUCT_PRO in Vercel.");
-      if (!cfg.email) problems.push("Email is off: check RESEND_API_KEY and EMAIL_FROM in Vercel.");
+      if (!cfg.supabase || !cfg.supabase.google) problems.push("Google login is off: check SUPABASE_SECRET_KEY and LOGIN_GOOGLE=1 in Vercel.");
+      if (!cfg.email) problems.push("Email is off: check RESEND_API_KEY and EMAIL_FROM in Vercel. Visitors cannot get the report by email.");
     }
   } catch {
     problems.push("/api/config did not answer.");
@@ -37,7 +36,7 @@ module.exports = async (req, res) => {
 
   if (dbReady()) {
     try {
-      const { error } = await db().from("grants").select("id", { count: "exact", head: true });
+      const { error } = await db().from("reports").select("id", { count: "exact", head: true });
       if (error) problems.push(`The database answered with an error: ${error.message}`);
     } catch (e) {
       problems.push(`The database did not answer: ${(e && e.message) || e}`);

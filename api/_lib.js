@@ -1,7 +1,7 @@
-// Shared helpers for the Node API functions (account, config, email, polar-webhook, cron-selfcheck).
+// Shared helpers for the Node API functions (account, config, email, cron-selfcheck, admin).
 // The underscore keeps Vercel from turning this file into an endpoint.
 // Every outside service is optional: a function answers 503 when its settings are missing,
-// so the site keeps working before Polar, Resend or PostHog are set up.
+// so the site keeps working before Supabase, Resend or PostHog are set up.
 
 const crypto = require("node:crypto");
 
@@ -15,7 +15,7 @@ function send(res, status, body, headers = {}) {
   res.end(JSON.stringify(body));
 }
 
-// Read the request body ourselves. The webhook needs the exact bytes to check the signature.
+// Read the request body ourselves (with a size limit).
 async function readRaw(req, limit = 100000) {
   if (req.rawBody != null) return Buffer.isBuffer(req.rawBody) ? req.rawBody : Buffer.from(String(req.rawBody));
   const chunks = [];
@@ -83,45 +83,32 @@ const siteUrl = () => env("SITE_URL", "https://getaisitescan.com").replace(/\/+$
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-/* ---------- Polar ---------- */
-const polarBase = () => (env("POLAR_SERVER") === "sandbox" ? "https://sandbox-api.polar.sh" : "https://api.polar.sh");
-
-// auth: true = the organization token (POLAR_ACCESS_TOKEN); a string = that bearer token
-// (for example a customer session token). Every call pins the API version, because
-// without the header Polar uses its "Current" version, which changes each quarter.
-async function polar(path, body, { auth = false, method = "POST", timeout = 8000 } = {}) {
-  const headers = { Accept: "application/json", "Polar-Version": env("POLAR_API_VERSION", "2026-10") };
-  if (body) headers["Content-Type"] = "application/json";
-  if (auth) headers.Authorization = "Bearer " + (typeof auth === "string" ? auth : env("POLAR_ACCESS_TOKEN"));
-  const r = await fetch(polarBase() + path, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(timeout) });
-  let data = null;
-  try {
-    data = await r.json();
-  } catch {}
-  return { ok: r.ok, status: r.status, data };
+/* ---------- signed report links ---------- */
+// The email path of the full report: the email carries /?url=<host>&r=<token>. The token says which site
+// it opens and until when, signed with a key only the server has, so the link works only from our email.
+// No email address in the token: report links end up in browser history and analytics.
+const LINK_DAYS = 30;
+function linkKey() {
+  const own = env("REPORT_LINK_SECRET");
+  return own || crypto.createHash("sha256").update("aiss-report-link|" + env("SUPABASE_SECRET_KEY") + "|" + env("RESEND_API_KEY")).digest("hex");
 }
-
-// Polar signs webhooks with Standard Webhooks headers. Its server uses the literal secret
-// string as the HMAC key; the spec way (strip "whsec_", base64-decode) is accepted too.
-function verifyWebhook(raw, headers, secret, toleranceS = 300) {
-  const id = headers["webhook-id"], ts = headers["webhook-timestamp"], sig = headers["webhook-signature"];
-  if (!secret || !id || !ts || !sig) return false;
-  const t = Number(ts);
-  if (!Number.isFinite(t) || Math.abs(Date.now() / 1000 - t) > toleranceS) return false;
-  const content = Buffer.concat([Buffer.from(`${id}.${ts}.`, "utf8"), raw]);
-  const keys = [Buffer.from(secret, "utf8")];
-  const bare = secret.startsWith("whsec_") ? secret.slice(6) : secret;
-  if (/^[A-Za-z0-9+/]+={0,2}$/.test(bare)) {
-    const k = Buffer.from(bare, "base64");
-    if (k.length >= 16) keys.push(k);
-  }
-  const expected = keys.map((k) => crypto.createHmac("sha256", k).update(content).digest());
-  return String(sig).split(" ").some((part) => {
-    const i = part.indexOf(",");
-    if (i < 0 || part.slice(0, i) !== "v1") return false;
-    const given = Buffer.from(part.slice(i + 1), "base64");
-    return expected.some((e) => e.length === given.length && crypto.timingSafeEqual(e, given));
-  });
+const b64u = (b) => Buffer.from(b).toString("base64url");
+function signLink(host, days = LINK_DAYS, now = Date.now()) {
+  const exp = Math.floor(now / 1000) + days * 86400;
+  const body = `${host}.${exp}`;
+  return b64u(body) + "." + crypto.createHmac("sha256", linkKey()).update(body).digest("base64url").slice(0, 32);
+}
+// {host, exp} for a good token, or null (bad signature, expired, malformed).
+function verifyLink(token, now = Date.now()) {
+  const t = String(token || "");
+  if (t.length > 400 || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{32}$/.test(t)) return null;
+  const [p, sig] = t.split(".");
+  const body = Buffer.from(p, "base64url").toString("utf8");
+  const want = crypto.createHmac("sha256", linkKey()).update(body).digest("base64url").slice(0, 32);
+  if (want.length !== sig.length || !crypto.timingSafeEqual(Buffer.from(want), Buffer.from(sig))) return null;
+  const i = body.lastIndexOf("."), host = body.slice(0, i), exp = Number(body.slice(i + 1));
+  if (!hostOf(host) || hostOf(host) !== host || !Number.isInteger(exp) || exp * 1000 < now) return null;
+  return { host, exp };
 }
 
 /* ---------- PostHog (server-side events) ---------- */
@@ -239,5 +226,5 @@ function topActions(d, n = 3) {
 
 module.exports = {
   env, send, readRaw, readJson, limited, clientIp, hostOf, originOf, siteUrl, esc,
-  polar, verifyWebhook, capture, emailReady, sendEmail, fetchScan, buildLlms, internalLinks, cleanName, topActions,
+  signLink, verifyLink, LINK_DAYS, capture, emailReady, sendEmail, fetchScan, buildLlms, internalLinks, cleanName, topActions,
 };

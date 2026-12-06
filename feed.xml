@@ -6,10 +6,17 @@
     <atom:link href="https://getaisitescan.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>New checks and changes in AI Site Scan, the free AI readiness scan for websites.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 28 Nov 2026 22:00:00 +0200</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 18:00:00 +0200</lastBuildDate>
+    <item>
+      <title>Version 5.0: the full report is free</title>
+      <link>https://getaisitescan.com/</link>
+      <guid isPermaLink="false">ai-site-scan-5.0.0</guid>
+      <pubDate>Sun, 06 Dec 2026 18:00:00 +0200</pubDate>
+      <description>No more plans or payments. After a scan, continue with Google to open every fix at once (emailed and saved in your account), or enter your email and get a link that opens every fix and the fix guide for 30 days.</description>
+    </item>
     <item>
       <title>Version 4.1: one look on every page</title>
-      <link>https://getaisitescan.com/pricing</link>
+      <link>https://getaisitescan.com/sample</link>
       <guid isPermaLink="false">ai-site-scan-4.1.0</guid>
       <pubDate>Sat, 28 Nov 2026 22:00:00 +0200</pubDate>
       <description>Every page now has the same header with your account, a scan box at the end and the same cards and tables as the home page. The example on the home page is now an online store product page.</description>
@@ -44,7 +51,7 @@
     </item>
     <item>
       <title>Version 3.0.0: accounts, saved reports and Pro</title>
-      <link>https://getaisitescan.com/pricing</link>
+      <link>https://getaisitescan.com/</link>
       <guid isPermaLink="false">ai-site-scan-3.0.0</guid>
       <pubDate>Sat, 28 Nov 2026 02:00:00 +0200</pubDate>
       <description>Log in with an email code or Google. Full reports are emailed and saved in your account. New plans: Full report $19 once (1 site, 1 rescan within 30 days) and Pro $29 a month (10 reports).</description>

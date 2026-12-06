@@ -1,9 +1,8 @@
 {
   "name": "AI Site Scan",
-  "description": "Free check of how well ChatGPT, Claude, Perplexity and Google AI can reach, read and understand a website. It gives a score from 0 to 100, a side-by-side AI view, a test of 14 AI bots, 23 agent-readiness checks and a ranked fix list. The full report costs $19 once for one site, or $29 a month for Pro with 10 reports a month. Reports are emailed and saved in the buyer's account.",
+  "description": "Free check of how well ChatGPT, Claude, Perplexity and Google AI can reach, read and understand a website. It gives a score from 0 to 100, a side-by-side AI view, a test of 14 AI bots, 23 agent-readiness checks and a ranked fix list. The full report, with every fix and ready-to-paste code, is free with a Google login or an email address.",
   "url": "https://getaisitescan.com/",
-  "lastModified": "2026-11-28",
-  "pricing": "https://getaisitescan.com/pricing",
+  "lastModified": "2026-12-06",
   "compare": "https://getaisitescan.com/compare",
   "how_we_test": "https://getaisitescan.com/how-we-test",
   "contact": "support@getaisitescan.com",

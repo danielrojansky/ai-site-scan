@@ -2,7 +2,7 @@
 
 > AI Site Scan checks whether ChatGPT, Claude, Perplexity and Google AI can reach, read and understand a website. You enter an address and get an AI readiness score from 0 to 100, a side-by-side view of what a visitor and an AI tool see, a test of 14 AI bots, 23 agent-readiness checks, an agent usability grade (can ChatGPT agent, Claude in Chrome and Gemini use the page) and a ranked list of fixes.
 
-The scan is free and needs no login. The full report, with steps and ready-to-paste code for every fix, costs $19 once for one site (with 1 rescan within 30 days), or $29 a month for Pro with 10 reports a month. Buyers log in with an email code or Google; reports are emailed and saved in their account. Payments run on Polar, the merchant of record.
+The scan is free and needs no login. The full report, with steps and ready-to-paste code for every fix, is free too: continue with Google (the report opens at once, is emailed and is saved in the account), or enter an email address (we send a link that opens it for 30 days).
 
 ## Main pages
 
@@ -13,14 +13,12 @@ The scan is free and needs no login. The full report, with steps and ready-to-pa
 - [Sample report](https://getaisitescan.com/sample): a real full report for react.dev, score 63 to 90, fixes with code and an agent grade
 - [Compare](https://getaisitescan.com/compare): AI Site Scan vs HubSpot AI Search Grader, Semrush AI Agent Readiness, Hostinger AI Visibility Checker, Cloudflare isitagentready.com and Otterly.AI, with sources
 - [How we test](https://getaisitescan.com/how-we-test): the three kinds of AI we test (search crawlers, agents that read the page, agents that look at the screen), every agent check, its limits and sources
-- [Pricing](https://getaisitescan.com/pricing): free check, $19 full report for 1 site, Pro at $29 a month for 10 reports
 - [Contact](https://getaisitescan.com/contact): support email and business details
 
 ## Policies
 
 - [Terms](https://getaisitescan.com/terms)
 - [Privacy](https://getaisitescan.com/privacy)
-- [Refunds, cancellation and delivery](https://getaisitescan.com/refund)
 
 ## Optional
 

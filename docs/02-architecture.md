@@ -17,24 +17,20 @@ Browser (index.html, one file, no build step)
   |       '-- headless Chrome with a WebMCP stand-in -> the tools the page registers
   |-- GET /api/shot?url=...  -> Node function (api/shot.js)
   |       '-- headless Chrome (@sparticuz/chromium + puppeteer-core) -> JPEG
-  |-- /api/config            -> Node: public settings (paywall, prices, Supabase public key, PostHog)
-  |-- Supabase Auth (supabase-js, self-hosted in /vendor): email code or Google -> access token
+  |-- /api/config            -> Node: public settings (gate, Google login, email, Supabase public key, PostHog)
+  |-- Supabase Auth (supabase-js, self-hosted in /vendor): Google (or an email code on My sites) -> access token
   |-- /api/account?do=...     -> Node (api/account.js), every call with the user's token
-  |       |-- me, report: read grants, unlocks, reports (Supabase, secret key)
-  |       |-- checkout: Polar checkout for this user -> polar.sh -> back to /?paid=<plan>
-  |       |-- sync: read this user's paid Polar orders (if the webhook is late)
-  |       |-- redeem: tester pass (?pass=CODE) -> redeem_pass() gives this user free scans, once
-  |       |-- unlock: claim_report() uses a credit or a rescan for the scan on screen
-  |       '-- save: stores the fix guide, emails it with the guide attached (Resend)
-  |-- /api/email               -> Node: free report email + llms.txt, one reminder 2 days later
+  |       |-- me, report: read the user's saved reports (Supabase, secret key)
+  |       |-- unlock: free since 5.0; one `reports` row per scan result (same scan = same row)
+  |       '-- save: stores the fix guide; with email: emails it with the guide attached (Resend) and saves a lead
+  |-- /api/email               -> Node: POST emails the report, llms.txt and a signed link (?r=, 30 days) to every fix,
+  |                                     one reminder 2 days later; GET ?r= checks a link -> {host, until}
   '-- localStorage: scan history (last 30), fixes ticked off
       Fix guide (.md): built in the browser from the scan JSON
 
-Polar  -> POST /api/polar-webhook (order.paid gives credits, order.refunded removes them;
-          sale email + PostHog purchase once per order)
 Vercel cron 05:00 UTC -> /api/cron-selfcheck (score, config flags, database; emails the owner on a problem)
 ```
-Hosting is on Vercel. Accounts, credits and saved reports are in Supabase (Postgres, us-east-1). Payments are on Polar, the merchant of record.
+Hosting is on Vercel. Accounts, saved reports and leads are in Supabase (Postgres, us-east-1). Since 5.0.0 (6 Dec 2026) there are no payments: the full report needs a Google login or an email address. Polar (the merchant of record until then) and its webhook are gone from the code. Old tables (`grants`, `unlocks`, `webhook_events`, `passes`) stay in the database for the record but are no longer written.
 
 ## Files
 
@@ -57,18 +53,17 @@ Hosting is on Vercel. Accounts, credits and saved reports are in Supabase (Postg
 | `sample.html` | Public sample report for react.dev |
 | `api/agentux.js` | Agent usability API (Node): opens the page in headless Chrome at 1280 x 800 like a browser agent, returns the accessibility tree, the layers that cover the screen, a screenshot and the checks |
 | `api/_agentux.js` | `snapshot()` and `motionProbe()` run inside the page; `evaluate()` is pure and turns a snapshot into checks and an A to F grade |
-| `api/account.js` | Accounts API: me, report, checkout, unlock, save, sync, portal, redeem (one function for all; started under the Hobby function limit, kept as one on Pro) |
-| `api/polar-webhook.js` | Polar webhook: checks the signature, gives or removes credits, sends the sale email and the PostHog purchase once per order |
+| `api/account.js` | Accounts API: me, report, unlock, save (one function for all, to stay well under the Hobby function limit) |
 | `api/config.js` | Public settings for the page. Each feature turns on when its settings exist |
 | `api/email.js` | Free report email and the 2-day reminder (Resend). Saves the email in `leads` (with the marketing opt-in, if ticked) |
 | `api/cron-selfcheck.js` | Daily self-check (Vercel cron). Also deletes `scan_log` rows older than 24 months |
 | `api/admin.js`, `admin.html` | Admin panel: API (owner only) and the page at `/admin` |
-| `api/_lib.js`, `api/_db.js` | Shared Node helpers: request reading, rate limit, Polar calls, webhook signature, Resend, PostHog; Supabase client, credits from an order, product IDs |
+| `api/_lib.js`, `api/_db.js` | Shared Node helpers: request reading, rate limit, signed report links (`signLink`, `verifyLink`), Resend, PostHog; Supabase clientt IDs |
 | `supabase/migrations/` | Tables `grants`, `unlocks`, `reports`, `webhook_events`, `scan_scores`, `passes`, `scan_log`, `leads`, row level security, and the functions `grant_order`, `revoke_order`, `claim_report`, `score_benchmark`, `redeem_pass`, `upsert_lead`, `admin_stats`. 5 files, the same 5 migrations as in the database |
 | `vendor/supabase-js-2.119.2.js` | Self-hosted login library, loaded with an integrity hash |
 | `tests/test_admin.js`, `tests/test_scanlog.py`, `tests/ui_admin.py` | Admin API and lead tests (fake Supabase), the scan log in `scan.py` (fake Supabase), and the admin page in real Chrome (mocked API) |
 | `tests/test_accounts.js`, `tests/ui_flow.py`, `tests/devserver.py` | Account, webhook, email and self-check tests with fakes; browser test of the paid flow and its local server |
-| `tests/ui_pass.py`, `tests/ui_flow_fakes.py` | Browser test of the tester link, and the fake Supabase client that the browser tests share |
+| `tests/ui_flow_fakes.py` | The fake Supabase client that the browser tests share |
 | `tests/test_checks.py` | Offline tests for `_checks.py` and `_location.py` (`python -m unittest discover -s tests`) |
 | `tests/test_buyer.py` | Offline tests for `_buyer.py` and how the report uses it |
 | `tests/test_agentready.py` | Offline tests for `_agentready.py` |
@@ -282,15 +277,15 @@ Three kinds of AI visit a site. Search crawlers are the Scan API. This API cover
 - Views: **Scan**, **History** and **My sites** (tabs in the sticky top bar; My sites shows as Log in when logged out). The brand name returns to the home screen. Clicking the active **Scan** tab scrolls to the address bar and selects the address.
 - **One scan button.** The address bar button starts every scan. If the address is the same site as the report on screen it says **Rescan** (with a refresh icon, and a fresh scan is requested); for any other address it says **Scan**. It changes while you type. A one-line hint under the bar explains the two cases. There is no separate New scan button and no second Rescan button. After all fixes are ticked, a banner offers **Rescan now** and the bar button pulses.
 - Scan flow: form, example chips, then a short scan screen (page mock with a laser line, mascot, one funny status line, progress bar), then the report.
-- **Layout (v4):** one centered column. Order of the report: a dark verdict band with the score ring and the benchmark; a tile per AI platform; a "points to gain" card; the "How AI sees this page" card (three tabs: read, look, crawl, plus the agent usability checks); the AI journey (five steps, each a filter); "What AI gets wrong, worst first" (one list of issues, each once: what the AI saw, why it matters, the steps; a tick box marks it done; locked fixes show a blurred code preview); then closed Details panels (AI bots, Agent readiness, Key facts, Score breakdown). A bar at the bottom shows the locked fixes and the points to gain.
-- Logged in, the header shows an account chip with a menu (email, plan, sites unlocked, My sites, receipts, upgrade, log out). The internal pages read the same login summary from `aiSiteScan.me.v1`. Log out removes the history, the ticked fixes and the purchase notes from this browser.
+- **Layout (v4):** one centered column. Order of the report: a dark verdict band with the score ring and the benchmark; a tile per AI platform; a "points to gain" card; the "How AI sees this page" card (three tabs: read, look, crawl, plus the agent usability checks); the AI journey (five steps, each a filter); "What AI gets wrong, worst first" (one list of issues, each once: what the AI saw, why it matters, the steps; a tick box marks it done; locked fixes show a blurred code preview); then closed Details panels (AI bots, Agent readiness, Key facts, Score breakdown). A bar at the bottom shows how many fixes are still closed and the points to gain, with "Get every fix, free".
+- Logged in, the header shows an account chip with a menu (email, number of full reports, My sites, log out). The internal pages read the same login summary from `aiSiteScan.me.v1`. Log out removes the history, the ticked fixes and the opened report links from this browser.
 - **Joining the lists:** an issue is an action (the how-to, points, priority). The report adds the agent-voice items of `missed` whose `fix` equals the action category as "What the AI saw", and raises the severity to the worst of the two. A missed item with no action becomes its own row and uses its `hint`. Reports saved before 2.3.0 have no `fix`, so the page maps them with the same table (`FIX_FOR`).
 - **Agent readiness panel (v2.4):** after the scan the page calls `/api/agent` in the background (with `fresh=1` after a Rescan). The header teaser reads "Level N of 5 · X of Y checks". Opened, it shows the level, a five-step bar, what the next level needs and the rows in five groups. A row opens to show what we asked, why it matters, how to fix it and a link to the standard. When the WebMCP row has `browser: true`, opening the panel calls `/api/webmcp` once and updates that row and the counts. The result is saved with the scan in the history, so an old report opens with no new request. If the check fails the panel says so and offers Try again.
 - Motion: score count-up, smooth open and close, confetti only for a score of 80 or more with no critical issue, mascot mood and eyes. All of it is switched off for visitors who ask for reduced motion.
 - **Location:** a critical `location` issue changes the verdict ("AI can't tell where the business is") and removes the confetti. It is also the first row, and it opens by itself.
 - Ticked fixes are stored in `localStorage` key `aiSiteScan.done.v1` per site and reset on a fresh scan.
 - `?url=` in the address runs a scan on load when the page was opened by a link or the scan box of another page (Share link uses this). A reload, Back/Forward or a tab Chrome restored (`performance` navigation type `reload` or `back_forward`, or `document.wasDiscarded`) opens the saved result from History instead; with no saved result the address is filled in and waits for Scan.
-- Other URL parameters: `?view=history`, `?view=receipts` (Polar customer portal), `?logout=1`, `?paid=` and `?checkout_id=` (return from Polar), `?buy=`. Each is removed from the address once handled.
+- Other URL parameters: `?view=history`, `?view=reports`, `?logout=1`, `?login=google` (back from Google), `?r=` (a report link from the email), `?buy=1` (links in emails sent before 5.0: opens the full report dialog). Each is removed from the address once handled.
 - History: `localStorage` key `aiSiteScan.history.v1`, max 30 entries. Each entry stores the scan JSON without the large raw `audit` (only the robots lists are kept). The agent readiness result (about 13 KB) is added to the entry when it arrives. If storage is full, the oldest entries are dropped.
 - Times are shown in 24-hour format (`en-GB`).
 
@@ -312,24 +307,18 @@ Runs in the browser. It builds a Markdown file `ai-fix-guide-<host>.md` with:
    - Content structure (including heading findings), smaller improvements, optional agent readiness basics (Content Signals, a Link header and Markdown for agents, only when the Agent readiness result is loaded and the check failed; and a Search for Agents block when no search endpoint was found, with the Cloudflare steps for a site on Cloudflare or the add-the-site steps and `agent:` meta tags for one that is not), optional AI discovery files, and other findings with their "why".
 5. Full findings list and "after you deploy" steps.
 
-## Tester link (`?pass=CODE`)
+## The full report (5.0): Google or email
 
-A tester link gives the full report with no checkout. The rest of the page works the same.
+The first 3 fixes are open to everyone. The rest (every step and the ready-to-paste code), the agent fix code and the fix guide download open with one of two free ways. `CFG.gate` (from `/api/config`) is on when Google login or email is set up; with neither, the whole report is open, so the page never dead-ends.
 
-1. The page reads `?pass=CODE`, keeps the code in the browser (`localStorage`, key `aiSiteScan.pass.v1`) and removes it from the address. A green bar (`#tbar`) shows "Tester access".
-2. The tester scans a site and clicks the unlock button. The dialog shows no prices, only the login (email code or Google).
-3. After login the page calls `POST /api/account?do=redeem {code}`. The database function `redeem_pass(user, code)` adds one grant for this user: plan `single`, `reports_total` = the pass's `reports_per_user`, order ID `pass:<code>:<user>`. A repeat does nothing. Answers in `pass_status`: `ok`, `already`, `invalid`, `expired`, `full`.
-4. The normal `unlock` then uses 1 scan. `save` stores the report and emails it.
-5. After the first login, each new scan unlocks by itself (`afterRender`), so the tester does not see the dialog again.
-6. `me` returns `tester: {total, used}` (the sum of the user's pass grants). The bar shows "N of 50 scans used".
+The dialog (`#payDlg`, kept name) shows both ways:
 
-Rules:
-- A pass grant gives no free rescan (`claim_report` sets `rescans_left` to 0 for it), so each new scan result uses 1 scan and the count is exact. The same result opened again uses nothing.
-- No Polar order is made. So there is no sale email, no PostHog purchase and no Google Ads purchase.
-- A link that is not valid, expired or full: the page removes the code, shows a red bar with the reason, and the normal prices apply.
-- A login never starts a scan. After a Google login the page only reopens the saved result of the unlock the visitor was in, and only when that unlock started less than 20 minutes ago (`aiSiteScan.pending.v1` has a time).
-- Table `passes`: `code` (6 to 40 letters or digits), `label`, `reports_per_user` (1 to 50), `max_users`, `expires_at`, `revoked_at`. Row security is on with no policies, so only the server reads it.
-- PostHog events: `pass_link_opened`, `pass_redeemed` (`result`), and `paywall_seen` with `pass: true`.
+1. **Continue with Google.** The page saves the scan it was on (`aiSiteScan.pending.v1`, with a time) and starts the Google login. Back on `/?login=google` it reopens that saved result (only if the request is under 20 minutes old; a login never starts a scan), calls `unlock` and then `save` with `email: true`: the server stores the guide, emails it with the guide attached, and adds the address to `leads`. Every fix opens at once (`CUR`).
+2. **Send it to my email.** `POST /api/email` (the same call as the form under the fixes). The email has the score, the top 3 fixes, a ready llms.txt and a button to `/?url=<host>&r=<token>`. The token is `base64url("<host>.<expiry>")` plus an HMAC-SHA256 (32 characters), valid 30 days, signed with `REPORT_LINK_SECRET` or a key derived from the server secrets. It names no email address. On that link the page calls `GET /api/email?r=`, removes `r` from the address, and keeps the site open in this browser until the expiry (`aiSiteScan.open.v1`, `{host: ms}`). The fixes stay closed until the link is opened, so every report request comes with a working address.
+
+A logged-in visitor sees every fix of each new scan at once (`autoOpen`): `unlock` and `save` with `email: false`, so My sites fills up without an email per scan.
+
+Events (PostHog): `gate_seen` (`from`, `google`, `email`), `report_requested` (`method`: google or email), `email_given`, `login_google`, `login_done`, `report_unlocked` (`auto`), `report_link_opened`, `report_link_failed`, `guide_downloaded` (`via`: google, email or open), `free_seen` (the home page section). Google Ads gets a `lead` conversion for each request (Google or email).
 
 ## Admin panel (`/admin`)
 

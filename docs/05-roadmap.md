@@ -1,6 +1,6 @@
 # AI Site Scan: known limits and roadmap
 
-Last updated: 3 Dec 2026 (version 4.5.0).
+Last updated: 6 Dec 2026 (version 5.0.0).
 
 ## Known limits
 
@@ -14,27 +14,25 @@ Last updated: 3 Dec 2026 (version 4.5.0).
 8. **The score is one tool's opinion.** It shows readiness, not a promise of AI citations.
 9. **The location check is per page and a heuristic.** It reads the page you scan, so a page can lack the address that the homepage has. It knows Israeli towns and about 230 big cities. A business in a place that is not on the list is still found through a street address, an "Address:" label or an `<address>` block.
 10. **Agent readiness is a reading of public standards.** A pass means the file or answer is there and valid. It does not mean any agent uses it. We do not call isitagentready.com. Differences from its website: our Search for Agents check also reads the `agent:endpoint` advertisement and tests that endpoint, and an `Accept-Query` header on a web page does not count as an endpoint; a missing optional check shows a dash here and red with an "Optional" tag there; the Poppy and level 5 rules follow its public text and may differ at the edges; ap2 is not tested because no public rules exist; WebMCP is read from the homepage code first and then, when the panel opens, in a real browser (a page that freezes our small Chrome before it registers a tool shows as "unable"). Each check adds about 25 requests to the scanned site.
-11. **A scan result is identified by site and minute.** Two scans of the same site in the same minute count as one result, so the second one opens without a new credit.
+11. **A scan result is identified by site and minute.** Two scans of the same site in the same minute count as one saved report.
 12. **Google login shows the Supabase address** (`rhbhkeuvftqwjjoyzseh.supabase.co`) on Google's screen. Showing getaisitescan.com needs Supabase's paid custom domain.
-13. **Pro was not bought live.** Polar asks for a card on the subscription even with a 100% code. Its credit rules are covered by `tests/test_accounts.js`.
-14. **Previews have no paywall.** The secrets are set for Production only.
-15. **The tester link was not tested with a real Google login by an automatic test.** `tests/ui_pass.py` uses a fake login. On the live site, one tester used the link with 1 scan on 2 Dec 2026.
-16. **The tester code `testing` is easy to guess.** The limit of 20 testers protects it.
+13. **Previews have no gate.** The secrets are set for Production only, so a preview shows the whole report.
+14. **A report link opens the report in any browser.** The link in the email is not tied to the person, so a forwarded link works too (for 30 days). That is fine for a free report.
+15. **The email path is not a login.** A visitor who used email has no My sites. To keep reports in an account they continue with Google.
+16. **The 5.0 flow was tested with a fake Google login** (`tests/ui_flow.py`). Test once on the live site with a real Google account after the deploy.
 
 ## Next steps (29 Nov 2026)
 
 To reach 100 on our own scan: add sameAs links to 3 of Wikipedia, Wikidata, LinkedIn and Crunchbase. Daniel provides his LinkedIn profile (founder sameAs) and creates a Wikidata item and a Crunchbase page.
 
-Google Ads test: live from 29 Nov to 7 Dec 2026, ₪295 in total. Decision points are in `06-google-ads.md`.
-
-Google Ads API (offline conversion import): would count a sale even when the buyer never comes back to the site. Needs a developer token that Google approves. Worth it only if the ads continue after 7 Dec.
+Google Ads test: ended on 6 Dec 2026 (paused, ₪214 of ₪295 spent, 20 scans, no checkout). The ads still mention "$19": rewrite them before any restart. See `06-google-ads.md`.
 
 | # | Step | Who | Effort |
 |---|---|---|---|
 | 1 | Set `CRON_SECRET` (a long random string) in Vercel, Production | Daniel | 2 minutes |
-| 2 | Delete the unused `POLAR_ORG_ID` setting in Vercel (Vercel asked to set up 2FA first; the setting is not used) | Daniel | 1 minute |
+| 2 | Delete the unused Polar and price settings in Vercel (list in `03-operations.md`); archive the Polar products and delete the Polar webhook | Daniel | 5 minutes |
 | 3 | Turn the report-only Content-Security-Policy into an enforced one after about a week without new violations | Claude | Low |
-| 4 | List an unlocked report whose guide did not save, with a button to finish it | Claude | Low |
+| 4 | List an opened report whose guide did not save, with a button to finish it | Claude | Low |
 | 5 | Supabase custom domain for login (Google then shows getaisitescan.com) | Daniel decides, paid | Low |
 | 6 | Move the Resend domain to a US region (now Tokyo); a little faster | Daniel | Low |
 
@@ -46,7 +44,7 @@ Business next steps (traffic, conversion, the 2-week money test) are in the revi
 |---|---|---|
 | Scan several key pages (from the sitemap) | Site-wide view | Medium |
 | "Live AI test": ask an AI model what it knows about the site | Shows real-world effect | Medium, has cost |
-| Scheduled rescans with email alerts (a Pro feature) | Catch regressions after deploys; a reason to stay subscribed | Medium |
+| Scheduled rescans with email alerts | Catch regressions after deploys; a reason to come back (and, later, something to charge for) | Medium |
 | GitHub Action that fails a build below a score | For developers | Low |
 | Hebrew interface | Local market | Medium |
 | Scan a few key pages from the sitemap and compare them | Shows whether the problems are site-wide | Medium |

@@ -1,4 +1,4 @@
-/* AI Site Scan 4.1: the header of every page except the home page.
+/* AI Site Scan 4.1 (5.0: no plans): the header of every page except the home page.
    It shows the login state that the home page saves (aiSiteScan.me.v1) and the History count.
    It loads nothing else: no login library, no analytics. */
 (() => {
@@ -20,14 +20,12 @@
     const email = me.email, nm = email.split("@")[0] || "You";
     $("#acctAv").textContent = nm[0].toUpperCase();
     $("#acctName").textContent = nm;
-    $("#acctPlanLbl").textContent = me.plan || (me.pro ? "Pro" : "Free plan");
+    $("#acctPlanLbl").textContent = me.plan || "Logged in";
     $("#amName").textContent = nm;
     $("#amEmail").textContent = email;
     chip.setAttribute("aria-label", "Account menu for " + email);
-    const badges = $("#amBadges"), b1 = document.createElement("span");
-    b1.textContent = me.pro ? "Pro" : "Free plan"; badges.append(b1);
-    if (me.sites > 0) { const b2 = document.createElement("span"); b2.className = "okb"; b2.textContent = me.sites + (me.sites > 1 ? " sites" : " site") + " unlocked"; badges.append(b2); }
-    if (me.pro) $("#amPro").classList.add("hide");
+    const badges = $("#amBadges");
+    if (me.sites > 0) { const b = document.createElement("span"); b.className = "okb"; b.textContent = me.sites + " full report" + (me.sites > 1 ? "s" : ""); badges.append(b); }
     /* the owner's account sees a link to /admin. Only a shortcut: /api/admin checks the login on the server. */
     if (email.toLowerCase() === "daniel.rojansky@gmail.com" && $("#amAdmin")) $("#amAdmin").classList.remove("hide");
     if (tab) tab.textContent = "My sites";
